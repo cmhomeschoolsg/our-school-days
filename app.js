@@ -3622,17 +3622,20 @@
     if (m && !/,|\band\b|\bor\b/.test(s) && (!m[2] || !/\d/.test(m[2]))) { var p = MX.parse(m[1]); if (p) { var rw = p.raw, g = function (x, y) { return y ? g(y, x % y) : x; }; if (rw && rw.d && g(rw.n, rw.d) !== 1) return { q: q, a: p.f, show: s, den: rw.d }; return { q: q, a: p.f, show: s, simplest: /\//.test(m[1]) }; } }
     return { q: q, self: true, show: s };
   }
-  function bkPool(c) {
-    var p = [], r = bkRec(c.id);
-    // Until every lesson is read, practise only what the lessons read so far have taught.
-    if (r.li < c.lessons.length) {
-      c.lessons.slice(0, r.li).forEach(function (L) {
-        (L.try || []).forEach(function (x, j) { p.push({ k: 'y', id: L.key, j: j, w: 1 }); });
+  function bkPool(c, upto) {
+    var p = [], r = bkRec(c.id), lim = upto != null ? Math.max(upto + 1, r.li) : r.li;
+    // Until every lesson is read, practise only what the lessons read so far (and the one open now) have taught.
+    if (lim < c.lessons.length) {
+      c.lessons.slice(0, lim).forEach(function (L) {
+        // fresh questions first; the lesson's own Try it questions only when a lesson has no others
+        if (L.more && L.more.length) L.more.forEach(function (x, j) { p.push({ k: 'm', id: L.key, j: j, w: 2 }); });
+        else (L.try || []).forEach(function (x, j) { p.push({ k: 'y', id: L.key, j: j, w: 1 }); });
         if (L.mum) { var st = bkStep(L.step); if (st.sums) p.push({ k: 'g', id: L.step, w: 3 }); if (st.book) st.book.items.forEach(function (x, j) { if (x[1] !== '') p.push({ k: 'b', id: L.step, j: j, w: 1 }); }); }
         (L.book || []).forEach(function (j) { p.push({ k: 'b', id: L.step, j: j, w: 1 }); });
       });
       if (p.length) return p;
     }
+    c.lessons.forEach(function (L) { (L.more || []).forEach(function (x, j) { p.push({ k: 'm', id: L.key, j: j, w: 1 }); }); });
     c.mt.forEach(function (tid) { p.push({ k: 't', id: tid, w: 4 }); });
     c.steps.forEach(function (s) {
       if (s.sums) p.push({ k: 'g', id: s.id, w: c.mt.length ? 1 : 4 });
@@ -3645,18 +3648,19 @@
   function bkMakeFrom(c, src) {
     if (src.k === 't') { var it = mtMake('t', src.id); it.ch = c.id; return it; }
     if (src.k === 'y') { var LL = c.lessons.filter(function (l) { return l.key === src.id; })[0]; return { kind: 'x', id: 'y:' + src.id + ':' + src.j, ch: c.id, Q: bkQ(LL.try[src.j]) }; }
+    if (src.k === 'm') { var LM = c.lessons.filter(function (l) { return l.key === src.id; })[0]; return { kind: 'x', id: 'm:' + src.id + ':' + src.j, ch: c.id, Q: bkQ(LM.more[src.j]) }; }
     var s = bkStep(src.id), pair;
     if (src.k === 'g') { var l = NX.sumsFor(s); if (!l.length) return null; pair = l[Math.floor(Math.random() * l.length)]; }
     else pair = (src.k === 'b' ? s.book : s.oral).items[src.j];
     return { kind: 'x', id: src.k + ':' + src.id + ':' + (src.j == null ? '' : src.j), ch: c.id, oral: src.k === 'o', Q: bkQ(pair) };
   }
   // n questions from a chapter: weighted, book exercises she has not yet got right first, no repeats in one set.
-  function bkItems(c, n) {
-    var pool = bkPool(c), r = bkRec(c.id), ok = r.ok || {}, out = [], used = {};
+  function bkItems(c, n, upto) {
+    var pool = bkPool(c, upto), r = bkRec(c.id), ok = r.ok || {}, out = [], used = {};
     if (!pool.length) return out;
     for (var tries = 0; out.length < n && tries < n * 8; tries++) {
       var cand = pool.filter(function (x) { return x.k === 't' || x.k === 'g' || !used[x.k + x.id + x.j]; });
-      if (!cand.length) { used = {}; cand = pool; }
+      if (!cand.length) break;
       var fresh = cand.filter(function (x) { return x.k === 't' || x.k === 'g' || !ok[x.k + ':' + x.id + ':' + x.j]; });
       if (fresh.length) cand = fresh; if (!cand.length) break;
       var tot = cand.reduce(function (s, x) { return s + x.w; }, 0), pk = Math.random() * tot, sel = cand[0];
@@ -3900,7 +3904,7 @@
     h += '</div>' + bkSlateCard(s, false);
     h += '<div class="card"><p style="margin:0 0 8px"><b>Now try it.</b> ' + (L.try && L.try.length ? L.try.length + ' questions on this lesson.' : 'Three questions on this chapter.') + ' Then tell Mum what you learnt.</p><div class="btns"><button class="btn" data-act="bk-try">Try it</button>' +
       ((bkDay().lesson || []).indexOf(L.key) < 0 ? '<button class="btn ghost small" data-act="bk-read">Mark read without trying</button>' : '') + '</div></div>' +
-      '<div class="card"><p style="margin:0 0 8px"><b>Working on your own?</b> Extra questions on everything taught so far in this chapter, checked as you go.</p><div class="btns"><button class="btn ghost" data-act="bk-extra" data-v="' + c.id + '">Extra practice on my own</button></div></div>';
+      '<div class="card"><p style="margin:0 0 8px"><b>Working on your own?</b> Extra questions on everything taught so far in this chapter, checked as you go.</p><div class="btns"><button class="btn ghost" data-act="bk-extra" data-v="' + c.id + '|' + k + '">Extra practice on my own</button></div></div>';
     return h;
   }
   function bkBookView() {
@@ -3984,7 +3988,7 @@
       case 'bk-start': b.start = +v; save(); refreshSheet(true); break;
       case 'bk-recap': mtStartSet('recap', bkRecapItems(), 'Recap'); refreshSheet(true); break;
       case 'bk-prac': var it = bkPracticeItems(); if (!it.length) { toast('Nothing to practise yet'); break; } mtStartSet('today', it, 'Practice'); refreshSheet(true); break;
-      case 'bk-extra': var ce = bkChap(v); mtStartSet('chapter', bkItems(ce, 8), 'Extra practice'); ui.mt.lesson = null; refreshSheet(true); break;
+      case 'bk-extra': var ev = v.split('|'), ce = bkChap(ev[0]); mtStartSet('chapter', bkItems(ce, 8, ev[1] != null ? +ev[1] : null), 'Extra practice'); ui.mt.lesson = null; refreshSheet(true); break;
       case 'bk-review':
         var wk = bkWeeks().filter(function (x) { return x.key === v; })[0], ri = [];
         b.mq.slice(0, 3).forEach(function (x, k) { var it = x.Q ? { kind: 'x', id: x.id, ch: x.ch, Q: x.Q, mq: k } : x.kind === 't' && mtTopic(x.id) ? mtMake('t', x.id) : null; if (it) { it.ch = x.ch; it.mq = k; ri.push(it); } });
