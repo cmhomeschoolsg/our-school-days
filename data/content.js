@@ -10377,6 +10377,27 @@ window.CONTENT = {
 "mins": 15
 },
 {
+"id": "lw_cy",
+"open": "book:cy",
+"label": "成语故事",
+"icon": "🏯",
+"mins": 15
+},
+{
+"id": "lw_jr",
+"open": "book:jr",
+"label": "节日故事",
+"icon": "🏮",
+"mins": 15
+},
+{
+"id": "lw_ssj",
+"open": "book:ssj",
+"label": "搜神记",
+"icon": "🐍",
+"mins": 15
+},
+{
 "id": "lw_tales",
 "open": "book:blue",
 "label": "Tales",
@@ -10479,6 +10500,32 @@ window.CONTENT = {
 "label": "耶稣爱我歌",
 "icon": "🗣️",
 "open": "reciteone:emma:zh:rz_e2"
+}
+]
+},
+"L_ezhstory": {
+"name": "Chinese Stories Loop",
+"items": [
+{
+"id": "le_cy",
+"open": "book:cyE",
+"label": "成语故事 · read a story yourself",
+"icon": "🏯",
+"mins": 10
+},
+{
+"id": "le_jr",
+"open": "book:jrE",
+"label": "节日故事 · read a story yourself",
+"icon": "🏮",
+"mins": 10
+},
+{
+"id": "le_ssj",
+"open": "book:ssjE",
+"label": "搜神记 · read a story yourself",
+"icon": "🐍",
+"mins": 10
 }
 ]
 },
@@ -10723,6 +10770,14 @@ window.CONTENT = {
 "open": "book:xgwE"
 },
 {
+"id": "e_zhstory",
+"pick": "L_ezhstory",
+"n": 1,
+"label": "成语 · 节日 · 搜神记 · read a story yourself",
+"icon": "🏮",
+"mins": 10
+},
+{
 "id": "e_cjournal",
 "label": "Chinese journalling",
 "icon": "📔",
@@ -10816,6 +10871,7 @@ window.CONTENT = {
 "loops": [
 "L_erecite",
 "L_ecrecite",
+"L_ezhstory",
 "L_emath",
 "L_elang",
 "L_enarr",
