@@ -613,6 +613,7 @@
       case 'rd': return rdSheet(tickId, parts[1]);
       case 'math': return mtSheet(tickId, parts[1], false);
       case 'mbook': return mtSheet(null, parts[1], true);
+      case 'btm': return window.SDBTM ? window.SDBTM.sheet(parts[1]) : { title: '', body: '' };
       case 'num': return nmSheet(tickId, parts[1]);
       case 'numq': return nqSheet(tickId, parts[1]);
       case 'zi': return ziSheet(tickId, parts[1]);
@@ -1998,6 +1999,7 @@
     var body = syncCardHTML() + '<div class="card"><h3>Which list lives on this device</h3><div class="who-pick">' + profileButtons() + '</div><p class="small muted" style="margin:8px 0 0">' + (synced ? 'Ticks are shared with your other signed-in devices.' : 'Until this device is signed in, its ticks stay on this device only.') + '</p></div>' + pinCardHTML();
     body += calCardHTML();
     body += '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';
+    body += '<div class="card"><h3>Maths, Beauty & Truth way (trial)</h3><p class="small muted" style="margin:0 0 8px">Year 1 lessons after the Beauty & Truth Math guide, one card at a time: she thinks first, then answers and checks. Kept apart from everything else so you can compare.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btm:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btm:emma">Emma</button></div></div>';
     body += '<div class="card"><h3>School days</h3><p class="small muted" style="margin:0 0 8px">' + (synced ? 'All signed-in devices share one count of school days. ' : 'Each tablet keeps its own count of school days. ') + (d ? 'Now on Day ' + d.n + ', Week ' + d.w + '.' : '') + '</p><div class="btns">' +
       '<button class="btn ghost small" data-act="newweek">' + (S.forceNewWeek ? '✓ Next day starts a new week' : 'Start a new week from the next day') + '</button>' +
       (d ? '<button class="btn ghost small" data-act="undoday">Remove Day ' + d.n + '</button>' : '') + '</div><p id="undo-note" class="small" style="margin:6px 0 0"></p></div>';
@@ -4158,6 +4160,7 @@
 
   function confirmReplace(w) { if (ui.scmRep === w) { ui.scmRep = null; return true; } ui.scmRep = w; toast('There is already a card there. Tap Put it in again to replace it.'); return false; }
 
+  window.SDapp = { S: function () { return S; }, save: function () { save(); }, refresh: function (top) { refreshSheet(top); }, esc: esc, today: today, toast: function (m) { toast(m); } };
   function handle(e) {
     var el = e.target.closest('[data-act]'); if (!el) return;
     var act = el.getAttribute('data-act'), v = el.getAttribute('data-v');
@@ -4166,6 +4169,7 @@
     if (act.indexOf('rd-') === 0) { rdAct(act, v, el); return; }
     if (act.indexOf('mt-') === 0) { mtAct(act, v, el); return; }
     if (act.indexOf('bk-') === 0) { bkAct(act, v); return; }
+    if (act.indexOf('bt-') === 0) { if (window.SDBTM) window.SDBTM.act(act, v, el); return; }
     if (act.indexOf('nm-') === 0 || act.indexOf('nq-') === 0) { nmAct(act, v, el); return; }
     if (act.indexOf('zi-') === 0) { ziAct(act, v, el); return; }
     if (/^cal[a-z]+$/.test(act)) { calAct(act, v); return; }
