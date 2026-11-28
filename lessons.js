@@ -108,6 +108,56 @@ window.SDLessons = {
 "2 apples are shared equally among 3 boys. How much does each boy get?",
 "2/3 of an apple"
 ]
+],
+"more": [
+[
+"In 5/7, how many parts are taken?",
+"5"
+],
+[
+"In 6/8, how many parts are taken?",
+"6"
+],
+[
+"In 2/6, how many parts are taken?",
+"2"
+],
+[
+"Which is larger: 1/5 or 1/3? Type the larger one.",
+"1/3"
+],
+[
+"Which is larger: 1/11 or 1/2? Type the larger one.",
+"1/2"
+],
+[
+"1 cakes are shared equally among 12 people. What fraction of one does each get?",
+"1/12"
+],
+[
+"7 pizzas are shared equally among 11 people. What fraction of one does each get?",
+"7/11"
+],
+[
+"7 loaves are shared equally among 8 people. What fraction of one does each get?",
+"7/8"
+],
+[
+"5 melons are shared equally among 11 people. What fraction of one does each get?",
+"5/11"
+],
+[
+"In 7/10, how many parts are taken?",
+"7"
+],
+[
+"In 10/12, how many parts are taken?",
+"10"
+],
+[
+"In 2/10, how many parts are taken?",
+"2"
+]
 ]
 },
 {
@@ -198,6 +248,56 @@ window.SDLessons = {
 [
 "If 7 pounds of rice cost 14/25 of a dollar, what will 1 pound cost?",
 "2/25 of a dollar"
+]
+],
+"more": [
+[
+"6/7 ÷ 2",
+"3/7"
+],
+[
+"2/4 ÷ 2",
+"1/4"
+],
+[
+"8/9 ÷ 2",
+"4/9"
+],
+[
+"4/9 ÷ 4",
+"1/9"
+],
+[
+"5/8 ÷ 5",
+"1/8"
+],
+[
+"3/4 ÷ 3",
+"1/4"
+],
+[
+"4/5 ÷ 4",
+"1/5"
+],
+[
+"9/11 ÷ 3",
+"3/11"
+],
+[
+"3/9 ÷ 3",
+"1/9"
+],
+[
+"5/9 ÷ 5",
+"1/9"
+],
+[
+"4/9 ÷ 2",
+"2/9"
+],
+[
+"3/5 ÷ 3",
+"1/5"
 ]
 ]
 },
@@ -310,6 +410,56 @@ window.SDLessons = {
 "If 1 orange cost 3 cents, what part of an orange could be bought for 1/2 a cent?",
 "1/6 of an orange"
 ]
+],
+"more": [
+[
+"3/7 ÷ 4",
+"3/28"
+],
+[
+"5/7 ÷ 6",
+"5/42"
+],
+[
+"1/4 ÷ 4",
+"1/16"
+],
+[
+"3/4 ÷ 2",
+"3/8"
+],
+[
+"1/9 ÷ 2",
+"1/18"
+],
+[
+"1/3 ÷ 4",
+"1/12"
+],
+[
+"2/3 ÷ 5",
+"2/15"
+],
+[
+"5/9 ÷ 6",
+"5/54"
+],
+[
+"7/8 ÷ 4",
+"7/32"
+],
+[
+"1/2 ÷ 5",
+"1/10"
+],
+[
+"2/9 ÷ 6",
+"1/27"
+],
+[
+"5/8 ÷ 4",
+"5/32"
+]
 ]
 },
 {
@@ -414,6 +564,56 @@ window.SDLessons = {
 "At 3/4 of a dollar per yard, how many yards of cloth can you buy for 6 dollars?",
 "8 yards"
 ]
+],
+"more": [
+[
+"8/11 ÷ 2/11",
+"4"
+],
+[
+"10/11 ÷ 2/11",
+"5"
+],
+[
+"4/10 ÷ 1/10",
+"4"
+],
+[
+"3/11 ÷ 1/11",
+"3"
+],
+[
+"4/7 ÷ 1/7",
+"4"
+],
+[
+"9 ÷ 1/4",
+"36"
+],
+[
+"2 ÷ 1/3",
+"6"
+],
+[
+"9 ÷ 1/2",
+"18"
+],
+[
+"5 ÷ 1/4",
+"20"
+],
+[
+"3/12 ÷ 1/12",
+"3"
+],
+[
+"4/5 ÷ 2/5",
+"2"
+],
+[
+"5/12 ÷ 1/12",
+"5"
+]
 ]
 },
 {
@@ -464,6 +664,56 @@ window.SDLessons = {
 [
 "1/2 ÷ 1/50",
 "25"
+]
+],
+"more": [
+[
+"2 1/2 ÷ 1/9",
+"22 1/2"
+],
+[
+"1 1/3 ÷ 1/9",
+"12"
+],
+[
+"2/3 ÷ 1/8",
+"5 1/3"
+],
+[
+"1/5 ÷ 1/10",
+"2"
+],
+[
+"3 ÷ 1/4",
+"12"
+],
+[
+"4 ÷ 1/7",
+"28"
+],
+[
+"1/3 ÷ 1/7",
+"2 1/3"
+],
+[
+"1 1/4 ÷ 1/9",
+"11 1/4"
+],
+[
+"5 ÷ 1/4",
+"20"
+],
+[
+"1/2 ÷ 1/9",
+"4 1/2"
+],
+[
+"2 ÷ 1/7",
+"14"
+],
+[
+"5 ÷ 1/7",
+"35"
 ]
 ]
 },
@@ -525,6 +775,56 @@ window.SDLessons = {
 [
 "At 2/3 of a cent for 1 apple, how many apples can be bought for 3/4 of a cent?",
 "1 1/8 apples"
+]
+],
+"more": [
+[
+"1/3 ÷ 1/4",
+"1 1/3"
+],
+[
+"1/6 ÷ 1/7",
+"1 1/6"
+],
+[
+"3/4 ÷ 1/4",
+"3"
+],
+[
+"1/2 ÷ 1/9",
+"4 1/2"
+],
+[
+"2/5 ÷ 1/2",
+"4/5"
+],
+[
+"1/2 ÷ 6/7",
+"7/12"
+],
+[
+"5/6 ÷ 1/9",
+"7 1/2"
+],
+[
+"1/5 ÷ 3/5",
+"1/3"
+],
+[
+"2/3 ÷ 7/8",
+"16/21"
+],
+[
+"1/2 ÷ 1/6",
+"3"
+],
+[
+"2/3 ÷ 1/6",
+"4"
+],
+[
+"3/8 ÷ 2/7",
+"1 5/16"
 ]
 ]
 },
@@ -597,6 +897,56 @@ window.SDLessons = {
 [
 "30 ÷ 3 3/4",
 "8"
+]
+],
+"more": [
+[
+"5 ÷ 1 2/3",
+"3"
+],
+[
+"6 2/5 ÷ 4 1/2",
+"1 19/45"
+],
+[
+"9 ÷ 4 4/5",
+"1 7/8"
+],
+[
+"14 ÷ 4 1/2",
+"3 1/9"
+],
+[
+"25 ÷ 4 1/2",
+"5 5/9"
+],
+[
+"3 3/4 ÷ 5",
+"3/4"
+],
+[
+"2 7/12 ÷ 1 5/6",
+"1 9/22"
+],
+[
+"3 2/5 ÷ 2 2/3",
+"1 11/40"
+],
+[
+"30 ÷ 3 2/5",
+"8 14/17"
+],
+[
+"25 ÷ 3 1/2",
+"7 1/7"
+],
+[
+"28 ÷ 4 3/5",
+"6 2/23"
+],
+[
+"23 ÷ 2 1/2",
+"9 1/5"
 ]
 ]
 }
@@ -1512,6 +1862,56 @@ window.SDLessons = {
 "At $3 a yard, how many yards of cloth can be bought for $7?",
 "2 1/3 yards"
 ]
+],
+"more": [
+[
+"16 ÷ 3 as a mixed number",
+"5 1/3"
+],
+[
+"7 ÷ 6 as a mixed number",
+"1 1/6"
+],
+[
+"11 ÷ 4 as a mixed number",
+"2 3/4"
+],
+[
+"14 ÷ 6 as a mixed number",
+"2 1/3"
+],
+[
+"11 ÷ 2 as a mixed number",
+"5 1/2"
+],
+[
+"10 ÷ 7 as a mixed number",
+"1 3/7"
+],
+[
+"11 pizzas are shared equally among 4 children. How much pizza does each child get?",
+"2 3/4 pizzas"
+],
+[
+"11 pizzas are shared equally among 5 children. How much pizza does each child get?",
+"2 1/5 pizzas"
+],
+[
+"1 ÷ 9 as a fraction",
+"1/9"
+],
+[
+"9 ÷ 7 as a mixed number",
+"1 2/7"
+],
+[
+"4 ÷ 6 as a fraction",
+"2/3"
+],
+[
+"1 ÷ 3 as a fraction",
+"1/3"
+]
 ]
 },
 {
@@ -1599,6 +1999,56 @@ window.SDLessons = {
 "2 1/2 as a decimal",
 "2.5"
 ]
+],
+"more": [
+[
+"1 3/4 as a decimal",
+"1.75"
+],
+[
+"3/25 as a decimal",
+"0.12"
+],
+[
+"1/4 as a decimal",
+"0.25"
+],
+[
+"1 3/25 as a decimal",
+"1.12"
+],
+[
+"23/50 as a decimal",
+"0.46"
+],
+[
+"1/5 as a decimal",
+"0.2"
+],
+[
+"1 3/5 as a decimal",
+"1.6"
+],
+[
+"1/2 as a decimal",
+"0.5"
+],
+[
+"3 1/2 as a decimal",
+"3.5"
+],
+[
+"2 2/5 as a decimal",
+"2.4"
+],
+[
+"3 21/25 as a decimal",
+"3.84"
+],
+[
+"1 37/50 as a decimal",
+"1.74"
+]
 ]
 }
 ],
@@ -1685,6 +2135,56 @@ window.SDLessons = {
 "1 3/4 + 2 1/2",
 "4 1/4"
 ]
+],
+"more": [
+[
+"6 1/6 + 8 3/5",
+"14 23/30"
+],
+[
+"7 1/8 + 9 7/10",
+"16 33/40"
+],
+[
+"4 2/3 + 8 1/5",
+"12 13/15"
+],
+[
+"4 2/3 + 5 1/2",
+"10 1/6"
+],
+[
+"4 7/12 + 5 1/2",
+"10 1/12"
+],
+[
+"2 2/3 + 1 3/5",
+"4 4/15"
+],
+[
+"4 2/3 + 7 3/8",
+"12 1/24"
+],
+[
+"3 1/3 + 9 1/2",
+"12 5/6"
+],
+[
+"6 5/6 + 6 3/4",
+"13 7/12"
+],
+[
+"6 1/2 + 7 2/3",
+"14 1/6"
+],
+[
+"7 5/6 + 8 2/3",
+"16 1/2"
+],
+[
+"8 3/8 + 6 1/10",
+"14 19/40"
+]
 ]
 },
 {
@@ -1764,6 +2264,48 @@ window.SDLessons = {
 "Jane gave 1 3/4 oranges to Mary and 2 1/3 to Lucy. How much more did Lucy get?",
 "7/12 of an orange"
 ]
+],
+"more": [
+[
+"7 3/10 − 2 2/5",
+"4 9/10"
+],
+[
+"5 5/12 − 2 2/3",
+"2 3/4"
+],
+[
+"9 1/3 − 4 3/4",
+"4 7/12"
+],
+[
+"8 2/5 − 3 5/12",
+"4 59/60"
+],
+[
+"7 2/3 − 2 7/10",
+"4 29/30"
+],
+[
+"9 1/4 − 4 1/3",
+"4 11/12"
+],
+[
+"8 1/3 − 3 1/2",
+"4 5/6"
+],
+[
+"4 1/2 − 1 5/6",
+"2 2/3"
+],
+[
+"4 1/4 − 1 1/2",
+"2 3/4"
+],
+[
+"8 − 1/3",
+"7 2/3"
+]
 ]
 },
 {
@@ -1832,6 +2374,56 @@ window.SDLessons = {
 [
 "Add 4/5, 7 1/2 and 8 3/4.",
 "17 1/20"
+]
+],
+"more": [
+[
+"A ribbon is 8 3/8 m long. 2 3/5 m and 2 5/12 m are cut off. How much is left?",
+"3 43/120 m"
+],
+[
+"A ribbon is 8 1/8 m long. 2 7/8 m and 1 2/5 m are cut off. How much is left?",
+"3 17/20 m"
+],
+[
+"A ribbon is 9 1/12 m long. 1 4/5 m and 1 4/5 m are cut off. How much is left?",
+"5 29/60 m"
+],
+[
+"A ribbon is 7 1/2 m long. 1 9/10 m and 2 1/10 m are cut off. How much is left?",
+"3 1/2 m"
+],
+[
+"Mum bought 4 1/3 kg of flour and then 3 2/5 kg more. She used 1 4/5 kg. How much flour was left?",
+"5 14/15 kg"
+],
+[
+"Mum bought 1 1/2 kg of flour and then 4 3/10 kg more. She used 1 5/12 kg. How much flour was left?",
+"4 23/60 kg"
+],
+[
+"Mum bought 1 9/10 kg of flour and then 3 1/3 kg more. She used 1 2/3 kg. How much flour was left?",
+"3 17/30 kg"
+],
+[
+"Mum bought 2 2/3 kg of flour and then 3 2/3 kg more. She used 2 7/12 kg. How much flour was left?",
+"3 3/4 kg"
+],
+[
+"A ribbon is 8 1/2 m long. 1 2/3 m and 1 2/5 m are cut off. How much is left?",
+"5 13/30 m"
+],
+[
+"A ribbon is 5 1/2 m long. 2 2/3 m and 2 1/12 m are cut off. How much is left?",
+"3/4 m"
+],
+[
+"A ribbon is 7 1/2 m long. 2 4/5 m and 2 2/3 m are cut off. How much is left?",
+"2 1/30 m"
+],
+[
+"A ribbon is 5 1/10 m long. 2 4/5 m and 1 7/10 m are cut off. How much is left?",
+"3/5 m"
 ]
 ]
 }
@@ -1926,6 +2518,56 @@ window.SDLessons = {
 "If 1 apple costs 4/5 of a cent, what will 3 apples cost?",
 "2 2/5 cents"
 ]
+],
+"more": [
+[
+"9 × 1/2",
+"4 1/2"
+],
+[
+"3 × 4/9",
+"1 1/3"
+],
+[
+"4 × 3/7",
+"1 5/7"
+],
+[
+"7 × 3/8",
+"2 5/8"
+],
+[
+"3 × 5/9",
+"1 2/3"
+],
+[
+"What is 3/4 of 9?",
+"6 3/4"
+],
+[
+"What is 1/3 of 8?",
+"2 2/3"
+],
+[
+"What is 1/4 of 3?",
+"3/4"
+],
+[
+"What is 5/6 of 8?",
+"6 2/3"
+],
+[
+"9 × 2/3",
+"6"
+],
+[
+"9 × 1/5",
+"1 4/5"
+],
+[
+"8 × 5/6",
+"6 2/3"
+]
 ]
 },
 {
@@ -2004,6 +2646,56 @@ window.SDLessons = {
 [
 "9 × 10 5/6",
 "97 1/2"
+]
+],
+"more": [
+[
+"7 × 7 1/2",
+"52 1/2"
+],
+[
+"11 × 10 5/12",
+"114 7/12"
+],
+[
+"2 × 19 1/4",
+"38 1/2"
+],
+[
+"8 × 14 1/2",
+"116"
+],
+[
+"5 × 4 3/5",
+"23"
+],
+[
+"11 × 16 1/2",
+"181 1/2"
+],
+[
+"2 × 3 7/12",
+"7 1/6"
+],
+[
+"5 × 20 1/2",
+"102 1/2"
+],
+[
+"12 × 6 2/3",
+"80"
+],
+[
+"12 × 15 1/4",
+"183"
+],
+[
+"12 × 18 1/2",
+"222"
+],
+[
+"10 × 11 5/12",
+"114 1/6"
 ]
 ]
 },
@@ -2095,6 +2787,56 @@ window.SDLessons = {
 "A person owning 3/4 of a ship sold 5/6 of his share. What part of the ship did he sell?",
 "5/8"
 ]
+],
+"more": [
+[
+"What is 1/2 of 1/5?",
+"1/10"
+],
+[
+"What is 1/6 of 1/3?",
+"1/18"
+],
+[
+"What is 1/5 of 1/6?",
+"1/30"
+],
+[
+"What is 1/5 of 1/3?",
+"1/15"
+],
+[
+"What is 1/2 of 1/4?",
+"1/8"
+],
+[
+"What is 1/3 of 1/2?",
+"1/6"
+],
+[
+"What is 1/2 of 2/3?",
+"1/3"
+],
+[
+"What is 1/6 of 1/2?",
+"1/12"
+],
+[
+"What is 1/2 of 1/6?",
+"1/12"
+],
+[
+"What is 1/3 of 1/3?",
+"1/9"
+],
+[
+"What is 1/5 of 1/5?",
+"1/25"
+],
+[
+"What is 2/3 of 2/3?",
+"4/9"
+]
 ]
 },
 {
@@ -2182,6 +2924,56 @@ window.SDLessons = {
 [
 "2 1/4 × 3 1/2",
 "7 7/8"
+]
+],
+"more": [
+[
+"1/4 × 1/3",
+"1/12"
+],
+[
+"3/4 × 1/2",
+"3/8"
+],
+[
+"6/7 × 2/5",
+"12/35"
+],
+[
+"2/9 × 1/2",
+"1/9"
+],
+[
+"3/4 × 1/6",
+"1/8"
+],
+[
+"3/5 × 3/4",
+"9/20"
+],
+[
+"4 2/5 × 3 2/3",
+"16 2/15"
+],
+[
+"2 2/5 × 1 1/8",
+"2 7/10"
+],
+[
+"3 1/2 × 1 2/3",
+"5 5/6"
+],
+[
+"2/3 × 4/5",
+"8/15"
+],
+[
+"2/9 × 1/4",
+"1/18"
+],
+[
+"5/8 × 2/3",
+"5/12"
 ]
 ]
 },
@@ -2286,6 +3078,56 @@ window.SDLessons = {
 [
 "After spending 1/2 and 1/3 of my money and losing 1/12, I had $8 left. How much had I at first?",
 "$96"
+]
+],
+"more": [
+[
+"3/8 of 40 is 1/3 of what number?",
+"45"
+],
+[
+"5/6 of 12 is 2/3 of what number?",
+"15"
+],
+[
+"1/5 of 20 is 1/2 of what number?",
+"8"
+],
+[
+"5/6 of 36 is 3/4 of what number?",
+"40"
+],
+[
+"Siti spent 1/4 of her money on a book and 1/3 on lunch. She had $20 left. How much had she at first?",
+"$48"
+],
+[
+"Siti spent 1/2 of her money on a book and 1/8 on lunch. She had $6 left. How much had she at first?",
+"$16"
+],
+[
+"Siti spent 1/4 of her money on a book and 1/3 on lunch. She had $10 left. How much had she at first?",
+"$24"
+],
+[
+"You have $6. 2/3 of your money equals 2/5 of mine. How much have I?",
+"$10"
+],
+[
+"You have $12. 1/3 of your money equals 4/5 of mine. How much have I?",
+"$5"
+],
+[
+"1/3 of 3 is 1/2 of what number?",
+"2"
+],
+[
+"1/2 of 8 is 1/4 of what number?",
+"16"
+],
+[
+"1/4 of 4 is 1/5 of what number?",
+"5"
 ]
 ]
 }
@@ -2719,6 +3561,56 @@ window.SDLessons = {
 "How many halves are in 4 oranges?",
 "8"
 ]
+],
+"more": [
+[
+"How many halves are in 5 pizzas?",
+"10"
+],
+[
+"How many halves are in 7 mangoes?",
+"14"
+],
+[
+"How many halves are in 8 pies?",
+"16"
+],
+[
+"Half of 20",
+"10"
+],
+[
+"Half of 8",
+"4"
+],
+[
+"An apple costs 4 cents. What does half of it cost?",
+"2 cents"
+],
+[
+"A cake costs 12 cents. What does half of it cost?",
+"6 cents"
+],
+[
+"A loaf of bread costs 18 cents. What does half of it cost?",
+"9 cents"
+],
+[
+"How many halves are in 4 pancakes?",
+"8"
+],
+[
+"How many halves are in 6 pizzas?",
+"12"
+],
+[
+"How many halves are in 3 mangoes?",
+"6"
+],
+[
+"How many halves are in 9 curry puffs?",
+"18"
+]
 ]
 },
 {
@@ -2817,6 +3709,48 @@ window.SDLessons = {
 "A cake costs 4 dollars. What does one-fourth of the cake cost?",
 "$1"
 ]
+],
+"more": [
+[
+"How many thirds are in 4 curry puffs?",
+"12"
+],
+[
+"How many thirds are in 2 curry puffs?",
+"6"
+],
+[
+"How many thirds are in 6 pies?",
+"18"
+],
+[
+"How many fourths are in 3 pancakes?",
+"12"
+],
+[
+"How many fourths are in 4 pancakes?",
+"16"
+],
+[
+"How many fourths are in 2 pies?",
+"8"
+],
+[
+"A pineapple costs 15 cents. What does one-third of it cost?",
+"5 cents"
+],
+[
+"A watermelon costs 6 cents. What does one-third of it cost?",
+"2 cents"
+],
+[
+"A pineapple costs 20 cents. What does one-fourth of it cost?",
+"5 cents"
+],
+[
+"A watermelon costs 8 cents. What does one-fourth of it cost?",
+"2 cents"
+]
 ]
 },
 {
@@ -2913,6 +3847,48 @@ window.SDLessons = {
 [
 "How many sixths make one whole?",
 "6"
+]
+],
+"more": [
+[
+"In 8/12, how many of the parts are taken?",
+"8"
+],
+[
+"Write five-ninths as a fraction.",
+"5/9"
+],
+[
+"Write eight-ninths as a fraction.",
+"8/9"
+],
+[
+"Write nine-elevenths as a fraction.",
+"9/11"
+],
+[
+"In 2/5, into how many equal parts is the whole cut?",
+"5"
+],
+[
+"In 1/7, into how many equal parts is the whole cut?",
+"7"
+],
+[
+"Which is bigger: 1/10 or 1/3? Type the bigger one.",
+"1/3"
+],
+[
+"Which is bigger: 1/11 or 1/8? Type the bigger one.",
+"1/8"
+],
+[
+"Which is bigger: 1/9 or 1/4? Type the bigger one.",
+"1/4"
+],
+[
+"How many twelfths make one whole?",
+"12"
 ]
 ]
 },
@@ -3012,6 +3988,56 @@ window.SDLessons = {
 "How many more fifths does 3/5 need to make a whole?",
 "2"
 ]
+],
+"more": [
+[
+"Which is bigger: 8/9 or 7/9? Type the bigger one.",
+"8/9"
+],
+[
+"Which is bigger: 7/11 or 4/11? Type the bigger one.",
+"7/11"
+],
+[
+"Which is the smallest: 5/9, 1/9 or 7/9?",
+"1/9"
+],
+[
+"Which is the smallest: 6/7, 5/7 or 4/7?",
+"4/7"
+],
+[
+"How many more twelfths does 8/12 need to make a whole?",
+"4"
+],
+[
+"How many more ninths does 4/9 need to make a whole?",
+"5"
+],
+[
+"How many more eighths does 6/8 need to make a whole?",
+"2"
+],
+[
+"A watermelon is worth 20 cents. What are 3/4 of it worth?",
+"15 cents"
+],
+[
+"A loaf of bread is worth 12 cents. What are 3/4 of it worth?",
+"9 cents"
+],
+[
+"Which is bigger: 3/5 or 2/5? Type the bigger one.",
+"3/5"
+],
+[
+"Which is bigger: 8/9 or 2/9? Type the bigger one.",
+"8/9"
+],
+[
+"Which is the smallest: 8/9, 1/9 or 6/9?",
+"1/9"
+]
 ]
 },
 {
@@ -3105,6 +4131,48 @@ window.SDLessons = {
 "A cake is cut into 6 equal pieces. You eat 2 pieces and your sister eats 3. What fraction of the cake did you eat together?",
 "5/6"
 ]
+],
+"more": [
+[
+"2/7 + 1/7",
+"3/7"
+],
+[
+"4/7 + 1/7",
+"5/7"
+],
+[
+"4/5 + 1/5",
+"1"
+],
+[
+"1/9 + 1/9",
+"2/9"
+],
+[
+"1/4 + 3/4",
+"1"
+],
+[
+"3/5 + 1/5",
+"4/5"
+],
+[
+"1/5 + 3/5",
+"4/5"
+],
+[
+"1/6 + 5/6",
+"1"
+],
+[
+"A cake is cut into 8 equal pieces. You eat 3 and your sister eats 5. What fraction of the cake did you eat together?",
+"1"
+],
+[
+"A cake is cut into 5 equal pieces. You eat 2 and your sister eats 2. What fraction of the cake did you eat together?",
+"4/5"
+]
 ]
 },
 {
@@ -3194,6 +4262,52 @@ window.SDLessons = {
 [
 "A cake is cut into 8 equal pieces. You eat 3 pieces. What fraction of the cake is left?",
 "5/8"
+]
+],
+"more": [
+[
+"5/7 − 4/7",
+"1/7"
+],
+[
+"5/7 − 1/7",
+"4/7"
+],
+[
+"2/5 − 1/5",
+"1/5"
+],
+[
+"7/11 − 6/11",
+"1/11"
+],
+[
+"5/9 − 4/9",
+"1/9"
+],
+[
+"2/7 − 1/7",
+"1/7"
+],
+[
+"4/5 − 3/5",
+"1/5"
+],
+[
+"10/11 − 6/11",
+"4/11"
+],
+[
+"1 − 4/5",
+"1/5"
+],
+[
+"1 − 5/11",
+"6/11"
+],
+[
+"1 − 5/9",
+"4/9"
 ]
 ]
 }
@@ -3293,6 +4407,56 @@ window.SDLessons = {
 [
 "Write 3/4 as eighths.",
 "6/8"
+]
+],
+"more": [
+[
+"1/3 = ?/9. Type the missing number.",
+"3"
+],
+[
+"3/5 = ?/15. Type the missing number.",
+"9"
+],
+[
+"4/5 = ?/15. Type the missing number.",
+"12"
+],
+[
+"4/5 = ?/10. Type the missing number.",
+"8"
+],
+[
+"2/3 = ?/12. Type the missing number.",
+"8"
+],
+[
+"Write 1/2 as fourths.",
+"2/4"
+],
+[
+"2/3 = ?/6. Type the missing number.",
+"4"
+],
+[
+"1/4 = ?/16. Type the missing number.",
+"4"
+],
+[
+"1/2 = ?/6. Type the missing number.",
+"3"
+],
+[
+"3/5 = ?/10. Type the missing number.",
+"6"
+],
+[
+"Write 2/5 as tenths.",
+"4/10"
+],
+[
+"Write 3/5 as tenths.",
+"6/10"
 ]
 ]
 },
@@ -3397,6 +4561,56 @@ window.SDLessons = {
 "3/5 = 9/?. Type the missing number.",
 "15"
 ]
+],
+"more": [
+[
+"3/8 = 6/?. Type the missing number.",
+"16"
+],
+[
+"4/5 = ?/25. Type the missing number.",
+"20"
+],
+[
+"1/3 = ?/6. Type the missing number.",
+"2"
+],
+[
+"7/8 = 28/?. Type the missing number.",
+"32"
+],
+[
+"1/5 = ?/15. Type the missing number.",
+"3"
+],
+[
+"5/6 = 20/?. Type the missing number.",
+"24"
+],
+[
+"6/7 = ?/28. Type the missing number.",
+"24"
+],
+[
+"1/3 = 2/?. Type the missing number.",
+"6"
+],
+[
+"1/3 = ?/12. Type the missing number.",
+"4"
+],
+[
+"6/7 = ?/21. Type the missing number.",
+"18"
+],
+[
+"4/7 = ?/21. Type the missing number.",
+"12"
+],
+[
+"1/3 = 4/?. Type the missing number.",
+"12"
+]
 ]
 },
 {
@@ -3498,6 +4712,56 @@ window.SDLessons = {
 "Write 4/10 in its simplest form.",
 "2/5"
 ]
+],
+"more": [
+[
+"Write 12/20 in its simplest form.",
+"3/5"
+],
+[
+"Write 6/10 in its simplest form.",
+"3/5"
+],
+[
+"Write 12/15 in its simplest form.",
+"4/5"
+],
+[
+"Write 4/24 in its simplest form.",
+"1/6"
+],
+[
+"Write 16/20 in its simplest form.",
+"4/5"
+],
+[
+"Write 6/9 in its simplest form.",
+"2/3"
+],
+[
+"Write 9/15 in its simplest form.",
+"3/5"
+],
+[
+"Write 4/16 in its simplest form.",
+"1/4"
+],
+[
+"Write 3/12 in its simplest form.",
+"1/4"
+],
+[
+"Write 8/10 in its simplest form.",
+"4/5"
+],
+[
+"Write 20/24 in its simplest form.",
+"5/6"
+],
+[
+"Write 12/16 in its simplest form.",
+"3/4"
+]
 ]
 },
 {
@@ -3596,6 +4860,56 @@ window.SDLessons = {
 [
 "Which is the smallest: 1/2, 3/8 or 5/12?",
 "3/8"
+]
+],
+"more": [
+[
+"Which is bigger: 3/5 or 5/6? Type the bigger one.",
+"5/6"
+],
+[
+"Which is bigger: 1/12 or 1/2? Type the bigger one.",
+"1/2"
+],
+[
+"Which is bigger: 1/8 or 3/10? Type the bigger one.",
+"3/10"
+],
+[
+"Which is bigger: 1/5 or 7/10? Type the bigger one.",
+"7/10"
+],
+[
+"Which is bigger: 3/10 or 1/3? Type the bigger one.",
+"1/3"
+],
+[
+"Which is bigger: 5/8 or 2/3? Type the bigger one.",
+"2/3"
+],
+[
+"Which is bigger: 1/4 or 1/2? Type the bigger one.",
+"1/2"
+],
+[
+"Which is bigger: 7/10 or 1/3? Type the bigger one.",
+"7/10"
+],
+[
+"Which is bigger: 3/4 or 7/8? Type the bigger one.",
+"7/8"
+],
+[
+"Which is bigger: 1/2 or 3/5? Type the bigger one.",
+"3/5"
+],
+[
+"Which is bigger: 1/6 or 1/4? Type the bigger one.",
+"1/4"
+],
+[
+"Which is bigger: 2/3 or 4/5? Type the bigger one.",
+"4/5"
 ]
 ]
 },
@@ -3718,6 +5032,56 @@ window.SDLessons = {
 "I give Mary 1/2, Jane 1/4 and William 1/8 of an orange. How much do I give to all?",
 "7/8 of an orange"
 ]
+],
+"more": [
+[
+"2/3 + 2/9",
+"8/9"
+],
+[
+"1/2 − 1/6",
+"1/3"
+],
+[
+"1/2 + 1/6",
+"2/3"
+],
+[
+"1/2 − 1/4",
+"1/4"
+],
+[
+"1/3 − 1/9",
+"2/9"
+],
+[
+"1/3 + 5/9",
+"8/9"
+],
+[
+"3/5 − 3/10",
+"3/10"
+],
+[
+"2/3 − 1/12",
+"7/12"
+],
+[
+"1/2 − 1/8",
+"3/8"
+],
+[
+"1/4 + 1/8",
+"3/8"
+],
+[
+"2/3 − 2/9",
+"4/9"
+],
+[
+"2/3 − 5/12",
+"1/4"
+]
 ]
 }
 ],
@@ -3809,6 +5173,56 @@ window.SDLessons = {
 [
 "How many wholes are in 8/4?",
 "2"
+]
+],
+"more": [
+[
+"How many sixths make one whole?",
+"6"
+],
+[
+"How many sevenths make one whole?",
+"7"
+],
+[
+"Write six and two-thirds as a mixed number.",
+"6 2/3"
+],
+[
+"Write four and four-fifths as a mixed number.",
+"4 4/5"
+],
+[
+"Write two and two-thirds as a mixed number.",
+"2 2/3"
+],
+[
+"How many wholes are in 12/4?",
+"3"
+],
+[
+"How many wholes are in 30/6?",
+"5"
+],
+[
+"Which is improper: 2/3 or 3/2? Type it.",
+"3/2"
+],
+[
+"Which is improper: 8/9 or 9/8? Type it.",
+"9/8"
+],
+[
+"How many ninths make one whole?",
+"9"
+],
+[
+"How many eighths make one whole?",
+"8"
+],
+[
+"Write one and one-fifth as a mixed number.",
+"1 1/5"
 ]
 ]
 },
@@ -3913,6 +5327,56 @@ window.SDLessons = {
 "How many fourths are in 5 3/4 dollars?",
 "23"
 ]
+],
+"more": [
+[
+"How many ninths are in 4 7/9?",
+"43"
+],
+[
+"Write 2 4/7 as an improper fraction.",
+"18/7"
+],
+[
+"Write 2 1/2 as an improper fraction.",
+"5/2"
+],
+[
+"How many sixths are in 2 5/6?",
+"17"
+],
+[
+"Write 4 3/5 as an improper fraction.",
+"23/5"
+],
+[
+"Write 5 2/3 as an improper fraction.",
+"17/3"
+],
+[
+"How many thirds are in 9 1/3?",
+"28"
+],
+[
+"Write 3 1/4 as an improper fraction.",
+"13/4"
+],
+[
+"Write 4 1/6 as an improper fraction.",
+"25/6"
+],
+[
+"How many sixths are in 7 5/6?",
+"47"
+],
+[
+"Write 8 2/7 as an improper fraction.",
+"58/7"
+],
+[
+"Write 8 1/3 as an improper fraction.",
+"25/3"
+]
 ]
 },
 {
@@ -4012,6 +5476,48 @@ window.SDLessons = {
 "9 quarters of a dollar are how many dollars?",
 "2 1/4 dollars"
 ]
+],
+"more": [
+[
+"Write 20/7 as a mixed number.",
+"2 6/7"
+],
+[
+"Write 8/2 as a whole number.",
+"4"
+],
+[
+"Write 8/3 as a mixed number.",
+"2 2/3"
+],
+[
+"Write 43/9 as a mixed number.",
+"4 7/9"
+],
+[
+"Write 7/5 as a mixed number.",
+"1 2/5"
+],
+[
+"Write 39/7 as a mixed number.",
+"5 4/7"
+],
+[
+"Write 54/9 as a whole number.",
+"6"
+],
+[
+"Write 31/7 as a mixed number.",
+"4 3/7"
+],
+[
+"Write 23/5 as a mixed number.",
+"4 3/5"
+],
+[
+"13 quarters of a dollar are how many dollars?",
+"3 1/4 dollars"
+]
 ]
 }
 ],
@@ -4110,6 +5616,56 @@ window.SDLessons = {
 "James had 7 marbles and gave his brother 4. What part did he give away?",
 "4/7"
 ]
+],
+"more": [
+[
+"What is 5/7 of 49?",
+"35"
+],
+[
+"What is 6/7 of 14?",
+"12"
+],
+[
+"What is 4/5 of 10?",
+"8"
+],
+[
+"What is 5/7 of 14?",
+"10"
+],
+[
+"What is 2/5 of 45?",
+"18"
+],
+[
+"What is 1/5 of 35?",
+"7"
+],
+[
+"What is 1/2 of 6?",
+"3"
+],
+[
+"Mei had 8 marbles and gave her brother 3 of them. What part did she give away?",
+"3/8"
+],
+[
+"What is 2/3 of 6?",
+"4"
+],
+[
+"What is 1/2 of 18?",
+"9"
+],
+[
+"What is 1/4 of 32?",
+"8"
+],
+[
+"What is 2/3 of 24?",
+"16"
+]
 ]
 },
 {
@@ -4202,6 +5758,56 @@ window.SDLessons = {
 "12 calves cost $120. What did 7 of them cost?",
 "$70"
 ]
+],
+"more": [
+[
+"5 kaya toasts cost 30 cents. What do 12 cost?",
+"72 cents"
+],
+[
+"3 eggs cost 12 cents. What do 8 cost?",
+"32 cents"
+],
+[
+"9 bus rides cost 18 cents. What do 8 cost?",
+"16 cents"
+],
+[
+"6 notebooks cost $18. What do 12 cost?",
+"$36"
+],
+[
+"6 pencils cost 42 cents. What do 8 cost?",
+"56 cents"
+],
+[
+"8 kaya toasts cost 80 cents. What do 9 cost?",
+"90 cents"
+],
+[
+"6 kaya toasts cost 78 cents. What do 2 cost?",
+"26 cents"
+],
+[
+"2 notebooks cost $12. What do 11 cost?",
+"$66"
+],
+[
+"6 eggs cost 36 cents. What do 8 cost?",
+"48 cents"
+],
+[
+"3 pairs of socks cost $12. What do 9 cost?",
+"$36"
+],
+[
+"6 notebooks cost $12. What do 7 cost?",
+"$14"
+],
+[
+"8 eggs cost 88 cents. What do 2 cost?",
+"22 cents"
+]
 ]
 },
 {
@@ -4291,6 +5897,56 @@ window.SDLessons = {
 [
 "6 is 2/7 of what number?",
 "21"
+]
+],
+"more": [
+[
+"1/2 of a melon cost 9 cents. What does the whole cost?",
+"18 cents"
+],
+[
+"1/3 of a ribbon cost 6 cents. What does the whole cost?",
+"18 cents"
+],
+[
+"5/7 of a pineapple cost 15 cents. What does the whole cost?",
+"21 cents"
+],
+[
+"4/7 of a melon cost 12 cents. What does the whole cost?",
+"21 cents"
+],
+[
+"1/4 of a melon cost 3 cents. What does the whole cost?",
+"12 cents"
+],
+[
+"1/3 of a ribbon cost 5 cents. What does the whole cost?",
+"15 cents"
+],
+[
+"8 is 4/9 of what number?",
+"18"
+],
+[
+"6 is 3/8 of what number?",
+"16"
+],
+[
+"6 is 2/3 of what number?",
+"9"
+],
+[
+"2/5 of a melon cost 18 cents. What does the whole cost?",
+"45 cents"
+],
+[
+"4/5 of a bag of rice cost 12 cents. What does the whole cost?",
+"15 cents"
+],
+[
+"1/4 of a melon cost 5 cents. What does the whole cost?",
+"20 cents"
 ]
 ]
 }
@@ -4397,6 +6053,56 @@ window.SDLessons = {
 "A copy-book cost $1/10 and a reader $1/2. How much did both cost?",
 "3/5 of a dollar"
 ]
+],
+"more": [
+[
+"7/9 + 9/10",
+"1 61/90"
+],
+[
+"2/9 + 1/2",
+"13/18"
+],
+[
+"1/3 + 2/5",
+"11/15"
+],
+[
+"7/12 + 1/8",
+"17/24"
+],
+[
+"3/4 + 4/5",
+"1 11/20"
+],
+[
+"4/9 + 3/8",
+"59/72"
+],
+[
+"2/3 + 1/5",
+"13/15"
+],
+[
+"8/9 + 1/5",
+"1 4/45"
+],
+[
+"1/3 + 1/2",
+"5/6"
+],
+[
+"5/6 + 3/4",
+"1 7/12"
+],
+[
+"5/12 + 1/5",
+"37/60"
+],
+[
+"1/5 + 4/9",
+"29/45"
+]
 ]
 },
 {
@@ -4491,6 +6197,56 @@ window.SDLessons = {
 [
 "Thomas gives Ann 1/2 of an orange and Lucy 2/5. How much does he have left?",
 "1/10 of an orange"
+]
+],
+"more": [
+[
+"5/9 − 1/2",
+"1/18"
+],
+[
+"5/6 − 5/9",
+"5/18"
+],
+[
+"1/2 − 2/5",
+"1/10"
+],
+[
+"8/9 − 1/2",
+"7/18"
+],
+[
+"7/12 − 1/10",
+"29/60"
+],
+[
+"3/4 − 1/10",
+"13/20"
+],
+[
+"Ali gives away 1/5 of a cake in the morning and 2/3 in the afternoon. What part of the cake is left?",
+"2/15"
+],
+[
+"Ali gives away 1/4 of a cake in the morning and 1/3 in the afternoon. What part of the cake is left?",
+"5/12"
+],
+[
+"Ali gives away 1/5 of a cake in the morning and 3/8 in the afternoon. What part of the cake is left?",
+"17/40"
+],
+[
+"4/5 − 1/4",
+"11/20"
+],
+[
+"7/8 − 3/5",
+"11/40"
+],
+[
+"5/6 − 7/10",
+"2/15"
 ]
 ]
 }
