@@ -128,6 +128,11 @@ button.rd-card:disabled{opacity:.18}
 .mt-split .mt-board.big{height:calc(100vh - 200px)}
 .mt-split .mt-pad{max-width:300px}.mt-split .mt-key{height:50px}
 @media (max-width:720px){.mt-split{grid-template-columns:1fr}.mt-right{position:static}.mt-split .mt-board{height:340px}.mt-split .mt-board.big{height:620px}}
+
+/* maths book in dark mode: dark boxes so the light text can be read; drawings keep a light card with dark text */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bk-do,:root:not([data-theme="light"]) .bk-note{background:#1f2f22}:root:not([data-theme="light"]) .bk-ex{background:#2a2720}:root:not([data-theme="light"]) .bk-rule{background:#1c2a35}:root:not([data-theme="light"]) .bk-story{background:#28251e}:root:not([data-theme="light"]) .bk-ask{background:#2e2717}:root:not([data-theme="light"]) .bk-open{background:#1e2630}:root:not([data-theme="light"]) .bk-ray{background:#2b2619}:root:not([data-theme="light"]) .bk-mind{background:#262033}:root:not([data-theme="light"]) .bk-break{background:#1b2d2d}:root:not([data-theme="light"]) .bk-game{background:#33221d}:root:not([data-theme="light"]) .bk-extra{background:#232323}:root:not([data-theme="light"]) .bk-chbtn.now,:root:not([data-theme="light"]) .bk-day.now{background:#2e2717}:root:not([data-theme="light"]) .bk-bar i{background:#2d3832}}
+:root[data-theme="dark"] .bk-do,:root[data-theme="dark"] .bk-note{background:#1f2f22}:root[data-theme="dark"] .bk-ex{background:#2a2720}:root[data-theme="dark"] .bk-rule{background:#1c2a35}:root[data-theme="dark"] .bk-story{background:#28251e}:root[data-theme="dark"] .bk-ask{background:#2e2717}:root[data-theme="dark"] .bk-open{background:#1e2630}:root[data-theme="dark"] .bk-ray{background:#2b2619}:root[data-theme="dark"] .bk-mind{background:#262033}:root[data-theme="dark"] .bk-break{background:#1b2d2d}:root[data-theme="dark"] .bk-game{background:#33221d}:root[data-theme="dark"] .bk-extra{background:#232323}:root[data-theme="dark"] .bk-chbtn.now,:root[data-theme="dark"] .bk-day.now{background:#2e2717}:root[data-theme="dark"] .bk-bar i{background:#2d3832}
+.bk-fig{color:#33414d}.bk-fig figcaption,.bk-fig .muted{color:#55636e}
 </style>
 <title>Our School Days</title>
 <meta name="claude:viewport-fit-sides" content="cover">
