@@ -1612,7 +1612,7 @@ window.SDLessons = {
 "How many fourths are in 1 1/4? How many thirds in 2 1/3?"
 ]
 },
-"Ray shows two ways to add mixed numbers. The first changes them to improper fractions.",
+"There are two ways to add mixed numbers. The first changes them to improper fractions.",
 {
 "ray": [
 "Bought 1 1/4 yards of muslin at one store, and 2 1/3 yards at another: how many yards did I purchase?",
@@ -1628,7 +1628,7 @@ window.SDLessons = {
 ],
 "title": "First way: improper fractions"
 },
-"With bigger whole numbers that makes big numerators. So Ray gives a second way.",
+"With bigger whole numbers that makes big numerators. So here is a second way.",
 {
 "ray": [
 "The integral and the fractional parts of mixed numbers may be added separately and their sums then united."
@@ -1731,7 +1731,7 @@ window.SDLessons = {
 "break": "Take 4 big steps forward and 1 1/2 steps back. Where are you? Count it out."
 },
 {
-"notebook": "Write Ray's solution for 5 1/6 − 2 2/3. Then show the check by adding."
+"notebook": "Write the solution for 5 1/6 − 2 2/3. Then show the check by adding."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXXI; Ray's New Practical Arithmetic (1877), Art. 114",
@@ -1775,7 +1775,7 @@ window.SDLessons = {
 "5 − 2/3 = ? Say why."
 ]
 },
-"Ray's problems mix adding and taking away. Read each one twice. Ask: what do I know, and what is asked? Then decide what to do first.",
+"These problems mix adding and taking away. Read each one twice. Ask: what do I know, and what is asked? Then decide what to do first.",
 {
 "ask": "A lady bought 3 1/3 yards of muslin at one store and 2 1/4 yards at another. After using 1 1/2 yards, how much had she left?",
 "then": "First, how much she bought: 3 1/3 + 2 1/4 = 5 + 4/12 + 3/12 = 5 7/12 yards. Then what was left: 5 7/12 − 1 1/2 = 5 7/12 − 1 6/12 = 4 1/12 yards."
@@ -1893,7 +1893,7 @@ window.SDLessons = {
 "break": "Do 3 sets of half a star jump: arms up only, then down. How many whole star jumps is that?"
 },
 {
-"notebook": "Draw 3 × 1/2 as strips. Copy Ray's principle: a fraction is multiplied by multiplying the numerator."
+"notebook": "Draw 3 × 1/2 as strips. Copy the principle: a fraction is multiplied by multiplying the numerator."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXXIII; Ray's New Practical Arithmetic (1877), Arts. 101, 115",
@@ -1943,7 +1943,7 @@ window.SDLessons = {
 "Solution.—1 1/2 = 3/2. It took 2 times 3/2 oranges, which are 6/2 = 3 oranges."
 ]
 },
-"That is the first way: change the mixed number to an improper fraction. With bigger numbers Ray multiplies the whole number and the fraction separately, and then adds.",
+"That is the first way: change the mixed number to an improper fraction. With bigger numbers it is quicker to multiply the whole number and the fraction separately, and then add.",
 {
 "ray": [
 "How many are 12 times 3 3/4?",
@@ -1960,7 +1960,7 @@ window.SDLessons = {
 "title": "Every step"
 },
 {
-"ask": "Work 18 3/4 × 8 Ray's way.",
+"ask": "Work 18 3/4 × 8 the second way.",
 "then": "8 times 18 is 144. 8 times 3/4 is 24/4 = 6. 144 + 6 = 150."
 },
 {
@@ -1975,7 +1975,7 @@ window.SDLessons = {
 "break": "Take 2 1/2 steps, three times over. How many steps is that?"
 },
 {
-"notebook": "Work 12 × 3 3/4 both ways: as an improper fraction and Ray's way. Which is quicker?"
+"notebook": "Work 12 × 3 3/4 both ways: as an improper fraction, and the second way. Which is quicker?"
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXXV; Ray's New Practical Arithmetic (1877), Art. 115",
@@ -1983,7 +1983,7 @@ window.SDLessons = {
 15,
 18
 ],
-"tell": "Work 12 × 3 3/4 Ray's way for Mum and tell her why it works.",
+"tell": "Work 12 × 3 3/4 the second way for Mum and tell her why it works.",
 "try": [
 [
 "2 × 1 1/2",
@@ -2059,7 +2059,7 @@ window.SDLessons = {
 },
 {
 "ask": "Look at the paper. How many small parts is the whole sheet? How many have both colours?",
-"then": "12 small parts in all, and 6 have both colours: 6/12 = 1/2, as Ray found."
+"then": "12 small parts in all, and 6 have both colours: 6/12 = 1/2, the same answer as the solution above."
 },
 {
 "ask": "A person owning 3/4 of a ship sold 5/6 of his share. What part of the ship did he sell?",
@@ -2069,7 +2069,7 @@ window.SDLessons = {
 "break": "Walk 3/4 of the way across the room, then come back 1/3 of that walk. Where are you now?"
 },
 {
-"notebook": "Draw the folded sheet for 2/3 of 3/4 and write Ray's solution beside it."
+"notebook": "Draw the folded sheet for 2/3 of 3/4 and write the solution beside it."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXXVII",
@@ -2103,7 +2103,7 @@ window.SDLessons = {
 "read": [
 {
 "open": [
-"What is 1/2 of 3/4? Say Ray's two steps."
+"What is 1/2 of 3/4? Say the two steps."
 ]
 },
 {
@@ -2122,7 +2122,7 @@ window.SDLessons = {
 "2. Multiply together the denominators of the given fractions for the denominator of the product."
 ]
 },
-"Ray adds that you should cancel common factors before multiplying, whenever you can. It keeps the numbers small.",
+"Cancel common factors before multiplying, whenever you can. It keeps the numbers small.",
 {
 "ex": [
 "2/3 × 3/4",
@@ -2151,7 +2151,7 @@ window.SDLessons = {
 "break": "Make a rectangle with your arms 2 1/4 hand-spans wide. Can you picture 3 1/2 of them stacked up?"
 },
 {
-"notebook": "Copy Ray's rule in a box. Underneath, work 2/3 × 3/4 with cancelling."
+"notebook": "Copy the rule in a box. Underneath, work 2/3 × 3/4 with cancelling."
 }
 ],
 "src": "Ray's New Practical Arithmetic (1877), Art. 115",
@@ -2194,7 +2194,7 @@ window.SDLessons = {
 "2/3 of a lemon are worth 6 cents. What is the lemon worth? Say both steps."
 ]
 },
-"Ray's hardest fraction problems join two \"through one\" steps together. Take each step slowly and draw the model.",
+"The hardest fraction problems join two \"through one\" steps together. Take each step slowly and draw the model.",
 {
 "ray": [
 "If you have 8 cents, and 3/4 of your money equals 2/3 of mine, how many cents have I?",
@@ -2258,14 +2258,14 @@ window.SDLessons = {
 "break": "Hold up 6 fingers. Fold down 1/3 of them. How many are still up? That is 2/3 of 6."
 },
 {
-"game": "Make up a \"your money and mine\" problem like Ray's, using Singapore dollars. Draw its model and give it to Mum."
+"game": "Make up a \"your money and mine\" problem like this one, using Singapore dollars. Draw its model and give it to Mum."
 },
 {
 "notebook": "Draw the model for \"3/4 of your money equals 2/3 of mine\" and write the three steps beside it."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lessons XXIV, XXXII",
-"tell": "Draw the model for Ray's \"your money and mine\" problem for Mum and talk her through the three steps.",
+"tell": "Draw the model for the \"your money and mine\" problem for Mum and talk her through the three steps.",
 "try": [
 [
 "If you have 8 cents, and 3/4 of your money equals 2/3 of mine, how many cents have I?",
@@ -3332,7 +3332,7 @@ window.SDLessons = {
 {
 "rule": "To change a fraction to an equivalent fraction, multiply the numerator and the denominator by the same number."
 },
-"Ray shows how to choose the number.",
+"Here is how to choose the number.",
 {
 "ray": [
 "Reduce 4/5 to thirtieths.",
@@ -3431,7 +3431,7 @@ window.SDLessons = {
 "Dividing both terms of a fraction by the same number does not change its value."
 ]
 },
-"When the numerator and the denominator cannot both be divided by any number bigger than 1, the fraction is in its simplest form. Ray calls this its lowest terms.",
+"When the numerator and the denominator cannot both be divided by any number bigger than 1, the fraction is in its simplest form. It is also called its lowest terms.",
 {
 "ray": [
 "A fraction is in its lowest terms when no number greater than 1 will divide both terms."
@@ -3467,7 +3467,7 @@ window.SDLessons = {
 "break": "Make 12 claps in groups of 4. How many groups? Now 8 claps in groups of 4. 8/12 is 2 groups out of 3."
 },
 {
-"notebook": "Write 6/8 = 3/4 and 8/12 = 2/3, and copy Ray's sentence about lowest terms."
+"notebook": "Write 6/8 = 3/4 and 8/12 = 2/3, and copy the sentence about lowest terms."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXVII; Ray's New Practical Arithmetic (1877), Arts. 101, 107",
@@ -3688,7 +3688,7 @@ window.SDLessons = {
 "break": "Stand up and do 1/2 of 8 star jumps, then 1/4 of 8. How many is that out of 8?"
 },
 {
-"notebook": "Write Ray's melon problem and his solution, and draw the strips beside it."
+"notebook": "Write the melon problem and its solution, and draw the strips beside it."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lessons XXX, XXXI, XXXII; Ray's New Practical Arithmetic (1877), Art. 111",
@@ -3751,7 +3751,7 @@ window.SDLessons = {
 "5 fourths: one whole and one fourth more"
 ]
 },
-"Ray tells the fractions apart by asking one question: are more parts taken than there are in one whole?",
+"You can tell the fractions apart by asking one question: are more parts taken than there are in one whole?",
 {
 "ray": [
 "In the fraction 2/3, the number of parts, two, which are taken, is less than the number of parts, three, into which the unit is divided; hence, the value of the fraction is less than 1."
@@ -3784,7 +3784,7 @@ window.SDLessons = {
 "break": "Walk 5 quarter turns. Where are you facing? (4 quarter turns bring you back to the start, and 1 more turns you a quarter.)"
 },
 {
-"notebook": "Copy Ray's meanings of a proper fraction, an improper fraction and a mixed number. Give an example of each."
+"notebook": "Copy the meanings of a proper fraction, an improper fraction and a mixed number. Give an example of each."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXI",
@@ -3870,7 +3870,7 @@ window.SDLessons = {
 "Rule.—Multiply the integer by the denominator of the fraction; to the product add the numerator, and under the sum write the denominator."
 ]
 },
-"Ray calls a whole number an integer.",
+"An integer is a whole number.",
 {
 "ask": "Change 5 3/4 to fourths.",
 "then": "5 × 4 = 20 fourths, and 20 + 3 = 23 fourths. 5 3/4 = 23/4."
@@ -3883,7 +3883,7 @@ window.SDLessons = {
 "then": "4 dollars are 4 × 2 = 8 half-dollars, and 1 more half makes 9 half-dollars."
 },
 {
-"notebook": "Copy Ray's solution for 3 1/2 apples. Then write the rule in your own words."
+"notebook": "Copy the solution for 3 1/2 apples. Then write the rule in your own words."
 }
 ],
 "src": "Ray's New Practical Arithmetic (1877), Art. 104",
@@ -4057,7 +4057,7 @@ window.SDLessons = {
 "2/3 is 2 groups: 2 × 4 = 8 beans"
 ]
 },
-"Ray finds a fraction of a number the same way, always going through one part first.",
+"A fraction of a number is found the same way, always going through one part first.",
 {
 "ray": [
 "A yard of cloth costs $6, what would 2/3 of a yard cost?",
@@ -4084,11 +4084,11 @@ window.SDLessons = {
 "break": "Do 3/4 of 8 hops. (One-fourth of 8 is 2, so three-fourths is 6.)"
 },
 {
-"notebook": "Draw the model for 2/3 of 12. Write Ray's solution for the cloth under it."
+"notebook": "Draw the model for 2/3 of 12. Write the solution for the cloth under it."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lessons XXII, XXIII",
-"tell": "Show Mum with beans how you find 2/3 of 12, and say Ray's two steps.",
+"tell": "Show Mum with beans how you find 2/3 of 12, and say the two steps.",
 "try": [
 [
 "What is 2/3 of 9?",
@@ -4121,7 +4121,7 @@ window.SDLessons = {
 "What is 3/4 of 20? Say the two steps."
 ]
 },
-"Ray solves a whole family of problems the same way: first find what ONE costs, then as many as you need.",
+"A whole family of problems is solved the same way: first find what ONE costs, then as many as you need.",
 {
 "ray": [
 "If 3 oranges are worth 15 cents, what are 2 oranges worth?",
@@ -4176,7 +4176,7 @@ window.SDLessons = {
 "game": "Make up your own \"through one\" problem about something at the hawker centre. Give it to Mum to solve."
 },
 {
-"notebook": "Draw the model for Ray's oranges and write his solution beside it."
+"notebook": "Draw the model for the oranges and write the solution beside it."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXII",
@@ -4213,7 +4213,7 @@ window.SDLessons = {
 "3 oranges cost 15 cents. What do 2 cost? Say both steps."
 ]
 },
-"Now Ray turns the question round. You know what a PART is worth. What is the whole worth?",
+"Now turn the question round. You know what a PART is worth. What is the whole worth?",
 {
 "ray": [
 "If 2/3 of a lemon are worth 6 cents, what is the lemon worth?",
@@ -4251,7 +4251,7 @@ window.SDLessons = {
 ],
 "title": "Every step"
 },
-"Ray asks the same question with plain numbers.",
+"Here is the same question with plain numbers.",
 {
 "ray": [
 "6 is 2/7 of what number?",
@@ -4266,7 +4266,7 @@ window.SDLessons = {
 "break": "Take 3 steps across the room and call it 1/4 of the way. How many steps do you think the whole way is? Walk it and see."
 },
 {
-"notebook": "Draw the model for Ray's lemon. Write his solution under it, and the check."
+"notebook": "Draw the model for the lemon. Write the solution under it, and the check."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lesson XXIV",
@@ -4421,7 +4421,7 @@ window.SDLessons = {
 ],
 "title": "Every step"
 },
-"Many of Ray's problems give some parts away and ask what is left. The whole is always 1, which you can write with the common denominator.",
+"Many problems give some parts away and ask what is left. The whole is always 1, which you can write with the common denominator.",
 {
 "ray": [
 "Mary divided a quart of pecans, giving Ann 1/3, and Jane 1/4 of them: what had she left?",
@@ -4460,7 +4460,7 @@ window.SDLessons = {
 "break": "Walk 1/2 of the way across the room, then 1/3 of the way more. How much of the way is left? Is it a short walk or a long one?"
 },
 {
-"notebook": "Draw Ray's pole in the pond and label the three parts with their fractions."
+"notebook": "Draw the pole in the pond and label the three parts with their fractions."
 }
 ],
 "src": "Ray's New Intellectual Arithmetic (1877), Lessons XXXI, XXXII",
