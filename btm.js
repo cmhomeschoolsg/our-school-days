@@ -72,7 +72,9 @@
     return '<div class="bt-fb show"><b>' + esc(c.ans) + '</b>' + (c.why ? '<p>' + esc(c.why) + '</p>' : '') + '</div>' +
       (s.self == null ? '<div class="btns" style="justify-content:center"><button class="btn" data-act="bt-self" data-v="1">✓ I had it</button><button class="btn ghost" data-act="bt-self" data-v="0">✗ Not this time</button></div>' : '<p class="small muted" style="text-align:center">' + (s.self ? 'Well done.' : 'Now you know it.') + '</p>');
   }
-  function askBlock(c, s) {
+  function redo(s) { return (s.ready || s.done || s.peek || s.tries || s.typed) ? '<div class="btns bt-redo"><button class="btn ghost small" data-act="bt-redo">↺ Oops, do this one again</button></div>' : ''; }
+  function askBlock(c, s) { return askBlock0(c, s) + redo(s); }
+  function askBlock0(c, s) {
     if (s.done) return feedback(c, s);
     if (!s.ready) return '<div class="bt-think"><span>🤔</span><p>Think about it first. Use your fingers, or things on the table, if you like.</p><button class="btn" data-act="bt-ready">I have thought. Let me answer</button></div>';
     return tiles(c, s) + (isNum(c) ? feedback(c, s) : '');
@@ -153,7 +155,7 @@
     var W = curWeek(), d = curDay(), cards = d.cards, c = cards[U.ci];
     BTNQ = [];
     var sn = stepAt(cards, U.ci);
-    var h = '<div class="mt-top"><button class="btn ghost small" data-act="bt-back">‹ Week ' + W.week + '</button>' + guideBtn(d.pdf) + '<button class="btn ghost small" data-act="bt-say" aria-label="Read aloud">🔊</button></div>' + dayExtras(d);
+    var h = '<div class="mt-top"><button class="btn ghost small" data-act="bt-back">‹ Week ' + W.week + '</button>' + guideBtn(d.pdf) + '<button class="btn ghost small" data-act="bt-say" aria-label="Read aloud">🔊</button>' + (U.ci ? '<button class="btn ghost small" data-act="bt-restart">' + (U.sure ? 'Tap again to start over' : '↺ Start over') + '</button>' : '') + '</div>' + dayExtras(d);
     h += '<div class="bt-prog">' + cards.map(function (x, j) { return '<i class="' + (j < U.ci ? 'past' : j === U.ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
     h += '<div class="bt-page"><div class="kicker">Term ' + W.term + ' · Week ' + W.week + ' · Day ' + (U.d + 1) + ' · ' + esc(d.title) + (sn ? ' · Step ' + sn : '') + '</div>' + card(c, U.ci) + '</div>';
     var last = U.ci === cards.length - 1;
@@ -194,7 +196,7 @@
     h += '<details class="bt-mumbox" open><summary><b>For Mum: this week</b></summary><p>' + esc(W.overview || '') + '</p>' + list('Needed before beginning:', W.big) + list('Special materials:', W.materials) + (W.prep ? '<p><b>Teacher prep:</b> ' + esc(W.prep) + '</p>' : '') + list('Mental maths ideas:', W.mental) + reviewList(W) + '</details>';
     W.days.forEach(function (d, i) {
       var k = dayKey(U.t, U.w, i), dn = R.done[k], lg = R.log[k], sc = lg ? bScore(lg) : '';
-      h += '<button class="bt-day' + (dn ? ' done' : '') + '" data-act="bt-day" data-v="' + i + '"><span class="bt-tick">' + (dn ? '✓' : i + 1) + '</span><span><b>Day ' + (i + 1) + ': ' + esc(d.title) + '</b><small>' + esc(d.aim || '') + (dn ? ' · done ' + esc(dn) + (sc ? ' · ' + sc : '') : '') + '</small></span></button>';
+      h += '<button class="bt-day' + (dn ? ' done' : '') + '" data-act="bt-day" data-v="' + i + '"><span class="bt-tick">' + (dn ? '✓' : i + 1) + '</span><span><b>Day ' + (i + 1) + ': ' + esc(d.title) + '</b><small>' + esc(d.aim || '') + (dn ? ' · done ' + esc(dn) + (sc ? ' · ' + sc : '') : '') + '</small></span></button>' + (dn ? '<div class="bt-undone"><button class="btn ghost small" data-act="bt-undone" data-v="' + i + '">Not done yet? Untick</button></div>' : '');
     });
     return h;
   }
@@ -271,6 +273,10 @@
       case 'bt-week': U.pages = null; var p = v.split(','); U.t = +p[0]; U.w = +p[1]; U.view = 'week'; refresh(true); break;
       case 'bt-back': U.pages = null; U.view = 'week'; if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); break;
       case 'bt-day': U.d = +v; U.cs = {}; U.view = 'day'; var Pp = rec().pos; U.ci = Pp && Pp.t === U.t && Pp.w === U.w && Pp.d === U.d && !rec().done[dayKey(U.t, U.w, U.d)] ? Pp.ci : 0; savePos(); var R = rec(), k = dayKey(U.t, U.w, U.d); R.log[k] = R.log[k] || { d: A().today(), res: {} }; R.log[k].d = A().today(); A().save(); refresh(true); break;
+      case 'bt-redo': delete U.cs[U.ci + '']; var Lr = rec().log[dayKey(U.t, U.w, U.d)]; if (Lr && Lr.res) delete Lr.res[U.ci]; A().save(); refresh(); break;
+      case 'bt-restart': if (!U.sure) { U.sure = true; refresh(); setTimeout(function () { if (U.sure) { U.sure = false; refresh(); } }, 4000); break; }
+        U.sure = false; U.cs = {}; var Ls = rec().log[dayKey(U.t, U.w, U.d)]; if (Ls) Ls.res = {}; go(0); break;
+      case 'bt-undone': delete rec().done[dayKey(U.t, U.w, +v)]; A().save(); A().toast('Unticked'); refresh(true); break;
       case 'bt-next': go(U.ci + 1); break;
       case 'bt-prev': go(U.ci - 1); break;
       case 'bt-finish': rec().done[dayKey(U.t, U.w, U.d)] = A().today(); A().save(); U.view = 'week'; A().toast('Lesson done ✓'); refresh(true); break;
