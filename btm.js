@@ -90,22 +90,43 @@
       case 'write': return '<div class="bt-write"><svg viewBox="0 0 100 120" class="bt-numeral"><text x="50" y="100" text-anchor="middle">' + esc(c.n) + '</text></svg><canvas class="bt-trace" width="300" height="360"></canvas></div><p class="small muted" style="text-align:center">Trace the number with your finger. Then write it on your special writing page, no more than three times.</p><div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="bt-clear">Clear my tracing</button></div>';
       case 'stop': return '<div class="bt-stop"><b>A good place to stop</b><p>The lesson is done. If there is time, or on a catch-up day, carry on with some extra practice.</p><div class="btns"><button class="btn ghost" data-act="bt-finish">Stop here, the lesson is done</button></div></div>';
       case 'end': return '<div class="bt-end"><div class="bt-big">★</div>' + say('Well done! That is today’s lesson.') + '</div>';
+      case 'act': return '<div class="bt-mum"><b>Review activity</b>' + say(c.name) + '<div class="btns">' + pbtn('Open the instructions', { doc: 'rev', list: [c.page, c.page + 1], title: 'Review Activities & Games: ' + c.name }) + '</div></div>';
     }
     return say(c.text || c.q);
   }
-  function guideBtn(pdf) { return pdf && pdf.length ? '<button class="btn ghost small" data-act="bt-pages" data-v="' + pdf.join(',') + '">📖 Guide page' + (pdf.length > 1 ? 's' : '') + '</button>' : ''; }
+  var BTNQ = [];
+  function pbtn(label, P, cls) { BTNQ.push(P); return '<button class="btn ghost small' + (cls || '') + '" data-act="bt-open" data-v="' + (BTNQ.length - 1) + '">' + label + '</button>'; }
+  function guideBtn(pdf) { return pdf && pdf.length ? pbtn('📖 Guide page' + (pdf.length > 1 ? 's' : ''), { doc: 'g', list: pdf, title: 'Pages from your guide.' }) : ''; }
+  function dayExtras(d) {
+    var h = '';
+    (d.print || []).forEach(function (p) { h += pbtn('🖨 ' + esc(p.title), { doc: 'print', list: p.pages, title: 'Printable: ' + p.title + '. Print it from your printables file, or let her use it on screen.' }); if (p.key && p.key.length) h += pbtn('🔑 Answer key', { doc: 'key', list: p.key, title: 'Answer key (for Mum): ' + p.title }); });
+    if (d.links) h += pbtn('🔗 Links', { links: d.links, title: 'Links in this lesson (videos and readings).' });
+    return h ? '<div class="btns bt-extras">' + h + '</div>' : '';
+  }
+  function stepAt(cards, i) { for (var j = i; j >= 0; j--) if (cards[j].step) return cards[j].step; return 0; }
   function dayView() {
     var W = curWeek(), d = curDay(), cards = d.cards, c = cards[U.ci];
-    var h = '<div class="mt-top"><button class="btn ghost small" data-act="bt-back">‹ Week ' + W.week + '</button>' + guideBtn(d.pdf) + '<button class="btn ghost small" data-act="bt-say" aria-label="Read aloud">🔊</button></div>';
+    BTNQ = [];
+    var sn = stepAt(cards, U.ci);
+    var h = '<div class="mt-top"><button class="btn ghost small" data-act="bt-back">‹ Week ' + W.week + '</button>' + guideBtn(d.pdf) + '<button class="btn ghost small" data-act="bt-say" aria-label="Read aloud">🔊</button></div>' + dayExtras(d);
     h += '<div class="bt-prog">' + cards.map(function (x, j) { return '<i class="' + (j < U.ci ? 'past' : j === U.ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
-    h += '<div class="bt-page"><div class="kicker">Term ' + W.term + ' · Week ' + W.week + ' · Day ' + (U.d + 1) + ' · ' + esc(d.title) + '</div>' + card(c, U.ci) + '</div>';
+    h += '<div class="bt-page"><div class="kicker">Term ' + W.term + ' · Week ' + W.week + ' · Day ' + (U.d + 1) + ' · ' + esc(d.title) + (sn ? ' · Step ' + sn : '') + '</div>' + card(c, U.ci) + '</div>';
     var last = U.ci === cards.length - 1;
     h += '<div class="bt-nav"><button class="btn ghost" data-act="bt-prev"' + (U.ci ? '' : ' disabled') + '>‹ Back</button>' + (last ? '<button class="btn" data-act="bt-finish">Finish</button>' : '<button class="btn" data-act="bt-next">Next ›</button>') + '</div>';
     return h;
   }
   function notesHTML(notes) { return notes.map(function (n) { return n[0] === 'h' ? '<h4 style="margin:12px 0 4px">' + esc(n[1]) + '</h4>' : '<p style="margin:0 0 8px">' + esc(n[1]) + '</p>'; }).join(''); }
+  function libraryHTML() {
+    var h = '<details class="bt-mumbox"><summary><b>For Mum: your guide library</b></summary><div class="bt-revlist">';
+    (G.library || []).forEach(function (L) { var list = []; for (var i = 1; i <= L[2]; i++) list.push(i); h += pbtn(esc(L[1]), { doc: L[0], list: list, title: L[1], links: L[0] === 'videos' && G.videoLink ? [[G.videoLink, 'Open the support videos']] : null }); });
+    if (G.corrections) h += pbtn('Corrections list', { text: G.corrections, title: 'Arithmetic Year 1 corrections (already applied in this app where they affect Year 1, 2025 edition).' });
+    return h + '</div></details>';
+  }
   function homeView() {
+    BTNQ = [];
     var R = rec(), h = '<p class="small muted">Your Beauty & Truth guide, Arithmetic Year 1, one card at a time, with practice from Strayer-Upton on review days. Mum reads each card aloud (or taps 🔊), and she answers.</p>';
+    if (R.pos) { var P = R.pos, W0 = G.terms[P.t] && G.terms[P.t].weeks[P.w], D0 = W0 && W0.days[P.d]; if (D0) h += '<button class="bt-continue" data-act="bt-resume"><b>Continue: Term ' + W0.term + ', Week ' + W0.week + ', Day ' + (P.d + 1) + '</b><span>' + esc(D0.title) + (stepAt(D0.cards, P.ci) ? ' · Step ' + stepAt(D0.cards, P.ci) : '') + '</span></button>'; }
+    h += libraryHTML();
     h += '<details class="bt-mumbox"><summary><b>For Mum: about the year</b></summary>' + notesHTML(G.year || []) + '</details>';
     G.terms.forEach(function (T, t) {
       h += '<h3 style="margin:14px 0 6px">Term ' + T.term + '</h3><details class="bt-mumbox"><summary><b>For Mum: about this term</b></summary>' + notesHTML(T.notes || []) + '</details>';
@@ -117,10 +138,15 @@
     return h;
   }
   function list(t, xs) { return xs && xs.length && !(xs.length === 1 && /^none$/i.test(xs[0])) ? '<p><b>' + t + '</b></p><ul>' + xs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
+  function reviewList(W) {
+    if (!W.review || !W.review.length || /^none$/i.test(W.review[0])) return '';
+    return '<p><b>Suggested review:</b></p><div class="bt-revlist">' + W.review.map(function (x, i) { var p = (W.reviewp || [])[i]; return p ? pbtn(esc(x), { doc: 'rev', list: [p, p + 1], title: 'Review Activities & Games: ' + x }) : '<span class="bt-revcat">' + esc(x) + '</span>'; }).join('') + '</div>';
+  }
   function weekView() {
+    BTNQ = [];
     var W = curWeek(), R = rec();
     var h = '<div class="btns"><button class="btn ghost small" data-act="bt-home">‹ All weeks</button>' + guideBtn(W.pdf) + '</div><h3 style="margin:8px 0 4px">Term ' + W.term + ', Week ' + W.week + '</h3>';
-    h += '<details class="bt-mumbox" open><summary><b>For Mum: this week</b></summary><p>' + esc(W.overview || '') + '</p>' + list('Needed before beginning:', W.big) + list('Special materials:', W.materials) + (W.prep ? '<p><b>Teacher prep:</b> ' + esc(W.prep) + '</p>' : '') + list('Mental maths ideas:', W.mental) + list('Suggested review:', W.review) + '</details>';
+    h += '<details class="bt-mumbox" open><summary><b>For Mum: this week</b></summary><p>' + esc(W.overview || '') + '</p>' + list('Needed before beginning:', W.big) + list('Special materials:', W.materials) + (W.prep ? '<p><b>Teacher prep:</b> ' + esc(W.prep) + '</p>' : '') + list('Mental maths ideas:', W.mental) + reviewList(W) + '</details>';
     W.days.forEach(function (d, i) {
       var k = dayKey(U.t, U.w, i), dn = R.done[k], lg = R.log[k], sc = lg ? bScore(lg) : '';
       h += '<button class="bt-day' + (dn ? ' done' : '') + '" data-act="bt-day" data-v="' + i + '"><span class="bt-tick">' + (dn ? '✓' : i + 1) + '</span><span><b>Day ' + (i + 1) + ': ' + esc(d.title) + '</b><small>' + esc(d.aim || '') + (dn ? ' · done ' + esc(dn) + (sc ? ' · ' + sc : '') : '') + '</small></span></button>';
@@ -137,21 +163,26 @@
     return any ? h : '<p class="muted">Nothing done yet. Each lesson she does will show here, with the questions she needed help with.</p>';
   }
   var PG = {};
-  function loadPages(list) {
-    list.forEach(function (n) {
-      if (PG[n]) return;
-      getBin('data/bt/p' + ('00' + n).slice(-3) + '.bin').then(dec).then(function (b) { PG[n] = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); var im = document.querySelector('img[data-pg="' + n + '"]'); if (im) im.src = PG[n]; });
+  function pfile(doc, n) { return 'data/bt/' + (doc === 'g' ? 'p' : doc + '-') + ('00' + n).slice(-3) + '.bin'; }
+  function loadPages(P) {
+    P.list.forEach(function (n) {
+      var k = P.doc + n; if (PG[k]) return;
+      getBin(pfile(P.doc, n)).then(dec).then(function (b) { PG[k] = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); var im = document.querySelector('img[data-pg="' + k + '"]'); if (im) { im.style.visibility = ''; im.src = PG[k]; } });
     });
   }
   function pagesView() {
-    var h = '<div class="btns"><button class="btn ghost small" data-act="bt-pagesclose">‹ Back</button></div><p class="small muted">Pages from your guide.</p>';
-    U.pages.forEach(function (n) { h += '<img class="bt-gpage" data-pg="' + n + '" alt="Guide page" src="' + (PG[n] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=') + '">'; });
+    var P = U.pages, h = '<div class="btns"><button class="btn ghost small" data-act="bt-pagesclose">‹ Back</button></div><p class="small muted">' + esc(P.title || 'Pages from your guide') + '</p>';
+    if (P.links) h += '<ul class="bt-links">' + P.links.map(function (l) { return '<li><a href="' + esc(l[0]) + '" target="_blank" rel="noopener">' + esc(l[1]) + '</a></li>'; }).join('') + '</ul>';
+    if (P.text) h += '<div class="bt-mumbox"><p>' + esc(P.text) + '</p></div>';
+    (P.list || []).forEach(function (n) { var k = P.doc + n; h += '<img class="bt-gpage" data-pg="' + k + '" alt="Page"' + (PG[k] ? ' src="' + PG[k] + '"' : '') + '>'; });
     return h;
   }
+  function openPages(P) { U.pages = P; if (P.list) loadPages(P); refresh(true); }
   function sheet(who) {
     if (who && who !== U.who) { U = { who: who, view: 'home', t: 0, w: 0, d: 0, ci: 0, cs: {}, pages: null }; }
     var title = 'Maths, Beauty & Truth way (trial)';
     if (!G) return { title: title, who: U.who, body: lockView() };
+    seed();
     var body;
     if (U.pages) body = pagesView();
     else if (U.view === 'day') body = dayView();
@@ -175,21 +206,31 @@
     cv.addEventListener('pointermove', function (e) { if (!down) return; var p = pos(e); x.lineTo(p[0], p[1]); x.stroke(); e.preventDefault(); });
     cv.addEventListener('pointerup', function () { down = false; });
   }
-  function go(ci) { var n = curDay().cards.length; U.ci = Math.max(0, Math.min(n - 1, ci)); if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); }
+  function savePos() { var R = rec(); R.pos = { t: U.t, w: U.w, d: U.d, ci: U.ci }; A().save(); }
+  function go(ci) { var n = curDay().cards.length; U.ci = Math.max(0, Math.min(n - 1, ci)); savePos(); if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); }
+  // where each child already is in the guide when she starts using this page
+  var SEED = { emily: { t: 1, w: 2, d: 0, step: 7, note: 'Started in the app at Term 2, Week 3, Day 1 (The Quarter), step 7' } };
+  function seed() {
+    var R = rec(), s = SEED[U.who]; if (!s || R.seeded) return;
+    G.terms.forEach(function (T, t) { T.weeks.forEach(function (W, w) { W.days.forEach(function (d, i) { if (t < s.t || (t === s.t && (w < s.w || (w === s.w && i < s.d)))) R.done[dayKey(t, w, i)] = R.done[dayKey(t, w, i)] || 'before the app'; }); }); });
+    var cards = G.terms[s.t].weeks[s.w].days[s.d].cards, ci = 0; for (var j = 0; j < cards.length; j++) if (cards[j].step === s.step) { ci = j; break; }
+    R.pos = { t: s.t, w: s.w, d: s.d, ci: ci }; R.seeded = s.note; A().save();
+  }
   function act(a, v) {
     if (a === 'bt-unlock') { var el = document.getElementById('bt-code'); unlock(((el && el.value) || '').trim().toLowerCase()); return; }
     if (!G) return;
     var c = U.view === 'day' && !U.pages ? curDay().cards[U.ci] : null, s = c ? st() : null;
     switch (a) {
-      case 'bt-home': U.view = 'home'; refresh(true); break;
-      case 'bt-rec': U.view = 'record'; refresh(true); break;
-      case 'bt-week': var p = v.split(','); U.t = +p[0]; U.w = +p[1]; U.view = 'week'; refresh(true); break;
-      case 'bt-back': U.view = 'week'; if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); break;
-      case 'bt-day': U.d = +v; U.ci = 0; U.cs = {}; U.view = 'day'; var R = rec(), k = dayKey(U.t, U.w, U.d); R.log[k] = R.log[k] || { d: A().today(), res: {} }; R.log[k].d = A().today(); A().save(); refresh(true); break;
+      case 'bt-home': U.pages = null; U.view = 'home'; refresh(true); break;
+      case 'bt-rec': U.pages = null; U.view = 'record'; refresh(true); break;
+      case 'bt-week': U.pages = null; var p = v.split(','); U.t = +p[0]; U.w = +p[1]; U.view = 'week'; refresh(true); break;
+      case 'bt-back': U.pages = null; U.view = 'week'; if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); break;
+      case 'bt-day': U.d = +v; U.cs = {}; U.view = 'day'; var Pp = rec().pos; U.ci = Pp && Pp.t === U.t && Pp.w === U.w && Pp.d === U.d && !rec().done[dayKey(U.t, U.w, U.d)] ? Pp.ci : 0; savePos(); var R = rec(), k = dayKey(U.t, U.w, U.d); R.log[k] = R.log[k] || { d: A().today(), res: {} }; R.log[k].d = A().today(); A().save(); refresh(true); break;
       case 'bt-next': go(U.ci + 1); break;
       case 'bt-prev': go(U.ci - 1); break;
       case 'bt-finish': rec().done[dayKey(U.t, U.w, U.d)] = A().today(); A().save(); U.view = 'week'; A().toast('Lesson done ✓'); refresh(true); break;
-      case 'bt-pages': U.pages = v.split(',').map(Number); loadPages(U.pages); refresh(true); break;
+      case 'bt-open': openPages(BTNQ[+v]); break;
+      case 'bt-resume': var P = rec().pos; U.t = P.t; U.w = P.w; U.d = P.d; U.ci = P.ci; U.cs = {}; U.view = 'day'; refresh(true); break;
       case 'bt-pagesclose': U.pages = null; refresh(true); break;
       case 'bt-ready': s.ready = true; refresh(); break;
       case 'bt-ans': answer(v); break;

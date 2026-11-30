@@ -192,7 +192,7 @@ def items_from_plan(plan):
         if re.match(r'^\s*Reference\s*$', l): break
         m = NUMI.match(l)
         if m and len(m.group(1)) < 8:
-            cur = [0, m.group(3).strip()]; items.append(cur); k += 1; continue
+            cur = [0, m.group(3).strip(), int(m.group(2))]; items.append(cur); k += 1; continue
         m = SUBI.match(l)
         if m and cur is not None:
             lvl = 1 if not re.match(r'i{1,3}|iv|vi{0,3}|ix|x', m.group(2)) or len(m.group(1)) < 14 else 2
@@ -234,6 +234,8 @@ def num_answer(a):
 def make_cards(items, page):
     cards = []
     for it in items:
+        n0 = len(cards)
+        if it[0] != 'prob' and len(it) > 2: STEPQ.append((n0, it[2]))
         if it[0] == 'prob':
             buf = it[1]; eqn = buf[0] if re.search(r'=', buf[0]) else ''
             story = ' '.join(buf[1:] if eqn else buf)
@@ -245,7 +247,7 @@ def make_cards(items, page):
             if n: c['a'] = n
             if eqn: c['why'] = eqn
             cards.append(c); continue
-        lvl, s = it
+        lvl, s = it[0], it[1]
         s = clean(s)
         if not s: continue
         # questions with answers in brackets: split into question cards; stage notes become notes for Mum
@@ -298,6 +300,7 @@ def make_cards(items, page):
         cards.extend(seq(s))
     return cards
 
+STEPQ = []
 weeks = {}
 lessons = []
 for bi, b in enumerate(blocks):
@@ -309,15 +312,17 @@ for bi, b in enumerate(blocks):
         items = items_from_plan(L['plan'])
         pages = sorted(set(page_of[j] for j in range(b[1], ends[bi]) if page_of[j]))
         rs = runs_for(pages); USE_IT[0] = bool(rs)
-        items = [(it[0], it[1]) if it[0] == 'prob' else [it[0], mark(clean(it[1]), rs)] for it in items]
-        cards = make_cards(items, pg)
+        items = [(it[0], it[1]) if it[0] == 'prob' else [it[0], mark(clean(it[1]), rs)] + it[2:] for it in items]
+        STEPQ.clear(); cards = make_cards(items, pg)
+        for n0, sn in STEPQ:
+            if n0 < len(cards) and 'step' not in cards[n0]: cards[n0]['step'] = sn
         for c in cards:
             for k in ('text', 'q', 'ans', 'why', 'mumnote'):
                 if k in c: c[k] = re.sub(r'\s+([,.!?])', r'\1', c[k].replace('⟦', '').replace('⟧', '')).strip()
         if len(cards) < 3:
             raw = clean(' '.join(x.strip() for x in L['plan'] if x.strip() and not re.match(r'^\s*(References?|https?:|Wentworth)', x.strip())))
             if raw: cards = [{'t': 'mum', 'text': raw}] + cards
-        lessons.append({'term': b[2], 'week': b[3], 'code': b[4], 'title': b[5], 'page': pg[1] if pg else None, 'obj': L['obj'], 'mats': L['mats'], 'note': L['note'], 'instr': L['instr'], 'cards': cards, 'pages': [p[1] for p in pages], 'pdf': [PDFP[p] for p in pages if p in PDFP]})
+        lessons.append({'term': b[2], 'week': b[3], 'code': b[4], 'title': b[5], 'page': pg[1] if pg else None, 'obj': L['obj'], 'mats': L['mats'], 'note': L['note'], 'instr': L['instr'], 'code': b[4], 'cards': cards, 'pages': [p[1] for p in pages], 'pdf': [PDFP[p] for p in pages if p in PDFP]})
 
 json.dump({'weeks': [weeks[k] for k in sorted(weeks)], 'lessons': lessons}, open('/home/claude/bt/parsed.json', 'w'), ensure_ascii=False, indent=1)
 print(len(weeks), 'weeks', len(lessons), 'lessons', sum(len(l['cards']) for l in lessons), 'cards')
