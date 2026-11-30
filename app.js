@@ -607,6 +607,7 @@
       case 'needle': case 'clay': case 'sloyd': case 'brush': return lessonsSheet(parts[0]);
       case 'reading': return readingSheet(parts[1]);
       case 'book': return bookSheet(parts[1]);
+      case 'news': return newsSheet(parts[1]);
       case 'pick': return pickSheet(arg.pick, arg.list);
       case 'settings': return settingsSheet();
       case 'pin': return pinSheet();
@@ -1857,6 +1858,59 @@
     body += '<div class="card"><div class="kicker">原文 · ' + esc(f.src) + '</div><div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.orig.map(zhPara).join('') + '</div>' +
       '<p class="small muted" style="margin:4px 0 0">' + esc(['原文据维基文库《' + f.page.split('/')[0] + '》', (f.norm && f.norm.length ? '旧字改为通行写法：' + f.norm.join('，') : ''), f.fix || ''].filter(Boolean).join('。')) + '。</p></div>';
     return body + narrBtn('book:' + key + ':' + i, B.label + ' · ' + f.title) + bookNav(key, B, i) + '<p class="small muted">' + esc(B.source) + '</p>';
+  }
+  // ---------- 时事: the monthly news, one story a week (data/news.js) ----------
+  // Help is held back: hints stay hidden until she taps 我不太确定, and the next hint opens only after another try.
+  function newsWeeks() { var N = window.NEWS; if (!N) return []; var t = isoDay(); return N.weeks.filter(function (w) { return w.from <= t; }); }
+  function newsRead(who) { S.newsRead = S.newsRead || {}; return S.newsRead[who] || (S.newsRead[who] = {}); }
+  function newsPick(who) {
+    var W = newsWeeks(); if (!W.length) return -1;
+    ui.newsWk = ui.newsWk || {};
+    if (ui.newsWk[who] != null && ui.newsWk[who] < W.length) return ui.newsWk[who];
+    var R = newsRead(who);
+    for (var i = Math.max(0, W.length - 4); i < W.length; i++) if (!R[W[i].id]) return i;   // the earliest of the last 4 not read yet
+    return W.length - 1;
+  }
+  function newsH(key) { S.newsH = S.newsH || {}; return S.newsH[key] || { h: 0, a: 0, t: 0 }; }
+  function newsCat(id) { var b = (window.NEWS.bank || []).filter(function (c) { return c.id === id; })[0]; return b ? b.zh : id; }
+  function newsSheet(who) {
+    var N = window.NEWS, W = newsWeeks();
+    if (!N || !W.length) return { title: '时事', who: who, body: '<p class="empty">No news yet this month.</p>' };
+    var i = newsPick(who), w = W[i], A = w[who], self = who === 'emma', pyOff = self && S.ptr.zhE_nopy, R = newsRead(who);
+    var d = w.from.split('-'), title = A.title.split('').map(function (c, k) { return [c, A.tpy[k] || '']; });
+    var body = '<div class="card"><div class="kicker">时事 · ' + (+d[1]) + '月' + (+d[2]) + '日这一周 · ' + esc(newsCat(w.cat)) + (R[w.id] ? ' · ✓ 读过了' : '') + '</div>' +
+      '<div class="zh ruby" style="font-size:26px;font-weight:700;margin-top:4px">' + rubyHTML(title) + '</div></div>';
+    body += '<div class="card"><div class="kicker">' + (self ? '先自己读一遍' : '读给Emily听，她也可以指着拼音读') + '</div>' +
+      (self ? '<div class="btns" style="margin:4px 0 8px"><button class="btn ghost small" data-act="zhpy">' + (pyOff ? '显示拼音 · show pinyin' : '隐藏拼音 · hide pinyin') + '</button>' + (pyOff ? '<span class="small muted">点一个字，看它的拼音。</span>' : '') + '</div>' : '') +
+      '<div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + A.text.map(zhPara).join('') + '</div>' +
+      (A.words ? '<details class="zh-en"><summary>生词 · 有不认识的字词再看</summary><ul class="list" style="margin-top:6px">' + A.words.map(function (x) { return '<li style="display:block"><span style="font-family:var(--f-zh);font-size:18px;font-weight:700">' + esc(x[0]) + '</span> <span style="color:var(--who);font-weight:700">' + esc(x[1]) + '</span> · ' + esc(x[2]) + '</li>'; }).join('') + '</ul></details>' : '') +
+      '<p class="small muted" style="margin:6px 0 0">这篇新闻是Claude根据下面的报道写的，只用报道里有的内容。</p></div>';
+    body += '<div class="card"><div class="kicker">第一步 · 讲一讲</div><p style="margin:2px 0 0">' + (self ? '不看文章，把这则新闻讲给妈妈听：发生了什么事？在哪里？谁？结果怎样？' : '把这个故事讲给妈妈听。') + '</p>' + narrBtn('news:' + who + ':' + w.id, '时事 · ' + A.title) + '</div>';
+    var used = [];
+    A.qs.forEach(function (q, k) {
+      var key = 'news:' + who + ':' + w.id + ':' + k, H = newsH(key), tries = recList(key).length;
+      if (H.h) used.push('第' + (k + 1) + '题 ' + H.h + '个');
+      var h = '<div class="card"><div class="kicker">第' + (k + 2) + '步 · ' + (q.s === 'cm' ? '📖 想一想' : '🎤 口试练习') + '</div>' +
+        '<p style="font-family:var(--f-zh);font-size:20px;margin:4px 0 8px">' + esc(q.q) + '</p>' + recBox(key, '说一说 · record your answer');
+      if (H.h) h += '<ol class="small" style="margin:8px 0 0;padding-left:20px">' + q.h.slice(0, H.h).map(function (x) { return '<li style="font-family:var(--f-zh);font-size:16px;margin-bottom:4px">' + esc(x) + '</li>'; }).join('') + '</ol>';
+      if (H.h < q.h.length) {
+        if (!H.h) h += '<div class="btns"><button class="btn ghost small" data-act="newshint" data-v="' + esc(key) + '">我不太确定</button></div>';
+        else if (tries > H.a || H.t) h += '<div class="btns"><button class="btn ghost small" data-act="newshint" data-v="' + esc(key) + '">还是不确定，再给一点提示</button></div>';
+        else h += '<p class="small muted" style="margin:6px 0 0">先用这个提示试着说一次。说完以后，如果还需要，才可以看下一个提示。</p><div class="btns"><button class="btn ghost small" data-act="newstry" data-v="' + esc(key) + '">我试着说了</button></div>';
+      }
+      body += h + '</div>';
+    });
+    var G = N.guide;
+    body += '<details class="card"><summary style="cursor:pointer;font-weight:800">怎么回答 · how to answer</summary><ol style="margin:8px 0 0;padding-left:20px">' +
+      G[self ? 'emma' : 'emily'].map(function (x) { return '<li style="font-family:var(--f-zh);font-size:17px;margin-bottom:4px"><b>' + esc(x[0]) + '</b>　' + esc(x[1]) + '</li>'; }).join('') + '</ol>' +
+      (self ? '<p style="font-family:var(--f-zh);font-size:16px;margin:6px 0 0">' + esc(G.emma_tips) + '</p>' : '') + '</details>';
+    body += '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary>' + G.mum.map(function (x) { return '<p style="margin:8px 0 0"><b>' + esc(x[0]) + '.</b> ' + esc(x[1]) + '</p>'; }).join('') +
+      '<p class="small muted" style="margin:10px 0 0">Hints used this week: ' + (used.length ? esc(used.join('，')) : 'none') + '.</p>' +
+      '<p class="small muted" style="margin:8px 0 0">' + G.refs.map(esc).join('<br>') + '</p></details>';
+    body += '<div class="card"><div class="kicker">报道来源 · sources</div><ul class="list" style="margin-top:6px">' + w.src.map(function (x) { return '<li style="display:block"><a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a></li>'; }).join('') + '</ul></div>';
+    body += '<div class="btns"><button class="btn' + (R[w.id] ? ' ghost' : '') + '" data-act="newsdone" data-v="' + esc(who + '|' + w.id) + '">' + (R[w.id] ? '✓ 读完了（再点一下取消）' : '这篇读完了 · done') + '</button></div>';
+    body += '<div class="nav" style="margin-top:10px"><button class="btn ghost small" data-act="newswk" data-v="' + esc(who + '|' + (i - 1)) + '"' + (i ? '' : ' disabled') + '>‹ 上一篇</button><span class="small muted">' + (i + 1) + ' / ' + W.length + '</span><button class="btn ghost small" data-act="newswk" data-v="' + esc(who + '|' + (i + 1)) + '"' + (i < W.length - 1 ? '' : ' disabled') + '>下一篇 ›</button></div>';
+    return { title: '时事 · ' + (self ? 'Emma' : 'Emily'), who: who, body: body };
   }
   function bookSheet(key) {
     if (key === 'fables') key = 'aesop';
@@ -4228,6 +4282,10 @@
       case 'bmkv': bmkSet('v', v); applyBmk(document.querySelector('.sheet-body')); break;
       case 'vref': showVerses(v); break;
       case 'zhpy': S.ptr.zhE_nopy = !S.ptr.zhE_nopy; save(); refreshSheet(); break;
+      case 'newshint': (function () { S.newsH = S.newsH || {}; var H = newsH(v); S.newsH[v] = { h: H.h + 1, a: recList(v).length, t: 0, d: isoDay() }; save(); refreshSheet(); })(); break;
+      case 'newstry': (function () { S.newsH = S.newsH || {}; var H = newsH(v); H.t = 1; S.newsH[v] = H; save(); refreshSheet(); })(); break;
+      case 'newsdone': (function () { var p = v.split('|'), R = newsRead(p[0]); if (R[p[1]]) delete R[p[1]]; else R[p[1]] = isoDay(); save(); refreshSheet(); render(); })(); break;
+      case 'newswk': (function () { var p = v.split('|'); ui.newsWk = ui.newsWk || {}; ui.newsWk[p[0]] = +p[1]; refreshSheet(); })(); break;
       case 'vpoplang': showVerses(document.getElementById('vpop').getAttribute('data-v'), v); break;
       case 'vpopclose': hideVerses(); break;
       case 'vpopbg': if (e.target === el) hideVerses(); break;

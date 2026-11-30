@@ -10349,6 +10349,13 @@ window.CONTENT = {
 "label": "Citizenship",
 "icon": "🏛️",
 "mins": 30
+},
+{
+"id": "le_news",
+"open": "news:emma",
+"label": "时事 · this week's news",
+"icon": "📰",
+"mins": 20
 }
 ]
 },
@@ -10423,6 +10430,13 @@ window.CONTENT = {
 "label": "Elementary Geography",
 "icon": "🌏",
 "mins": 15
+},
+{
+"id": "lw_news",
+"open": "news:emily",
+"label": "时事 · news story",
+"icon": "📰",
+"mins": 10
 },
 {
 "id": "lw_sunday",
