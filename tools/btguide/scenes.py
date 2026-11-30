@@ -1,0 +1,100 @@
+"""Pictures of what Mum lays on the table: read the guide's own set-up sentences and turn the
+objects and counts they name into a scene the app can draw. Only exact counts are drawn."""
+import re, json
+NUM = {'a': 1, 'an': 1, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+       'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 'twenty': 20}
+N = r'(\d{1,2}|a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)'
+COIN = r'(penny|pennies|nickels?|dimes?|quarters?|half[- ]dollars?|dollar coins?|dollar bills?|one[- ]dollar bills?)'
+CKEY = lambda w: 'penny' if w.startswith('penn') else 'nickel' if w.startswith('nickel') else 'dime' if w.startswith('dime') else 'quarter' if w.startswith('quarter') else 'half' if w.startswith('half') else 'bill' if 'bill' in w else 'dollar'
+SETUP = re.compile(r"\b(lay|lays|place|put|hand|give|show|hold up|set out|set|line up|arrange|here is|here are|here’s|here's|take out|grab|you have|i have|i’ve got|i've got|now i have|now you have|start with|starting with)\b", re.I)
+def num(w): return int(w) if w.isdigit() else NUM.get(w.lower())
+
+def coin_groups(s):
+    """'Lay a quarter next to the two dimes and nickel on the right' -> [[quarter 1], [dime 2, nickel 1]]"""
+    segs = re.split(r'\s+(?:next to|beside|to the (?:left|right) of)\s+', s, flags=re.I)
+    groups = []
+    for seg in segs:
+        g = []
+        for m in re.finditer(r'(?:\b' + N + r'\s+(?:more\s+|new\s+|shiny\s+)?)?' + COIN + r'\b', seg, re.I):
+            n = num(m.group(1)) if m.group(1) else None
+            w = m.group(2).lower()
+            plural = w.endswith('s') and not w.endswith('ss') or w == 'pennies'
+            if n is None:
+                prev = seg[:m.start()].rstrip().lower()
+                if not plural and (re.search(r'(\band|\bthe|,)$', prev) or not prev.strip()): n = 1   # "the two dimes and nickel"
+                else: continue
+            g.append([CKEY(w), n])
+        if g: groups.append(g)
+    return groups
+
+def arrangement(s):
+    if re.search(r'triang', s, re.I): return 'tri'
+    if re.search(r'vertical', s, re.I): return 'col'
+    if re.search(r'square arrangement|in a square', s, re.I): return 'sq'
+    return 'row'
+
+def scenes_for(text):
+    out = []
+    for sent in re.split(r'(?<=[.!?])\s+', text):
+        if not SETUP.search(sent): continue
+        if re.match(r'\s*(Today:|The guide plans|Rounding lesson)', sent) or re.search(r"\b(if|at a time|every|each|instead|would|could|pretend|imagine|suppose|for your ten bundles|next|table below|slash|draw|pattern)\b", sent, re.I) or re.search(r'\bon (the )?\d|\bon [A-Z][a-z]+ \d', sent): continue
+        if re.search(r'\?$', sent.strip()) and re.match(r'\s*(What|Why|How|Which|Do|Does|Can|Could|Is|Are|Where|When)\b', sent): continue
+        if re.search(r'\bhow many\b|\?$', sent, re.I) and not re.search(r'\b(here is|here are|i have|you have)\b', sent, re.I): continue
+        lr = re.split(r'\s+and\s+(?=[^,]*\bon the (?:left|right)\b)', sent) if re.search(r'on the (left|right)', sent) else [sent]
+        if len(lr) == 2 and all(re.search(r'on the (left|right)', x) for x in lr):
+            parts = sorted(lr, key=lambda x: 0 if re.search(r'on the left', x) else 1)
+            cg = [g for x in parts for g in coin_groups(x)]
+            arrs = [arrangement(x) for x in parts]
+        else:
+            cg = coin_groups(sent); arrs = None
+        if cg and sum(n for g in cg for _, n in g) <= 30:
+            sc = {'k': 'coins', 'g': cg, 'arr': arrangement(sent)}
+            if arrs and len(arrs) == len(cg): sc['arrs'] = arrs
+            out.append(sc)
+        beady = re.search(r'\bbeads?\b', sent, re.I)
+        m = re.search(r'\b' + N + r'\s+(?:more\s+)?ten[- ]bundles?\b', sent, re.I) or re.search(r'\b(?!ten\b)' + N + r'\s+(?:more\s+)?bundles?\b', sent, re.I)
+        b = num(m.group(1)) if m else 0
+        lr = re.search(r'\b' + N + r'\s+(?:popsicle\s+)?sticks?\s+on the left and\s+' + N + r'\s+on the right', sent, re.I)
+        if lr: out.append({'k': 'sticks', 'b': 0, 's': num(lr.group(1)), 's2': num(lr.group(2))})
+        elif not re.search(r'\b' + N + r'\s+and\s+' + N + r'\s+(?:popsicle\s+)?sticks', sent, re.I):
+            m2 = re.search(r'\b' + N + r'\s+(?:more\s+|single\s+|loose\s+|individual\s+|remaining\s+)?(?:popsicle\s+)?sticks?\b', sent, re.I)
+            st = num(m2.group(1)) if m2 and (m2.group(0).lower().find('popsicle') >= 0 or re.search(r'popsicle|bundle', sent, re.I)) else 0
+            if (b or st) and b <= 10 and (st or 0) <= 20 and not beady: out.append({'k': 'sticks', 'b': b, 's': st or 0})
+        for m in re.finditer(r'\b' + N + r'\s+(red|yellow|blue|green)?\s*counters?\b', sent, re.I):
+            n = num(m.group(1))
+            if n and n <= 20: out.append({'k': 'counters', 'n': n, 'c': (m.group(2) or 'red').lower()})
+        m = re.search(r'\b(?!a\b|an\b)' + N + r'\s+beads?\b', sent, re.I)
+        if beady and (m or b):
+            nb = num(m.group(1)) if m else 0
+            if nb <= 20: out.append({'k': 'beads', 'n': nb, 'b': b})
+        if re.search(r'ten[- ]frame', sent, re.I) and re.search(r'\b(hand|lay|place|put|give)\b', sent, re.I):
+            fills = [[num(m.group(1)), (m.group(2) or 'red').lower()] for m in re.finditer(r'\b' + N + r'\s+(red|yellow)?\s*counters?\b', sent, re.I)]
+            out = [o for o in out if o['k'] != 'counters']
+            out.append({'k': 'frame', 'dir': 'v' if re.search(r'vertical', sent, re.I) else 'h', 'fill': fills, 'n': max(1, len(fills)) if re.search(r'two ten frames|top ten frame|bottom', sent, re.I) or len(fills) > 1 else 1})
+        me = re.search(r'\bnumber cards\s+(\d{1,3})\s*([+\-−])\s*(\d{1,3})', sent, re.I)
+        if me: out.append({'k': 'cards', 'v': [me.group(1), me.group(2).replace('-', '−'), me.group(3)]})
+        else:
+            for m in re.finditer(r'(?<![\d-])(?:the\s+)?["“‘\']?(\d{1,3})["”’\']?\s+(?:number\s+)?card\b(?!\s+piles)', sent, re.I):
+                out.append({'k': 'cards', 'v': [m.group(1)]})
+    # merge the same kinds of scene in one card: keep the first of each kind
+    seen, res = set(), []
+    for s in out:
+        if s['k'] not in seen: seen.add(s['k']); res.append(s)
+    return res[:3]
+
+def add_scenes(G):
+    n = 0
+    for t in G['terms']:
+        for w in t['weeks']:
+            for d in w['days']:
+                for c in d['cards']:
+                    txt = ' '.join(x for x in (c.get('pre', ''), c.get('mumnote', ''), c.get('text', '') if c['t'] in ('say', 'move') else '', c.get('q', '') if c['t'] == 'think' else '') if x)
+                    sc = scenes_for(txt)
+                    if sc: c['scene'] = sc; n += 1
+    return n
+
+if __name__ == '__main__':
+    tests = ['Lay a quarter next to the two dimes and nickel on the right.', 'Lay down three pennies in a triangular arrangement.', 'Lay down two pennies in a horizontal line.',
+             'Hand the student one penny, nickel, dime, and quarter.', 'You have two popsicle sticks.', 'Lay out 3 bundles and 4 single popsicle sticks.',
+             'Fill the top row with red counters.', 'Place 4 red counters and 3 yellow counters in front of the student.', 'Hold up the 7 number card.', 'How many pennies make a nickel?', 'Here are two dimes and a nickel.']
+    for s in tests: print(s, '->', scenes_for(s))

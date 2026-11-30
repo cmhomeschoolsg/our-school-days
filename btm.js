@@ -79,14 +79,58 @@
   }
   function say(t, big) { return t ? '<p class="bt-say' + (big ? ' head' : '') + '">' + esc(t) + '</p>' : ''; }
   function mumBox(t) { return t ? '<div class="bt-mum"><b>For Mum</b>' + say(t) + '</div>' : ''; }
-  function card(c, i) { return mumBox(c.pre) + card0(c, i) + mumBox(c.post); }
+  function card(c, i) { return mumBox(c.pre) + card0(c, i) + (c.t !== 'think' ? scenes(c.scene, false) : '') + mumBox(c.post); }
+  // ---------- pictures of what is on the table ----------
+  var COIN = { penny: [19.05, 'penny', '1¢', 'cu'], nickel: [21.21, 'nickel', '5¢', 'ag'], dime: [17.91, 'dime', '10¢', 'ag'], quarter: [24.26, 'quarter', '25¢', 'ag'], half: [30.61, 'half dollar', '50¢', 'ag'], dollar: [26.49, 'dollar coin', '$1', 'au'] };
+  function coinSVG(k, label) {
+    if (k === 'bill') return '<span class="bt-cn"><svg width="96" height="42" viewBox="0 0 96 42"><rect x="1" y="1" width="94" height="40" rx="3" fill="#cfe0c3" stroke="#5d7a4a" stroke-width="2"/><rect x="6" y="6" width="84" height="30" rx="2" fill="none" stroke="#5d7a4a"/><ellipse cx="48" cy="21" rx="11" ry="12" fill="#a9c39a" stroke="#5d7a4a"/><text x="14" y="17" font-size="9" font-weight="800" fill="#3e5531">1</text><text x="78" y="33" font-size="9" font-weight="800" fill="#3e5531">1</text></svg>' + (label ? '<small>dollar bill<br>$1</small>' : '') + '</span>';
+    var C = COIN[k] || COIN.penny, d = Math.round(C[0] * 2.5), r = d / 2, id = 'g' + C[3];
+    var stops = C[3] === 'cu' ? ['#e2a172', '#b8683a', '#7e4320'] : C[3] === 'au' ? ['#f3dc8a', '#cfa73e', '#8f6c1c'] : ['#fbfbfb', '#c9c9c9', '#8d8d8d'];
+    var svg = '<svg width="' + d + '" height="' + d + '" viewBox="0 0 ' + d + ' ' + d + '"><defs><radialGradient id="' + id + '" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="' + stops[0] + '"/><stop offset=".65" stop-color="' + stops[1] + '"/><stop offset="1" stop-color="' + stops[2] + '"/></radialGradient></defs>' +
+      '<circle cx="' + r + '" cy="' + r + '" r="' + (r - 1) + '" fill="url(#' + id + ')" stroke="' + stops[2] + '" stroke-width="1.5"/>' +
+      '<circle cx="' + r + '" cy="' + r + '" r="' + (r - 4) + '" fill="none" stroke="' + stops[2] + '" stroke-opacity=".5" stroke-dasharray="' + (k === 'dime' || k === 'quarter' || k === 'half' ? '1.5 1.5' : '0') + '"/>' +
+      '<ellipse cx="' + (r * 1.02) + '" cy="' + (r * 0.95) + '" rx="' + (r * 0.32) + '" ry="' + (r * 0.4) + '" fill="' + stops[2] + '" fill-opacity=".28"/><circle cx="' + (r * 0.98) + '" cy="' + (r * 0.62) + '" r="' + (r * 0.17) + '" fill="' + stops[2] + '" fill-opacity=".28"/></svg>';
+    return '<span class="bt-cn">' + svg + (label ? '<small>' + C[1] + '<br>' + C[2] + '</small>' : '') + '</span>';
+  }
+  function coinGroup(g, arr, label) {
+    var all = []; g.forEach(function (x) { for (var i = 0; i < x[1]; i++) all.push(x[0]); });
+    var inner = all.map(function (k) { return coinSVG(k, label); }).join('');
+    return '<div class="bt-cg ' + (arr || 'row') + (arr === 'tri' && all.length === 3 ? ' tri3' : '') + '">' + inner + '</div>';
+  }
+  function stick(cls) { return '<i class="bt-st' + (cls || '') + '"></i>'; }
+  function scene(s, hideLabels) {
+    var h = '';
+    if (s.k === 'coins') h = s.g.map(function (g, i) { return '<div class="bt-pile">' + coinGroup(g, (s.arrs && s.arrs[i]) || s.arr, !hideLabels) + (s.tags ? '<b>' + esc(s.tags[i]) + '</b>' : '') + '</div>'; }).join('');
+    else if (s.k === 'sticks') {
+      var b = '', l = '', l2 = '';
+      for (var i = 0; i < (s.b || 0); i++) { var x = ''; for (var j = 0; j < 10; j++) x += stick(' tight'); b += '<span class="bt-bundle">' + x + '<em></em></span>'; }
+      for (i = 0; i < (s.s || 0); i++) l += stick(); for (i = 0; i < (s.s2 || 0); i++) l2 += stick();
+      h = (b ? '<div class="bt-pile">' + b + '</div>' : '') + (l ? '<div class="bt-pile"><div class="bt-cg row">' + l + '</div></div>' : '') + (l2 ? '<div class="bt-pile"><div class="bt-cg row">' + l2 + '</div></div>' : '');
+    } else if (s.k === 'beads') {
+      var bb = ''; for (i = 0; i < (s.b || 0); i++) { var y = ''; for (j = 0; j < 10; j++) y += '<i class="bt-bd"></i>'; bb += '<span class="bt-chain">' + y + '</span>'; }
+      var lb = ''; for (i = 0; i < (s.n || 0); i++) lb += '<i class="bt-bd"></i>';
+      h = (bb ? '<div class="bt-pile">' + bb + '</div>' : '') + (lb ? '<div class="bt-pile"><div class="bt-cg row">' + lb + '</div></div>' : '');
+    } else if (s.k === 'counters') { var cc = ''; for (i = 0; i < s.n; i++) cc += '<i class="bt-ct ' + esc(s.c) + '"></i>'; h = '<div class="bt-pile"><div class="bt-cg row">' + cc + '</div></div>'; }
+    else if (s.k === 'frame') {
+      for (var f = 0; f < (s.n || 1); f++) {
+        var fill = (s.fill || [])[f] || [0, 'red'], cells = '';
+        for (i = 0; i < 10; i++) cells += '<span>' + (i < fill[0] ? '<i class="bt-ct ' + esc(fill[1]) + '"></i>' : '') + '</span>';
+        h += '<div class="bt-pile"><div class="bt-frame ' + (s.dir === 'v' ? 'v' : 'h') + '">' + cells + '</div></div>';
+      }
+    } else if (s.k === 'cards') h = '<div class="bt-pile"><div class="bt-cg row">' + s.v.map(function (v) { return /^[+−-]$/.test(v) ? '<span class="bt-sign">' + esc(v) + '</span>' : '<span class="bt-ncard">' + esc(v) + '</span>'; }).join('') + '</div></div>';
+    return h ? '<div class="bt-scene">' + h + '</div>' : '';
+  }
+  function scenes(list, hideLabels) { return list && list.length ? '<div class="bt-table"><span class="bt-tlabel">On the table</span>' + list.map(function (s) { return scene(s, hideLabels); }).join('') + '</div>' : ''; }
   function card0(c, i) {
     var s = st(i);
     switch (c.t) {
       case 'say': return say(c.text, c.head);
       case 'mum': return '<div class="bt-mum"><b>For Mum</b>' + say(c.text) + '</div>';
       case 'move': return '<div class="bt-move"><b>Wiggle break</b>' + say(c.text) + '</div>';
-      case 'think': return (c.src ? '<p class="small muted" style="margin:0 0 4px">' + esc(c.src) + '</p>' : '') + say(c.q) + (c.mumnote ? '<div class="bt-mum small"><b>For Mum</b><p>' + esc(c.mumnote) + '</p></div>' : '') + askBlock(c, s);
+      case 'think':
+        var answered = s.done || s.peek;
+        return (c.src ? '<p class="small muted" style="margin:0 0 4px">' + esc(c.src) + '</p>' : '') + say(c.q) + scenes(c.scene, !answered) + askBlock(c, s) +
+          (answered && c.mumnote ? '<div class="bt-mum small"><b>For Mum, next</b><p>' + esc(c.mumnote) + '</p></div>' : '') + (answered ? scenes(c.sceneAfter, false) : '');
       case 'write': return '<div class="bt-write"><svg viewBox="0 0 100 120" class="bt-numeral"><text x="50" y="100" text-anchor="middle">' + esc(c.n) + '</text></svg><canvas class="bt-trace" width="300" height="360"></canvas></div><p class="small muted" style="text-align:center">Trace the number with your finger. Then write it on your special writing page, no more than three times.</p><div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="bt-clear">Clear my tracing</button></div>';
       case 'stop': return '<div class="bt-stop"><b>A good place to stop</b><p>The lesson is done. If there is time, or on a catch-up day, carry on with some extra practice.</p><div class="btns"><button class="btn ghost" data-act="bt-finish">Stop here, the lesson is done</button></div></div>';
       case 'end': return '<div class="bt-end"><div class="bt-big">★</div>' + say('Well done! That is today’s lesson.') + '</div>';

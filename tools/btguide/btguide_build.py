@@ -151,11 +151,16 @@ for t in terms:
 
 # notes for Mum ride along on the card they belong to, so she sees them as she reads that card
 def fold(cards):
-    out, pend = [], []
+    out, pend, pstep = [], [], None
     for c in cards:
-        if c['t'] == 'mum': pend.append(c['text']); continue
+        if c['t'] == 'mum':
+            pend.append(c['text'])
+            if c.get('step') and pstep is None: pstep = c['step']
+            continue
         if pend and c['t'] in ('say', 'think', 'move', 'write', 'end', 'stop'):
-            c = dict(c); c['pre'] = ' '.join(pend); pend = []
+            c = dict(c); c['pre'] = ' '.join(pend + ([c['pre']] if c.get('pre') else [])); pend = []
+            if pstep is not None and 'step' not in c: c['step'] = pstep
+            pstep = None
         out.append(c)
     if pend:
         if out: out[-1] = dict(out[-1]); out[-1]['post'] = ' '.join(pend)
