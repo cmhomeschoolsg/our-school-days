@@ -72,7 +72,7 @@
     return '<div class="bt-fb show"><b>' + esc(c.ans) + '</b>' + (c.why ? '<p>' + esc(c.why) + '</p>' : '') + '</div>' +
       (s.self == null ? '<div class="btns" style="justify-content:center"><button class="btn" data-act="bt-self" data-v="1">✓ I had it</button><button class="btn ghost" data-act="bt-self" data-v="0">✗ Not this time</button></div>' : '<p class="small muted" style="text-align:center">' + (s.self ? 'Well done.' : 'Now you know it.') + '</p>');
   }
-  function redo(s) { return (s.ready || s.done || s.peek || s.tries || s.typed) ? '<div class="btns bt-redo"><button class="btn ghost small" data-act="bt-redo">↺ Oops, do this one again</button></div>' : ''; }
+  function redo(s) { return (s.ready || s.done || s.peek || s.tries || s.typed || (s.mat && s.mat.length) || s.bdone) ? '<div class="btns bt-redo"><button class="btn ghost small" data-act="bt-redo">↺ Oops, do this one again</button></div>' : ''; }
   function askBlock(c, s) { return askBlock0(c, s) + redo(s); }
   function askBlock0(c, s) {
     if (s.done) return feedback(c, s);
@@ -123,15 +123,74 @@
     return h ? '<div class="bt-scene">' + h + '</div>' : '';
   }
   function scenes(list, hideLabels) { return list && list.length ? '<div class="bt-table"><span class="bt-tlabel">On the table</span>' + list.map(function (s) { return scene(s, hideLabels); }).join('') + '</div>' : ''; }
+  // ---------- the coin mat: she drags real-looking coins onto it herself ----------
+  var MATOFF = null;
+  var CVAL = { penny: 1, nickel: 5, dime: 10, quarter: 25, half: 50, dollar: 100, bill: 100 };
+  function matSum(m) { return (m || []).reduce(function (a, x) { return a + CVAL[x.k]; }, 0); }
+  function matOK(b, m) {
+    m = m || []; if (!m.length) return false;
+    if (b.cnt) { var c = {}; m.forEach(function (x) { c[x.k] = (c[x.k] || 0) + 1; }); var ks = Object.keys(c).concat(Object.keys(b.cnt)); return ks.every(function (k) { return (c[k] || 0) === (b.cnt[k] || 0); }); }
+    return matSum(m) === b.val && m.every(function (x) { return b.kinds.indexOf(x.k) >= 0; });
+  }
+  function matBlock(c, s) {
+    var b = c.build, check = b.val != null || b.cnt;
+    if (!check && !s.matOpen) return '<div class="btns" style="justify-content:center;margin:6px 0"><button class="btn ghost small" data-act="bt-matopen">🪙 Use coins to help me think</button></div>';
+    var m = s.mat || [], done = s.bdone;
+    var h = '<div class="bt-matwrap"><div class="bt-mat' + (done ? ' locked' : '') + '">' + (m.length ? '' : '<span class="bt-mathint">' + (done ? '' : 'Drag coins here') + '</span>') +
+      m.map(function (x, i) { return '<span class="bt-mc" data-i="' + i + '" style="left:' + x.x + '%;top:' + x.y + '%">' + coinSVG(x.k, false) + '</span>'; }).join('') + '</div>';
+    if (!done) h += '<div class="bt-tray">' + b.kinds.map(function (k) { return '<span class="bt-trayc" data-k="' + k + '">' + coinSVG(k, true) + '</span>'; }).join('') + '</div>' +
+      '<p class="small muted" style="text-align:center;margin:4px 0">Drag a coin onto the mat, or tap it. Drag a coin off the mat to take it away.</p>';
+    if (check) {
+      if (!done) h += '<div class="btns" style="justify-content:center">' + (m.length ? '<button class="btn" data-act="bt-bcheck">I’m done. Check it</button><button class="btn ghost small" data-act="bt-bclear">Clear the mat</button>' : '') + (s.btries >= 2 ? '<button class="btn ghost small" data-act="bt-bshow">Show me</button>' : '') + '</div>';
+      if (s.btries && !done) h += '<div class="bt-fb no"><b>Not yet. Look at your coins and count again.</b></div>';
+      if (done) h += '<div class="bt-fb ' + (s.bok ? 'ok' : 'show') + '"><b>' + (s.bok ? 'Yes! That’s right.' : 'Here is one way:') + '</b></div>' + (b.model && !s.bok ? scenes([b.model], false) : '');
+    } else h += '<div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="bt-bclear">Clear the mat</button></div>';
+    return h + '</div>';
+  }
+  function initMat() {
+    if (MATOFF) { MATOFF(); MATOFF = null; }
+    var wrap = document.querySelector('.bt-matwrap'); if (!wrap || wrap._on) return; wrap._on = 1;
+    var mat = wrap.querySelector('.bt-mat'); if (mat.classList.contains('locked')) return;
+    var drag = null;
+    wrap.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest('.bt-trayc, .bt-mc'); if (!t) return;
+      e.preventDefault();
+      var k = t.dataset.k || (st().mat || [])[+t.dataset.i].k;
+      var g = document.createElement('div'); g.className = 'bt-ghost'; g.innerHTML = coinSVG(k, false); document.body.appendChild(g);
+      drag = { k: k, i: t.dataset.i != null ? +t.dataset.i : null, g: g, x0: e.clientX, y0: e.clientY, moved: false };
+      if (drag.i != null) t.style.opacity = '.25';
+      g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+    });
+    var move = function (e) { if (!drag) return; e.preventDefault(); if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true; drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; };
+    var up = function (e) {
+      if (!drag) return; var d = drag; drag = null; d.g.remove();
+      var s = st(); s.mat = s.mat || [];
+      var r = mat.getBoundingClientRect(), inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      var px = Math.max(6, Math.min(94, (e.clientX - r.left) / r.width * 100)), py = Math.max(12, Math.min(88, (e.clientY - r.top) / r.height * 100));
+      if (d.i == null) {
+        if (!d.moved) { var n = s.mat.length; s.mat.push({ k: d.k, x: 8 + (n % 9) * 10.5, y: 18 + Math.floor(n / 9) * 30 }); }
+        else if (inside) s.mat.push({ k: d.k, x: px, y: py });
+      } else if (!d.moved) { /* a tap on a coin on the mat: leave it */ }
+      else if (inside) { s.mat[d.i].x = px; s.mat[d.i].y = py; }
+      else s.mat.splice(d.i, 1);
+      s.btries = s.btries && s.mat.length ? s.btries : s.btries;
+      refresh();
+    };
+    window.addEventListener('pointermove', move, { passive: false });
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    MATOFF = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+  }
   function card0(c, i) {
     var s = st(i);
     switch (c.t) {
-      case 'say': return say(c.text, c.head);
+      case 'say': return say(c.text, c.head) + (c.build ? matBlock(c, s) + (s.bdone ? '' : '') : '');
       case 'mum': return '<div class="bt-mum"><b>For Mum</b>' + say(c.text) + '</div>';
       case 'move': return '<div class="bt-move"><b>Wiggle break</b>' + say(c.text) + '</div>';
       case 'think':
         var answered = s.done || s.peek;
-        return (c.src ? '<p class="small muted" style="margin:0 0 4px">' + esc(c.src) + '</p>' : '') + say(c.q) + scenes(c.scene, !answered) + askBlock(c, s) +
+        var gate = c.build && (c.build.val != null || c.build.cnt) && !s.bdone;
+        return (c.src ? '<p class="small muted" style="margin:0 0 4px">' + esc(c.src) + '</p>' : '') + say(c.q) + scenes(c.scene, !answered) + (c.build ? matBlock(c, s) : '') + (gate ? '' : askBlock(c, s)) +
           (answered && c.mumnote ? '<div class="bt-mum small"><b>For Mum, next</b><p>' + esc(c.mumnote) + '</p></div>' : '') + (answered ? scenes(c.sceneAfter, false) : '');
       case 'write': return '<div class="bt-write"><svg viewBox="0 0 100 120" class="bt-numeral"><text x="50" y="100" text-anchor="middle">' + esc(c.n) + '</text></svg><canvas class="bt-trace" width="300" height="360"></canvas></div><p class="small muted" style="text-align:center">Trace the number with your finger. Then write it on your special writing page, no more than three times.</p><div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="bt-clear">Clear my tracing</button></div>';
       case 'stop': return '<div class="bt-stop"><b>A good place to stop</b><p>The lesson is done. If there is time, or on a catch-up day, carry on with some extra practice.</p><div class="btns"><button class="btn ghost" data-act="bt-finish">Stop here, the lesson is done</button></div></div>';
@@ -204,7 +263,7 @@
     var R = rec(), h = '', any = false;
     G.terms.forEach(function (T, t) { T.weeks.forEach(function (W, w) { W.days.forEach(function (d, i) {
       var k = dayKey(t, w, i), lg = R.log[k]; if (!lg) return; any = true;
-      var miss = Object.keys(lg.res || {}).filter(function (x) { return lg.res[x][0] === false; }).map(function (x) { var c = d.cards[+x]; return c ? (c.q || c.text || '') + (lg.res[x][1].length ? ' (she said ' + lg.res[x][1].join(', ') + ')' : '') : ''; });
+      var miss = Object.keys(lg.res || {}).filter(function (x) { return lg.res[x][0] === false; }).map(function (x) { var c = d.cards[parseInt(x, 10)]; return c ? (/b$/.test(x) ? 'Laying out coins: ' : '') + (c.q || c.text || '') + (lg.res[x][1].length ? ' (she said ' + lg.res[x][1].join(', ') + ')' : '') : ''; });
       h += '<div class="bt-recrow"><b>Term ' + W.term + ', Week ' + W.week + ', Day ' + (i + 1) + ': ' + esc(d.title) + '</b><small>' + esc(lg.d) + (R.done[k] ? ' · finished' : ' · started') + (bScore(lg) ? ' · ' + bScore(lg) : '') + '</small>' + (miss.length ? '<p class="small">Needed help with:</p><ul class="small">' + miss.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
     }); }); });
     return any ? h : '<p class="muted">Nothing done yet. Each lesson she does will show here, with the questions she needed help with.</p>';
@@ -234,7 +293,7 @@
     if (U.pages) body = pagesView();
     else if (U.view === 'day') body = dayView();
     else body = '<div class="seg" role="group" aria-label="Maths"><button data-act="bt-home" aria-pressed="' + (U.view !== 'record') + '">Lessons</button><button data-act="bt-rec" aria-pressed="' + (U.view === 'record') + '">Record</button></div>' + (U.view === 'record' ? recordView() : U.view === 'week' ? weekView() : homeView());
-    if (U.view === 'day' && !U.pages) setTimeout(initCard, 0);
+    if (U.view === 'day' && !U.pages) setTimeout(function () { initCard(); initMat(); }, 0);
     return { title: title, who: U.who, body: body };
   }
   function answer(v) {
@@ -273,10 +332,15 @@
       case 'bt-week': U.pages = null; var p = v.split(','); U.t = +p[0]; U.w = +p[1]; U.view = 'week'; refresh(true); break;
       case 'bt-back': U.pages = null; U.view = 'week'; if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); break;
       case 'bt-day': U.d = +v; U.cs = {}; U.view = 'day'; var Pp = rec().pos; U.ci = Pp && Pp.t === U.t && Pp.w === U.w && Pp.d === U.d && !rec().done[dayKey(U.t, U.w, U.d)] ? Pp.ci : 0; savePos(); var R = rec(), k = dayKey(U.t, U.w, U.d); R.log[k] = R.log[k] || { d: A().today(), res: {} }; R.log[k].d = A().today(); A().save(); refresh(true); break;
-      case 'bt-redo': delete U.cs[U.ci + '']; var Lr = rec().log[dayKey(U.t, U.w, U.d)]; if (Lr && Lr.res) delete Lr.res[U.ci]; A().save(); refresh(); break;
+      case 'bt-redo': delete U.cs[U.ci + '']; var Lr = rec().log[dayKey(U.t, U.w, U.d)]; if (Lr && Lr.res) { delete Lr.res[U.ci]; delete Lr.res[U.ci + 'b']; } A().save(); refresh(); break;
       case 'bt-restart': if (!U.sure) { U.sure = true; refresh(); setTimeout(function () { if (U.sure) { U.sure = false; refresh(); } }, 4000); break; }
         U.sure = false; U.cs = {}; var Ls = rec().log[dayKey(U.t, U.w, U.d)]; if (Ls) Ls.res = {}; go(0); break;
       case 'bt-undone': delete rec().done[dayKey(U.t, U.w, +v)]; A().save(); A().toast('Unticked'); refresh(true); break;
+      case 'bt-matopen': s.matOpen = true; refresh(); break;
+      case 'bt-bclear': s.mat = []; refresh(); break;
+      case 'bt-bcheck': var okb = matOK(c.build, s.mat); if (okb) { s.bdone = true; s.bok = true; } else s.btries = (s.btries || 0) + 1;
+        var Rb = rec(), kb = dayKey(U.t, U.w, U.d); Rb.log[kb] = Rb.log[kb] || { d: A().today(), res: {} }; if (Rb.log[kb].res[U.ci + 'b'] == null) Rb.log[kb].res[U.ci + 'b'] = [okb, []]; A().save(); refresh(); break;
+      case 'bt-bshow': s.bdone = true; s.bok = false; refresh(); break;
       case 'bt-next': go(U.ci + 1); break;
       case 'bt-prev': go(U.ci - 1); break;
       case 'bt-finish': rec().done[dayKey(U.t, U.w, U.d)] = A().today(); A().save(); U.view = 'week'; A().toast('Lesson done ✓'); refresh(true); break;

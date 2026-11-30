@@ -176,7 +176,7 @@ def items_from_plan(plan):
         l = plan[k]
         # a table: column headers that are questions, then rows whose answers are in (brackets)
         nx = next((x for x in plan[k + 1:k + 3] if x.strip()), '')
-        if not NUMI.match(l) and len(chunks(l)) >= 3 and (l + nx).count('?') >= 2:
+        if not NUMI.match(l) and len(chunks(l)) >= 3 and ((l + nx).count('?') >= 2 or re.match(r'^\s*Start with\s{3,}Owe\s{3,}End with\s*$', l)):
             j = k; head = []
             while j < len(plan) and plan[j].strip(): head.append(plan[j]); j += 1
             cols = [c[0] + len(c[1]) / 2 for c in chunks(head[0])]
@@ -313,6 +313,17 @@ def make_cards(items, page):
         if it[0] not in ('prob', 'table') and len(it) > 2: STEPQ.append((n0, it[2]))
         if it[0] == 'table':
             hd, rows, foot = it[1], it[2], it[3]
+            if hd[:3] == ['Start with', 'Owe', 'End with']:
+                # the guide's own pattern from the step above: how much is this? you owe me..., how much do you still have?
+                for r in rows:
+                    m0 = re.match(r'(.*?)\(\s*([^()]*?)\s*\)', r[0]); m2 = re.match(r'(.*?)\(\s*([^()]*?)\s*\)', r[2])
+                    if not (m0 and m2): continue
+                    give = m0.group(1).strip(); owe = r[1].strip(); end = m2.group(1).strip()
+                    cards.append({'t': 'think', 'q': 'How many cents is this?', 'ans': m0.group(2), 'a': num_answer(m0.group(2)), 'pre': 'Hand the student ' + give.lower().replace('&', 'and') + '.'})
+                    cards.append({'t': 'think', 'q': 'You owe me ' + owe + '. Go ahead and pay me the ' + owe + '. How much money do you still have?', 'ans': m2.group(2) + ' (' + end.lower().replace('&', 'and') + ')', 'a': num_answer(m2.group(2))})
+                for c in cards:
+                    if c.get('a') is None: c.pop('a', None)
+                continue
             for ri, r in enumerate(rows):
                 first = True
                 for ci in range(1, len(hd)):
