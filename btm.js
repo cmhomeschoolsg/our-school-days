@@ -99,7 +99,8 @@
   function guideBtn(pdf) { return pdf && pdf.length ? pbtn('📖 Guide page' + (pdf.length > 1 ? 's' : ''), { doc: 'g', list: pdf, title: 'Pages from your guide.' }) : ''; }
   function dayExtras(d) {
     var h = '';
-    (d.print || []).forEach(function (p) { h += pbtn('🖨 ' + esc(p.title), { doc: 'print', list: p.pages, title: 'Printable: ' + p.title + '. Print it from your printables file, or let her use it on screen.' }); if (p.key && p.key.length) h += pbtn('🔑 Answer key', { doc: 'key', list: p.key, title: 'Answer key (for Mum): ' + p.title }); });
+    if (d.rdoc) h += pbtn('📖 Lesson pages', { doc: 'rl', list: d.rdoc, title: 'Rounding Lessons packet (2026 edition).' });
+    (d.print || []).forEach(function (p) { h += pbtn('🖨 ' + esc(p.title), { doc: p.doc || 'print', list: p.pages, title: 'Printable: ' + p.title + '. Print it from your printables file, or let her use it on screen.' }); if (p.key && p.key.length) h += pbtn('🔑 Answer key', { doc: p.kdoc || 'key', list: p.key, title: 'Answer key (for Mum): ' + p.title }); });
     if (d.links) h += pbtn('🔗 Links', { links: d.links, title: 'Links in this lesson (videos and readings).' });
     return h ? '<div class="btns bt-extras">' + h + '</div>' : '';
   }
