@@ -3532,6 +3532,7 @@
   function bkPeek(who) { var keep = MT_WHO; MT_WHO = who; try { if (!bkSt().start) return 'Choose where the book starts'; var c = bkCurrent(); return c ? nmYr(c.lv).replace(/^Age \d+ · /, '') + ' · ' + c.name : 'Book done: reviews'; } finally { MT_WHO = keep; } }
   // ---------- working space: a whiteboard under each question, drawn with a finger or pencil ----------
   // Strokes are kept as points relative to the board's width, so they survive the page redrawing and a rotated iPad.
+  // Clear keeps what it wiped in ink.cleared, so Undo first takes back anything drawn since, then brings the cleared working back.
   function mtInkHTML() {
     var I = ui.mt.ink || (ui.mt.ink = { strokes: [], tool: 'pen', big: false });
     if (!ui.mt.inkOpen) return '<div class="btns"><button class="btn ghost small" data-act="mt-ink">✏️ Working space</button></div>';
@@ -4105,8 +4106,8 @@
       case 'mt-cmp': R.cmp = true; refreshSheet(); break;
       case 'mt-ink': ui.mt.inkOpen = !ui.mt.inkOpen; refreshSheet(); break;
       case 'mt-inktool': ui.mt.ink.tool = v; refreshSheet(); break;
-      case 'mt-inkundo': ui.mt.ink.strokes.pop(); var cb = document.getElementById('mt-board'); if (cb && cb._redraw) cb._redraw(); break;
-      case 'mt-inkclear': ui.mt.ink.strokes = []; var cb2 = document.getElementById('mt-board'); if (cb2 && cb2._redraw) cb2._redraw(); break;
+      case 'mt-inkundo': var IU = ui.mt.ink; if (IU.strokes.length) IU.strokes.pop(); else if (IU.cleared && IU.cleared.length) IU.strokes = IU.cleared.pop(); var cb = document.getElementById('mt-board'); if (cb && cb._redraw) cb._redraw(); break;
+      case 'mt-inkclear': var IC = ui.mt.ink; if (IC.strokes.length) { (IC.cleared || (IC.cleared = [])).push(IC.strokes); IC.strokes = []; } var cb2 = document.getElementById('mt-board'); if (cb2 && cb2._redraw) cb2._redraw(); break;
       case 'mt-inkbig': ui.mt.ink.big = !ui.mt.ink.big; refreshSheet(); break;
       case 'mt-back': clearInterval(mtTimer); ui.mt.run = null; ui.mt.reset = null; refreshSheet(true); break;
       case 'mt-reset':
@@ -4117,7 +4118,7 @@
         if (v === 'all') { mm.facts = { best: {}, miss: {} }; mm.log = {}; }
         save(); toast(v === 'heur' ? 'Heuristics reset' : v === 'topics' ? 'Topics reset' : 'All maths progress reset'); refreshSheet(); break;
       case 'mt-stopset': R.items = R.items.slice(0, R.i + 1); R.i++; R.typed = ''; R.fb = null; R.msg = null; R.phase = 'main'; refreshSheet(true); break;
-      case 'mt-next': if (ui.mt.ink) ui.mt.ink.strokes = []; mtAdapt(R);
+      case 'mt-next': if (ui.mt.ink) { ui.mt.ink.strokes = []; ui.mt.ink.cleared = []; } mtAdapt(R);
         R.i++; R.typed = ''; R.fb = null; R.msg = null; R.phase = 'main'; R.helped = false; R.guided = false; R.att = 0; R.cmp = false; R.revealed = false; R.lastTyped = ''; refreshSheet(true); break;
       case 'mt-quit': R.items = R.items.slice(0, R.i); refreshSheet(true); break;
     }
