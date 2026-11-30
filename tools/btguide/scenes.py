@@ -33,10 +33,12 @@ def arrangement(s):
     if re.search(r'square arrangement|in a square', s, re.I): return 'sq'
     return 'row'
 
-def scenes_for(text):
+def scenes_for(text, spoken=False):
     out = []
     for sent in re.split(r'(?<=[.!?])\s+', text):
         if not SETUP.search(sent): continue
+        # words to the child asking her to lay things out: that is her job, so no picture of it
+        if spoken and re.search(r"\b(show me|grab|start with|starting with|beginning with|lay (them )?down|lay out|count out|hand me|arrange|you will start)\b", sent, re.I): continue
         if re.match(r'\s*(Today:|The guide plans|Rounding lesson)', sent) or re.search(r"\b(if|at a time|every|each|instead|would|could|pretend|imagine|suppose|for your ten bundles|next|table below|slash|draw|pattern)\b", sent, re.I) or re.search(r'\bon (the )?\d|\bon [A-Z][a-z]+ \d', sent): continue
         if re.search(r'\?$', sent.strip()) and re.match(r'\s*(What|Why|How|Which|Do|Does|Can|Could|Is|Are|Where|When)\b', sent): continue
         if re.search(r'\bhow many\b|\?$', sent, re.I) and not re.search(r'\b(here is|here are|i have|you have)\b', sent, re.I): continue
@@ -98,3 +100,40 @@ if __name__ == '__main__':
              'Hand the student one penny, nickel, dime, and quarter.', 'You have two popsicle sticks.', 'Lay out 3 bundles and 4 single popsicle sticks.',
              'Fill the top row with red counters.', 'Place 4 red counters and 3 yellow counters in front of the student.', 'Hold up the 7 number card.', 'How many pennies make a nickel?', 'Here are two dimes and a nickel.']
     for s in tests: print(s, '->', scenes_for(s))
+
+# ---------- the child lays the coins herself: a coin mat she drags coins onto ----------
+VAL = {'penny': 1, 'nickel': 5, 'dime': 10, 'quarter': 25, 'half': 50, 'dollar': 100, 'bill': 100}
+WORDN = dict(NUM, **{'twenty-five': 25, 'thirty': 30, 'forty': 40, 'fifty': 50, 'seventy-five': 75, 'one hundred': 100, 'a hundred': 100, 'hundred': 100})
+CHILD = re.compile(r"\b(pay me|show me|lay (down|out|them)|grab|count out|make|put|place|use|using)\b", re.I)
+def kinds_known(term):
+    return ['penny', 'nickel', 'dime'] + (['quarter'] if term >= 2 else []) + (['half', 'dollar'] if term >= 3 else [])
+def vnum(w):
+    w = w.lower().strip()
+    return int(w) if w.isdigit() else WORDN.get(w)
+def build_for(spoken, term):
+    """None, or {'kinds': [...], 'val': cents} / {'kinds', 'cnt': {coin: n}} / {'kinds'} (a free mat)"""
+    if not re.search(COIN, spoken, re.I) and not re.search(r'\bcents?\b|¢', spoken): return None
+    if not CHILD.search(spoken) and not re.search(r'\bhow many\b', spoken, re.I): return None
+    if re.search(r'\bI (will |’ll |\'ll )?(lay|put|place)|number chart|square|\bon (the|every|each)\b|bowl|bank|notebook|close your eyes', spoken, re.I): return None
+    known = kinds_known(term)
+    if '?' in spoken: return {'kinds': known}   # a question she answers in numbers: coins to help her think
+    m = re.search(r'show me how many ' + COIN + r'\s+(?:equal|make)s?\s+' + N + r'\s+' + COIN, spoken, re.I)
+    if m:
+        k = CKEY(m.group(1).lower()); return {'kinds': [k], 'val': num(m.group(2)) * VAL[CKEY(m.group(3).lower())]}
+    us = re.search(r'\busing ([a-z ,]+?),', spoken, re.I)
+    kinds = [CKEY(w.lower()) for w in re.findall(COIN, us.group(1), re.I)] if us else []
+    m = re.search(r'\b(?:show me|make)\s+([a-z-]+(?: hundred)?|\d{1,3})\s*(?:cents|¢)', spoken, re.I)
+    if m and vnum(m.group(1)):
+        return {'kinds': kinds or known, 'val': vnum(m.group(1))}
+    m = re.search(r'\b(?:lay down|grab|count out|lay out)\s+' + N + r'\s+' + COIN, spoken, re.I)
+    if m and num(m.group(1)) and m.group(1).lower() not in ('a', 'an'):
+        k = CKEY(m.group(2).lower()); return {'kinds': [k] + [x for x in known if x != k], 'cnt': {k: num(m.group(1))}}
+    return {'kinds': known}
+def build_model(b):
+    if 'cnt' in b: return [[[k, n] for k, n in b['cnt'].items()]]
+    if 'val' not in b: return None
+    left, g = b['val'], []
+    for k in sorted(b['kinds'], key=lambda k: -VAL[k]):
+        n = left // VAL[k]
+        if n: g.append([k, n]); left -= n * VAL[k]
+    return [g] if left == 0 else None
