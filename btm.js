@@ -123,63 +123,140 @@
     return h ? '<div class="bt-scene">' + h + '</div>' : '';
   }
   function scenes(list, hideLabels) { return list && list.length ? '<div class="bt-table"><span class="bt-tlabel">On the table</span>' + list.map(function (s) { return scene(s, hideLabels); }).join('') + '</div>' : ''; }
-  // ---------- the coin mat: she drags real-looking coins onto it herself ----------
+  // ---------- the mat: she lays coins, sticks, beads or counters out herself ----------
   var MATOFF = null;
-  var CVAL = { penny: 1, nickel: 5, dime: 10, quarter: 25, half: 50, dollar: 100, bill: 100 };
-  function matSum(m) { return (m || []).reduce(function (a, x) { return a + CVAL[x.k]; }, 0); }
+  var IVAL = { penny: 1, nickel: 5, dime: 10, quarter: 25, half: 50, dollar: 100, bill: 100, stick: 1, bundle: 10, bead: 1, chain: 10, counter: 1 };
+  var BRK = { nickel: [['penny', 5]], dime: [['nickel', 2]], quarter: [['dime', 2], ['nickel', 1]], half: [['quarter', 2]], dollar: [['quarter', 4]], bill: [['quarter', 4]], bundle: [['stick', 10]], chain: [['bead', 10]] };
+  var STEP = { penny: 9, nickel: 10, dime: 8.5, quarter: 11, half: 13, dollar: 12, bill: 15, stick: 3.2, bundle: 11, bead: 4, chain: 4.5, counter: 6 };
+  var CNAME = { penny: 'penny', nickel: 'nickel', dime: 'dime', quarter: 'quarter', half: 'half dollar', dollar: 'dollar coin', bill: 'dollar bill' };
+  function isCoin(k) { return !!CNAME[k]; }
+  function itemHTML(k, label) {
+    if (isCoin(k)) return coinSVG(k, label);
+    var j, x = '';
+    if (k === 'stick') x = stick('');
+    else if (k === 'bundle') { for (j = 0; j < 10; j++) x += stick(' tight'); x = '<span class="bt-bundle">' + x + '<em></em></span>'; }
+    else if (k === 'bead') x = '<i class="bt-bd"></i>';
+    else if (k === 'chain') { for (j = 0; j < 10; j++) x += '<i class="bt-bd"></i>'; x = '<span class="bt-chain">' + x + '</span>'; }
+    else x = '<i class="bt-ct red"></i>';
+    var nm = { stick: 'a stick', bundle: 'ten bundle', bead: 'a bead', chain: 'ten beads', counter: 'a counter' }[k];
+    return '<span class="bt-cn bt-mi">' + x + (label ? '<small>' + nm + '</small>' : '') + '</span>';
+  }
+  function nextSpot(m, k) {
+    if (!m.length) return { x: 6, y: k === 'stick' || k === 'bundle' || k === 'chain' ? 28 : 18 };
+    var L = m[m.length - 1], x = L.x + Math.max(STEP[L.k], STEP[k]) * (L.k === k ? 1 : 1.4), y = L.y;
+    if (x > 94) { x = 6; y = L.y + 30; } if (y > 86) y = 86;
+    return { x: x, y: y };
+  }
+  function layout(items) { var m = []; items.forEach(function (it) { for (var i = 0; i < it[1]; i++) { var p = nextSpot(m, it[0]); m.push({ k: it[0], x: p.x, y: p.y }); } }); return m; }
+  function matSum(m) { return (m || []).reduce(function (a, x) { return a + IVAL[x.k]; }, 0); }
   function matOK(b, m) {
     m = m || []; if (!m.length) return false;
     if (b.cnt) { var c = {}; m.forEach(function (x) { c[x.k] = (c[x.k] || 0) + 1; }); var ks = Object.keys(c).concat(Object.keys(b.cnt)); return ks.every(function (k) { return (c[k] || 0) === (b.cnt[k] || 0); }); }
-    return matSum(m) === b.val && m.every(function (x) { return b.kinds.indexOf(x.k) >= 0; });
+    if (matSum(m) !== b.val || !m.every(function (x) { return b.kinds.indexOf(x.k) >= 0; })) return false;
+    if (b.tidy && m.filter(function (x) { return x.k === 'stick' || x.k === 'bead'; }).length >= 10) return 'tidy';
+    return true;
+  }
+  function mspec(c) { return c.grp != null ? c.setup : c.build; }
+  function mstate(c, s) {
+    if (c.grp == null) return s;
+    var g = U.cs['g' + c.grp]; if (!g) g = U.cs['g' + c.grp] = { mat: layout(c.setup.items), matOpen: true };
+    return g;
+  }
+  function upTarget(b, sel) {
+    var ks = sel.map(function (x) { return x.k; }), v = matSum(sel);
+    if (b.set === 'sticks' || b.set === 'beads') { var one = b.set === 'sticks' ? 'stick' : 'bead', ten = b.set === 'sticks' ? 'bundle' : 'chain'; return sel.length === 10 && ks.every(function (k) { return k === one; }) && b.kinds.indexOf(ten) >= 0 ? ten : null; }
+    if (b.set !== 'coins' && !isCoin(ks[0])) return null;
+    var big = Math.max.apply(null, ks.map(function (k) { return IVAL[k]; }));
+    var t = null; (b.kinds || []).forEach(function (k) { if (isCoin(k) && IVAL[k] === v && IVAL[k] > big) t = k; });
+    return t;
   }
   function matBlock(c, s) {
-    var b = c.build, check = b.val != null || b.cnt;
-    if (!check && !s.matOpen) return '<div class="btns" style="justify-content:center;margin:6px 0"><button class="btn ghost small" data-act="bt-matopen">🪙 Use coins to help me think</button></div>';
-    var m = s.mat || [], done = s.bdone;
-    var h = '<div class="bt-matwrap"><div class="bt-mat' + (done ? ' locked' : '') + '">' + (m.length ? '' : '<span class="bt-mathint">' + (done ? '' : 'Drag coins here') + '</span>') +
-      m.map(function (x, i) { return '<span class="bt-mc" data-i="' + i + '" style="left:' + x.x + '%;top:' + x.y + '%">' + coinSVG(x.k, false) + '</span>'; }).join('') + '</div>';
-    if (!done) h += '<div class="bt-tray">' + b.kinds.map(function (k) { return '<span class="bt-trayc" data-k="' + k + '">' + coinSVG(k, true) + '</span>'; }).join('') + '</div>' +
-      '<p class="small muted" style="text-align:center;margin:4px 0">Drag a coin onto the mat, or tap it. Drag a coin off the mat to take it away.</p>';
+    var b = mspec(c), ms = mstate(c, s), check = b.val != null || b.cnt, set = b.set || 'coins';
+    var word = { coins: 'coins', sticks: 'sticks', beads: 'beads', counters: 'counters' }[set];
+    if (!check && !ms.matOpen) return '<div class="btns" style="justify-content:center;margin:6px 0"><button class="btn ghost small" data-act="bt-matopen">' + { coins: '🪙', sticks: '🥢', beads: '📿', counters: '🔴' }[set] + ' Use ' + word + ' to help me think</button></div>';
+    var m = ms.mat || [], done = ms.bdone, sel = ms.sel || [];
+    var h = '<div class="bt-matwrap"><div class="bt-mat' + (done ? ' locked' : '') + '">' + (m.length ? '' : '<span class="bt-mathint">' + (done ? '' : 'Drag ' + word + ' here') + '</span>') +
+      m.map(function (x, i) { return '<span class="bt-mc' + (sel.indexOf(i) >= 0 ? ' sel' : '') + '" data-i="' + i + '" style="left:' + x.x + '%;top:' + x.y + '%">' + itemHTML(x.k, false) + '</span>'; }).join('') + '</div>';
+    if (!done) {
+      if (sel.length) {
+        var picked = sel.map(function (i) { return m[i]; }).filter(Boolean), up = picked.length > 1 ? upTarget(b, picked) : null, h2 = '';
+        if (picked.length === 1 && BRK[picked[0].k]) h2 += '<button class="btn small" data-act="bt-mbreak">' + (picked[0].k === 'bundle' ? 'Undo the bundle' : picked[0].k === 'chain' ? 'Undo the ten' : 'Change it for smaller coins') + '</button>';
+        if (up) h2 += '<button class="btn small" data-act="bt-mup" data-v="' + up + '">' + (up === 'bundle' ? 'Bundle these ten' : up === 'chain' ? 'Make a ten' : 'Change these for one ' + CNAME[up]) + '</button>';
+        if (picked.length > 1 && !up) h2 += '<span class="small muted">' + (set === 'coins' ? 'These don’t change for one bigger coin.' : 'Pick exactly ten loose ones to make a ten.') + '</span>';
+        h += '<div class="btns bt-selbar">' + h2 + '<button class="btn ghost small" data-act="bt-munsel">Let go</button></div>';
+      }
+      h += '<div class="bt-tray">' + b.kinds.filter(function (k) { return !(b.tidy && (k === 'bundle' || k === 'chain')); }).map(function (k) { return '<span class="bt-trayc" data-k="' + k + '">' + itemHTML(k, true) + '</span>'; }).join('') + '</div>' +
+        '<p class="small muted" style="text-align:center;margin:4px 0">Drag onto the mat, or tap to add. Drag off the mat to take away. Tap things on the mat to pick them, then change them ' + (set === 'coins' ? 'up or down' : 'into a ten, or back') + '.</p>';
+    }
     if (check) {
-      if (!done) h += '<div class="btns" style="justify-content:center">' + (m.length ? '<button class="btn" data-act="bt-bcheck">I’m done. Check it</button><button class="btn ghost small" data-act="bt-bclear">Clear the mat</button>' : '') + (s.btries >= 2 ? '<button class="btn ghost small" data-act="bt-bshow">Show me</button>' : '') + '</div>';
-      if (s.btries && !done) h += '<div class="bt-fb no"><b>Not yet. Look at your coins and count again.</b></div>';
-      if (done) h += '<div class="bt-fb ' + (s.bok ? 'ok' : 'show') + '"><b>' + (s.bok ? 'Yes! That’s right.' : 'Here is one way:') + '</b></div>' + (b.model && !s.bok ? scenes([b.model], false) : '');
-    } else h += '<div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="bt-bclear">Clear the mat</button></div>';
+      if (!done) h += '<div class="btns" style="justify-content:center">' + (m.length ? '<button class="btn" data-act="bt-bcheck">I’m done. Check it</button><button class="btn ghost small" data-act="bt-bclear">Clear the mat</button>' : '') + (ms.btries >= 2 ? '<button class="btn ghost small" data-act="bt-bshow">Show me</button>' : '') + '</div>';
+      if (ms.tidy && !done) h += '<div class="bt-fb no"><b>The right number! Now make it tidy: ' + (set === 'sticks' ? 'bundle ten sticks together.' : 'make a ten.') + '</b></div>';
+      else if (ms.btries && !done) h += '<div class="bt-fb no"><b>Not yet. Look at your ' + word + ' and count again.</b></div>';
+      if (done) h += '<div class="bt-fb ' + (ms.bok ? 'ok' : 'show') + '"><b>' + (ms.bok ? 'Yes! That’s right.' : 'Here is one way:') + '</b></div>' + (b.model && !ms.bok ? scenes([b.model], false) : '');
+    } else if (!done) h += '<div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="bt-bclear">' + (c.grp != null ? 'Put back what Mum gave me' : 'Clear the mat') + '</button></div>';
     return h + '</div>';
   }
+  function matAct(a, v, c, s) {
+    var ms = mstate(c, s), b = mspec(c); ms.mat = ms.mat || []; ms.sel = ms.sel || [];
+    if (a === 'bt-matopen') ms.matOpen = true;
+    else if (a === 'bt-bclear') { ms.mat = c.grp != null ? layout(c.setup.items) : []; ms.sel = []; ms.tidy = false; }
+    else if (a === 'bt-munsel') ms.sel = [];
+    else if (a === 'bt-mbreak') {
+      var it = ms.mat[ms.sel[0]]; if (!it || !BRK[it.k]) return;
+      var parts = []; BRK[it.k].forEach(function (p) { for (var i = 0; i < p[1]; i++) parts.push(p[0]); });
+      ms.mat.splice(ms.sel[0], 1);
+      var stp = STEP[parts[0]] * 0.9; parts.forEach(function (k, i) { ms.mat.push({ k: k, x: Math.max(5, Math.min(95, it.x + (i - (parts.length - 1) / 2) * stp)), y: Math.min(88, it.y + (it.y > 70 ? -14 : 0)) }); });
+      ms.sel = [];
+    } else if (a === 'bt-mup') {
+      var picked = ms.sel.map(function (i) { return ms.mat[i]; }), cx = picked.reduce(function (t, x) { return t + x.x; }, 0) / picked.length, cy = picked.reduce(function (t, x) { return t + x.y; }, 0) / picked.length;
+      ms.mat = ms.mat.filter(function (x, i) { return ms.sel.indexOf(i) < 0; }); ms.mat.push({ k: v, x: cx, y: cy }); ms.sel = [];
+    } else if (a === 'bt-bcheck') {
+      var okb = matOK(b, ms.mat); ms.tidy = okb === 'tidy';
+      if (okb === true) { ms.bdone = true; ms.bok = true; } else if (!ms.tidy) ms.btries = (ms.btries || 0) + 1;
+      var Rb = rec(), kb = dayKey(U.t, U.w, U.d); Rb.log[kb] = Rb.log[kb] || { d: A().today(), res: {} }; if (Rb.log[kb].res[U.ci + 'b'] == null && !ms.tidy) { Rb.log[kb].res[U.ci + 'b'] = [okb === true, []]; A().save(); }
+    } else if (a === 'bt-bshow') { ms.bdone = true; ms.bok = false; }
+    refresh();
+  }
   function initMat() {
+    var wrap = document.querySelector('.bt-matwrap'); if (wrap && wrap._on) return;
     if (MATOFF) { MATOFF(); MATOFF = null; }
-    var wrap = document.querySelector('.bt-matwrap'); if (!wrap || wrap._on) return; wrap._on = 1;
+    if (!wrap) return; wrap._on = 1;
     var mat = wrap.querySelector('.bt-mat'); if (mat.classList.contains('locked')) return;
+    var c = curDay().cards[U.ci], ms = mstate(c, st());
     var drag = null;
     wrap.addEventListener('pointerdown', function (e) {
       var t = e.target.closest('.bt-trayc, .bt-mc'); if (!t) return;
       e.preventDefault();
-      var k = t.dataset.k || (st().mat || [])[+t.dataset.i].k;
-      var g = document.createElement('div'); g.className = 'bt-ghost'; g.innerHTML = coinSVG(k, false); document.body.appendChild(g);
-      drag = { k: k, i: t.dataset.i != null ? +t.dataset.i : null, g: g, x0: e.clientX, y0: e.clientY, moved: false };
-      if (drag.i != null) t.style.opacity = '.25';
-      g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
+      var k = t.dataset.k || (ms.mat || [])[+t.dataset.i].k;
+      var g = document.createElement('div'); g.className = 'bt-ghost'; g.innerHTML = itemHTML(k, false); document.body.appendChild(g);
+      drag = { k: k, i: t.dataset.i != null ? +t.dataset.i : null, g: g, t: t, x0: e.clientX, y0: e.clientY, moved: false };
+      g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px'; g.style.display = 'none';
     });
-    var move = function (e) { if (!drag) return; e.preventDefault(); if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true; drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; };
+    var move = function (e) { if (!drag) return; e.preventDefault(); if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) { if (!drag.moved && drag.i != null) drag.t.style.opacity = '.25'; drag.moved = true; drag.g.style.display = ''; } drag.g.style.left = e.clientX + 'px'; drag.g.style.top = e.clientY + 'px'; };
     var up = function (e) {
       if (!drag) return; var d = drag; drag = null; d.g.remove();
-      var s = st(); s.mat = s.mat || [];
+      ms.mat = ms.mat || []; ms.sel = ms.sel || [];
       var r = mat.getBoundingClientRect(), inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      var px = Math.max(6, Math.min(94, (e.clientX - r.left) / r.width * 100)), py = Math.max(12, Math.min(88, (e.clientY - r.top) / r.height * 100));
+      var px = Math.max(5, Math.min(95, (e.clientX - r.left) / r.width * 100)), py = Math.max(12, Math.min(88, (e.clientY - r.top) / r.height * 100));
       if (d.i == null) {
-        if (!d.moved) { var n = s.mat.length; s.mat.push({ k: d.k, x: 8 + (n % 9) * 10.5, y: 18 + Math.floor(n / 9) * 30 }); }
-        else if (inside) s.mat.push({ k: d.k, x: px, y: py });
-      } else if (!d.moved) { /* a tap on a coin on the mat: leave it */ }
-      else if (inside) { s.mat[d.i].x = px; s.mat[d.i].y = py; }
-      else s.mat.splice(d.i, 1);
-      s.btries = s.btries && s.mat.length ? s.btries : s.btries;
+        if (!d.moved) { var p = nextSpot(ms.mat, d.k); ms.mat.push({ k: d.k, x: p.x, y: p.y }); }
+        else if (inside) ms.mat.push({ k: d.k, x: px, y: py });
+      } else if (!d.moved) { var j = ms.sel.indexOf(d.i); if (j >= 0) ms.sel.splice(j, 1); else ms.sel.push(d.i); }
+      else if (inside) { ms.mat[d.i].x = px; ms.mat[d.i].y = py; }
+      else { ms.mat.splice(d.i, 1); ms.sel = []; }
+      ms.tidy = false;
       refresh();
     };
     window.addEventListener('pointermove', move, { passive: false });
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
     MATOFF = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+  }
+  function grpBefore(c, i) {
+    if (c.grp == null) return '';
+    var cs = curDay().cards, h = '';
+    for (var j = c.grp; j < i; j++) { var x = cs[j], sx = U.cs[j + ''] || {}; h += '<div class="bt-prevq"><span>' + esc(x.q) + '</span>' + (sx.done || sx.peek ? '<b>' + esc(x.ans) + '</b>' : '') + '</div>'; }
+    return h;
   }
   function card0(c, i) {
     var s = st(i);
@@ -189,8 +266,8 @@
       case 'move': return '<div class="bt-move"><b>Wiggle break</b>' + say(c.text) + '</div>';
       case 'think':
         var answered = s.done || s.peek;
-        var gate = c.build && (c.build.val != null || c.build.cnt) && !s.bdone;
-        return (c.src ? '<p class="small muted" style="margin:0 0 4px">' + esc(c.src) + '</p>' : '') + say(c.q) + scenes(c.scene, !answered) + (c.build ? matBlock(c, s) : '') + (gate ? '' : askBlock(c, s)) +
+        var gate = c.build && (c.build.val != null || c.build.cnt) && !s.bdone, hasMat = c.build || c.grp != null;
+        return (c.src ? '<p class="small muted" style="margin:0 0 4px">' + esc(c.src) + '</p>' : '') + grpBefore(c, i) + say(c.q) + (c.grp != null ? '' : scenes(c.scene, !answered)) + (hasMat ? matBlock(c, s) : '') + (gate ? '' : askBlock(c, s)) +
           (answered && c.mumnote ? '<div class="bt-mum small"><b>For Mum, next</b><p>' + esc(c.mumnote) + '</p></div>' : '') + (answered ? scenes(c.sceneAfter, false) : '');
       case 'write': return '<div class="bt-write"><svg viewBox="0 0 100 120" class="bt-numeral"><text x="50" y="100" text-anchor="middle">' + esc(c.n) + '</text></svg><canvas class="bt-trace" width="300" height="360"></canvas></div><p class="small muted" style="text-align:center">Trace the number with your finger. Then write it on your special writing page, no more than three times.</p><div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="bt-clear">Clear my tracing</button></div>';
       case 'stop': return '<div class="bt-stop"><b>A good place to stop</b><p>The lesson is done. If there is time, or on a catch-up day, carry on with some extra practice.</p><div class="btns"><button class="btn ghost" data-act="bt-finish">Stop here, the lesson is done</button></div></div>';
@@ -315,9 +392,9 @@
   function savePos() { var R = rec(); R.pos = { t: U.t, w: U.w, d: U.d, ci: U.ci }; A().save(); }
   function go(ci) { var n = curDay().cards.length; U.ci = Math.max(0, Math.min(n - 1, ci)); savePos(); if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); }
   // where each child already is in the guide when she starts using this page
-  var SEED = { emily: { t: 1, w: 2, d: 0, step: 7, note: 'Started in the app at Term 2, Week 3, Day 1 (The Quarter), step 7' } };
+  var SEED = { emily: { t: 2, w: 0, d: 0, step: 13, note: 'Moved to Term 3, Week 1, Day 1 (Exploring 100), step 13' } };
   function seed() {
-    var R = rec(), s = SEED[U.who]; if (!s || R.seeded) return;
+    var R = rec(), s = SEED[U.who]; if (!s || R.seeded === s.note) return;
     G.terms.forEach(function (T, t) { T.weeks.forEach(function (W, w) { W.days.forEach(function (d, i) { if (t < s.t || (t === s.t && (w < s.w || (w === s.w && i < s.d)))) R.done[dayKey(t, w, i)] = R.done[dayKey(t, w, i)] || 'before the app'; }); }); });
     var cards = G.terms[s.t].weeks[s.w].days[s.d].cards, ci = 0; for (var j = 0; j < cards.length; j++) if (cards[j].step === s.step) { ci = j; break; }
     R.pos = { t: s.t, w: s.w, d: s.d, ci: ci }; R.seeded = s.note; A().save();
@@ -336,11 +413,7 @@
       case 'bt-restart': if (!U.sure) { U.sure = true; refresh(); setTimeout(function () { if (U.sure) { U.sure = false; refresh(); } }, 4000); break; }
         U.sure = false; U.cs = {}; var Ls = rec().log[dayKey(U.t, U.w, U.d)]; if (Ls) Ls.res = {}; go(0); break;
       case 'bt-undone': delete rec().done[dayKey(U.t, U.w, +v)]; A().save(); A().toast('Unticked'); refresh(true); break;
-      case 'bt-matopen': s.matOpen = true; refresh(); break;
-      case 'bt-bclear': s.mat = []; refresh(); break;
-      case 'bt-bcheck': var okb = matOK(c.build, s.mat); if (okb) { s.bdone = true; s.bok = true; } else s.btries = (s.btries || 0) + 1;
-        var Rb = rec(), kb = dayKey(U.t, U.w, U.d); Rb.log[kb] = Rb.log[kb] || { d: A().today(), res: {} }; if (Rb.log[kb].res[U.ci + 'b'] == null) Rb.log[kb].res[U.ci + 'b'] = [okb, []]; A().save(); refresh(); break;
-      case 'bt-bshow': s.bdone = true; s.bok = false; refresh(); break;
+      case 'bt-matopen': case 'bt-bclear': case 'bt-munsel': case 'bt-mbreak': case 'bt-mup': case 'bt-bcheck': case 'bt-bshow': if (c) matAct(a, v, c, s); break;
       case 'bt-next': go(U.ci + 1); break;
       case 'bt-prev': go(U.ci - 1); break;
       case 'bt-finish': rec().done[dayKey(U.t, U.w, U.d)] = A().today(); A().save(); U.view = 'week'; A().toast('Lesson done ✓'); refresh(true); break;

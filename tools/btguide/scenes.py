@@ -137,3 +137,32 @@ def build_model(b):
         n = left // VAL[k]
         if n: g.append([k, n]); left -= n * VAL[k]
     return [g] if left == 0 else None
+
+# ---------- sticks, beads and counters: she lays them out and bundles ten herself ----------
+TENS = {'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50, 'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90}
+def wnum(w):
+    w = w.lower().strip()
+    if w.isdigit(): return int(w)
+    if w in NUM: return NUM[w]
+    if w in TENS: return TENS[w]
+    m = re.match(r'(\w+)-(\w+)$', w)
+    if m and m.group(1) in TENS and m.group(2) in NUM and NUM[m.group(2)] < 10: return TENS[m.group(1)] + NUM[m.group(2)]
+    if w in ('one hundred', 'a hundred', 'hundred'): return 100
+    return None
+WN = r'(\d{1,3}|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-(?:one|two|three|four|five|six|seven|eight|nine))?|one hundred|a hundred|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)'
+THING = r'(popsicle sticks?|sticks|beads?|counters?)'
+def tset(w): w = w.lower(); return 'sticks' if 'stick' in w else 'beads' if 'bead' in w else 'counters'
+def set_kinds(st, bundles): return {'sticks': ['stick'] + (['bundle'] if bundles else []), 'beads': ['bead'] + (['chain'] if bundles else []), 'counters': ['counter']}[st]
+def build_other(spoken, term, week):
+    m0 = re.search(THING, spoken, re.I)
+    if not m0: return None
+    if re.search(r'\bI (will |’ll |\'ll )?(lay|put|place)|close your eyes|number line|sticky|ten frame|number chart', spoken, re.I): return None
+    bundles = term > 1 or week >= 7
+    st = tset(m0.group(1))
+    m = re.search(r'\b(?:show me|grab|count out|start with|lay down)\s+(?:the\s+)?' + WN + r'\s+(?:more\s+)?' + THING, spoken, re.I)
+    if m and wnum(m.group(1)) and '?' not in spoken:
+        st = tset(m.group(2)); v = wnum(m.group(1))
+        return {'set': st, 'kinds': set_kinds(st, bundles), 'val': v, 'tidy': bundles and st != 'counters'}
+    if '?' in spoken or re.search(r'\bshow me\b', spoken, re.I):
+        return {'set': st, 'kinds': set_kinds(st, bundles)}
+    return None
