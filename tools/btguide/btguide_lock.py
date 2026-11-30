@@ -21,4 +21,8 @@ if '--pages' in sys.argv:
     for f in sorted(glob.glob('/home/claude/bt/pg/g-*.jpg')):
         n = int(f.split('-')[-1].split('.')[0])
         open(OUT + '/p%03d.bin' % n, 'wb').write(enc(open(f, 'rb').read()))
+if '--docs' in sys.argv:
+    for f in sorted(glob.glob('/home/claude/bt2/img/*.jpg')):
+        b = os.path.basename(f)[:-4]; doc, n = b.rsplit('-', 1)
+        open(OUT + '/%s-%03d.bin' % (doc, int(n)), 'wb').write(enc(open(f, 'rb').read()))
 print('ok', len(data) // 1024, 'KB guide;', len(glob.glob(OUT + '/p*.bin')), 'pages')
