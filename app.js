@@ -673,7 +673,7 @@
     fillRefs(body);
     if (ui.bmkJump) setTimeout(function () { applyBmk(body, true); ui.bmkJump = false; }, 600);
   }
-  function closeSheet() { ui.orView = null; ui.orEnd = null; ui.tx = null; ui.gram = null; ui.gramView = null; ui.gramHide = false; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
+  function closeSheet() { ui.li = null; ui.liView = null; ui.orView = null; ui.orEnd = null; ui.tx = null; ui.gram = null; ui.gramView = null; ui.gramHide = false; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
   function refreshSheet(top) { if (!ui.sheet) return; openSheet(ui.sheet, ui.sheetArg, true); if (top) { var b = document.querySelector('.sheet-body'); if (b) b.scrollTop = 0; var sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; var sc = document.querySelector('.scrim'); if (sc) sc.scrollTop = 0; } }
 
   function tickButton(tickId, labelDone, labelTodo) {
@@ -707,6 +707,7 @@
       case 'book': return bookSheet(parts[1]);
       case 'news': return newsSheet(parts[1]);
       case 'oral': return oralSheet(parts[1]);
+      case 'listen': return listenSheet(parts[1]);
       case 'loop': return loopPickSheet(parts[1]);
       case 'aloud': return aloudSheet(parts[1], tickId);
       case 'lang': return langSheet(parts[1]);
@@ -2028,6 +2029,7 @@
       (en ? '<details class="zh-en"><summary>English · 读完以后再看 (after you have read it)</summary><p>' + esc(en) + '</p><p class="muted">Written by Claude to tell what happens; not a published translation.</p></details>' : '') + '</div>';
     body += '<div class="card"><div class="kicker">字词 · Hard words in the old text</div><ul class="list" style="margin-top:6px">' +
       f.notes.map(function (n, j) { var e = ZE.n && ZE.n[j]; return '<li style="display:block"><span style="font-family:var(--f-zh);font-size:20px;font-weight:700">' + esc(n[0]) + '</span> <span style="color:var(--who);font-weight:700">' + esc(n[1]) + '</span> <span>· ' + esc(n[2]) + '</span>' + (e ? '<br><span class="small" style="color:var(--muted)">' + esc(e) + '</span>' : '') + '</li>'; }).join('') + '</ul>' + (ZE.n ? '<p class="small muted" style="margin:6px 0 0">English meanings written by Claude from the Chinese notes.</p>' : '') + '</div>';
+    if (self) body += zhStoryQs(key, i);
     return body + narrBtn('book:' + key + ':' + i, B.label + ' · ' + f.title) + bookNav(key, B, i) + '<p class="small muted">' + esc(B.source) + '</p>';
   }
   // ---------- read aloud: 10 minutes from one of her books, recorded ----------
@@ -2243,6 +2245,41 @@
       '<p style="margin:8px 0 0"><b>Guides worth watching once together:</b></p><ul style="margin:4px 0 0;padding-left:20px">' + O.guides.map(function (g) { return '<li><a href="https://www.youtube.com/watch?v=' + esc(g[0]) + '" target="_blank" rel="noopener">' + esc(g[1]) + '</a> · ' + esc(g[2]) + ' · ' + esc(g[3]) + '</li>'; }).join('') + '</ul>' +
       '<p style="margin:8px 0 0"><b>More reading passages:</b> <a href="' + esc(O.more[1]) + '" target="_blank" rel="noopener">' + esc(O.more[0]) + '</a>.</p></details>';
     return { title: '口试练习', who: who, body: b };
+  }
+  // ---------- 听力: listening practice (data/listen.js) ----------
+  function listenSheet(who) {
+    var D = window.LISTEN; if (!D) return { title: '听力', who: who, body: '' };
+    var st = S.listen || (S.listen = { i: 0, done: {} }), n = D.items.length, i = Math.max(0, Math.min(n - 1, ui.liView != null ? ui.liView : st.i % n)), it = D.items[i];
+    var L = ui.li || (ui.li = {}), r = L[i] || (L[i] = { plays: 0, ans: {} });
+    var b = '<div class="card"><div class="kicker">听力 · ' + esc(it.k) + ' · 第 ' + (i + 1) + ' 个，共 ' + n + ' 个' + (st.done[i] ? ' · ✓ 练过了' : '') + '</div>' +
+      '<p style="margin:6px 0 8px">Like the PSLE listening paper: read the questions first, then listen. You may listen twice.</p>' +
+      '<div class="btns"><button class="btn" data-act="lisplay"' + (r.plays >= 2 ? ' disabled' : '') + '>🔊 ' + (r.plays ? '再听一次' : '听') + '</button><span class="small muted">' + r.plays + ' / 2</span></div></div>';
+    it.q.forEach(function (q, k) {
+      var a = r.ans[k];
+      b += '<div class="card"><p style="font-family:var(--f-zh);font-size:19px;margin:0 0 8px">' + (k + 1) + '. ' + esc(q[0]) + '</p><div class="btns" style="flex-wrap:wrap">' + q[1].map(function (o, j) {
+        var cls = a == null ? ' ghost' : j === q[2] ? ' gram-right ghost' : a === j ? ' gram-wrong ghost' : ' ghost';
+        return '<button class="btn small' + cls + '" data-act="lisans" data-v="' + k + '|' + j + '" style="font-family:var(--f-zh);font-size:17px">(' + (j + 1) + ') ' + esc(o) + '</button>'; }).join('') + '</div>' +
+        (a != null ? '<p class="small" style="margin:6px 0 0">' + (a === q[2] ? '<span class="gram-ok">✓ 对了</span>' : '<span class="gram-no">不对。再听一次，想一想。</span>') + '</p>' : '') + '</div>';
+    });
+    var allAns = it.q.every(function (q, k) { return r.ans[k] != null; });
+    if (allAns) b += '<details class="card"><summary style="cursor:pointer;font-weight:800">看原文 · read what was said</summary><p style="font-family:var(--f-zh);font-size:18px;white-space:pre-line;margin:8px 0 0">' + esc(it.x) + '</p></details>';
+    b += '<div class="btns">' + (st.done[i] ? '<button class="btn ghost" data-act="lisdone" data-v="' + i + '">✓ 练过了</button>' : '<button class="btn" data-act="lisdone" data-v="' + i + '">练完了 · done</button>') + '</div>' +
+      '<div class="nav" style="margin-top:10px"><button class="btn ghost small" data-act="lisgo" data-v="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>‹ 上一个</button><span class="small muted">' + (i + 1) + ' / ' + n + '</span><button class="btn ghost small" data-act="lisgo" data-v="' + (i + 1) + '"' + (i < n - 1 ? '' : ' disabled') + '>下一个 ›</button></div>' +
+      '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">These pieces are written by Claude in the shapes the listening paper uses (announcements, conversations, phone messages, broadcasts). The iPad’s Chinese voice reads them, so it is one voice even in a conversation. The text stays hidden until she has answered.</p></details>';
+    return { title: '听力', who: who, body: b };
+  }
+  // ---------- 读后想一想: PSLE-style comprehension questions after a Chinese story ----------
+  var ZQ = [
+    ['故事中的主角是一个怎样的人？请从故事中找一个例子来说明。', ['换个问法：你会用哪个词来形容他（她）？', '想一想：他（她）做了什么事，让你这样想？', '可以这样开头：故事中的……是一个……的人。例如，……']],
+    ['这个故事告诉我们什么道理？', ['换个问法：读完这个故事，你明白了什么？', '想一想：故事的结局怎样？为什么会这样？', '可以这样开头：这个故事告诉我们，……']],
+    ['如果你是故事中的主角，你会怎么做？为什么？', ['换个问法：遇到同样的事，你会和他（她）做得一样吗？', '想一想：这样做会有什么结果？', '可以这样开头：如果我是……，我会……，因为……']],
+    ['故事里哪一个词语最让你印象深刻？它是什么意思？', ['换个问法：故事里有没有一个新学的词？', '想一想：这个词在故事的哪一句里？前后说了什么？', '可以这样开头：我印象最深的词语是“……”，意思是……']],
+    ['故事中发生了什么事？事情的结果怎样？请用自己的话说一说。', ['换个问法：故事开始的时候发生了什么？最后呢？', '想一想：先……，接着……，最后……', '可以这样开头：故事说的是……。最后，……']],
+  ];
+  function zhStoryQs(key, i) {
+    var h = '<div class="card"><div class="kicker">读后想一想 · PSLE 理解问答</div><p class="small muted" style="margin:0 0 8px">Answer aloud, or write in your book. The hints wait until you need them.</p>';
+    [ZQ[i % ZQ.length], ZQ[(i + 2) % ZQ.length]].forEach(function (q, k) { var kk = 'zq:' + key + ':' + i + ':' + k; h += '<p style="font-family:var(--f-zh);font-size:19px;margin:8px 0 6px">' + esc(q[0]) + '</p>' + recBox(kk, '说一说') + heldHints(kk, q[1]); });
+    return h + '</div>';
   }
   // ---------- 时事: the monthly news, one story a week (data/news.js) ----------
   // Help is held back: hints stay hidden until she taps 我不太确定, and the next hint opens only after another try.
@@ -4922,6 +4959,10 @@
         }
         save(); refreshSheet(1); render();
       })(); break;
+      case 'lisplay': (function () { var D = window.LISTEN, st = S.listen || (S.listen = { i: 0, done: {} }), i = ui.liView != null ? ui.liView : st.i % D.items.length, r = (ui.li = ui.li || {})[i] || (ui.li[i] = { plays: 0, ans: {} }); if (r.plays >= 2) return; r.plays++; ziTTS(D.items[i].x.replace(/\n/g, '。')); refreshSheet(); })(); break;
+      case 'lisans': (function () { var D = window.LISTEN, st = S.listen || (S.listen = { i: 0, done: {} }), i = ui.liView != null ? ui.liView : st.i % D.items.length, p = v.split('|'), r = (ui.li = ui.li || {})[i] || (ui.li[i] = { plays: 0, ans: {} }); r.ans[+p[0]] = +p[1]; refreshSheet(); })(); break;
+      case 'lisgo': ui.liView = +v; refreshSheet(1); break;
+      case 'lisdone': (function () { var D = window.LISTEN, st = S.listen || (S.listen = { i: 0, done: {} }), k = +v, d = cur(); if (st.done[k]) delete st.done[k]; else { st.done[k] = today(); if (k >= st.i % D.items.length) st.i = k + 1; ui.liView = null; if (d) { var wd = weekDone(d.w); C.loops.L_emom.items.forEach(function (li) { if (li.open === 'listen:emma' && !wd[li.id]) wd[li.id] = d.n; }); } toast('听力 done'); } save(); refreshSheet(1); render(); })(); break;
       case 'fullview': ui.full = !ui.full; render(); window.scrollTo(0, 0); break;
       case 'loopdone':
         var cd2 = cur(); if (!cd2) { toast('Start a school day first'); return; }

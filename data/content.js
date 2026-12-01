@@ -10340,6 +10340,13 @@ window.CONTENT = {
 "mins": 25
 },
 {
+"id": "le_listen",
+"open": "listen:emma",
+"label": "听力 · listening",
+"icon": "👂",
+"mins": 15
+},
+{
 "id": "le_news",
 "open": "news:emma",
 "label": "时事 · this week's news",
