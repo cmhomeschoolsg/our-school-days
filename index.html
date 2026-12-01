@@ -247,6 +247,8 @@ header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background
 .btn.small{padding:6px 12px;min-height:36px;font-size:15px}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
 main{display:flex;flex-direction:column;gap:22px;margin-top:6px}
+.zh-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.zh-col{min-width:0}.zh-col+.zh-col{border-left:1px solid var(--line);padding-left:18px}
+@media (max-width:640px){.zh-pair{grid-template-columns:1fr}.zh-col+.zh-col{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:12px}}
 .gram-s{margin:0 0 10px;line-height:2.1}.gram-q{display:block;font-size:17px}
 .gram-w{font:inherit;font-size:18px;background:none;border:0;border-bottom:3px solid transparent;padding:0 2px;color:var(--ink);cursor:pointer}
 .gram-w.on{background:color-mix(in srgb,var(--who,var(--accent)) 22%,transparent);border-bottom-color:var(--who,var(--accent));border-radius:4px}

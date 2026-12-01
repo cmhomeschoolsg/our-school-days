@@ -2017,16 +2017,16 @@
       (ZE.tw && ZE.tw.length ? '<p class="zh-tw">' + ZE.tw.map(function (w) { return '<span><b>' + esc(w[0]) + '</b> <i>' + esc(w[1]) + '</i> ' + esc(w[2]) + '</span>'; }).join('') + '</p>' : '') +
       (f.ctx ? '<p class="small muted" style="margin:4px 0 0">' + esc(f.ctx) + '</p>' : '') + '</div>';
     if (f.pic) body += '<figure class="pic bpic card" style="margin:0"><img src="' + esc(f.pic.img) + '" alt="' + esc(f.title) + '" loading="lazy" data-act="zoompic" data-fallback="这张图没有加载出来。"><figcaption class="small muted" style="margin-top:6px">' + esc(f.pic.credit) + '</figcaption></figure>';
-    body += '<div class="card"><div class="kicker">白话 · ' + (self ? '自己读' : '读给孩子听') + '</div>' +
-      '<div class="btns" style="margin:4px 0 8px">' + pyBtn('story') + '</div>' +
-      '<div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.bai.map(zhPara).join('') + '</div>' +
-      '<p class="small muted" style="margin:4px 0 0">白话是Claude根据原文逐句翻译的。</p>' +
-      (en ? '<details class="zh-en"><summary>English · 读完以后再看 (after you have read it)</summary><p>' + esc(en) + '</p><p class="muted">Written by Claude to tell what happens; not a published translation.</p></details>' : '') +
-      '<div class="btns" style="margin-top:8px">' + cwBtn('zhs:' + key + ':' + i + ':bai', true) + '</div></div>';
+    // 原文 and 白话 side by side (one above the other on a narrow screen)
+    body += '<div class="card"><div class="btns" style="margin:0 0 8px">' + pyBtn('story') + '</div><div class="zh-pair">' +
+      '<div class="zh-col"><div class="kicker">原文 · ' + esc(f.src) + '</div><div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.orig.map(zhPara).join('') + '</div>' +
+        '<div class="btns" style="margin-top:8px">' + cwBtn('zhs:' + key + ':' + i + ':orig', true) + '</div></div>' +
+      '<div class="zh-col"><div class="kicker">白话 · today’s Chinese</div><div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.bai.map(zhPara).join('') + '</div>' +
+        '<div class="btns" style="margin-top:8px">' + cwBtn('zhs:' + key + ':' + i + ':bai', true) + '</div></div></div>' +
+      '<p class="small muted" style="margin:8px 0 0">白话是Claude根据原文逐句翻译的。' + esc(['原文据维基文库《' + f.page.split('/')[0] + '》', (f.norm && f.norm.length ? '旧字改为通行写法：' + f.norm.join('，') : ''), f.fix || ''].filter(Boolean).join('。')) + '。</p>' +
+      (en ? '<details class="zh-en"><summary>English · 读完以后再看 (after you have read it)</summary><p>' + esc(en) + '</p><p class="muted">Written by Claude to tell what happens; not a published translation.</p></details>' : '') + '</div>';
     body += '<div class="card"><div class="kicker">字词 · Hard words in the old text</div><ul class="list" style="margin-top:6px">' +
       f.notes.map(function (n, j) { var e = ZE.n && ZE.n[j]; return '<li style="display:block"><span style="font-family:var(--f-zh);font-size:20px;font-weight:700">' + esc(n[0]) + '</span> <span style="color:var(--who);font-weight:700">' + esc(n[1]) + '</span> <span>· ' + esc(n[2]) + '</span>' + (e ? '<br><span class="small" style="color:var(--muted)">' + esc(e) + '</span>' : '') + '</li>'; }).join('') + '</ul>' + (ZE.n ? '<p class="small muted" style="margin:6px 0 0">English meanings written by Claude from the Chinese notes.</p>' : '') + '</div>';
-    body += '<div class="card"><div class="kicker">原文 · ' + esc(f.src) + '</div><div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.orig.map(zhPara).join('') + '</div>' +
-      '<div class="btns" style="margin-top:8px">' + cwBtn('zhs:' + key + ':' + i + ':orig', true) + '</div><p class="small muted" style="margin:4px 0 0">' + esc(['原文据维基文库《' + f.page.split('/')[0] + '》', (f.norm && f.norm.length ? '旧字改为通行写法：' + f.norm.join('，') : ''), f.fix || ''].filter(Boolean).join('。')) + '。</p></div>';
     return body + narrBtn('book:' + key + ':' + i, B.label + ' · ' + f.title) + bookNav(key, B, i) + '<p class="small muted">' + esc(B.source) + '</p>';
   }
   // ---------- read aloud: 10 minutes from one of her books, recorded ----------
