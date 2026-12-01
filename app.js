@@ -2877,7 +2877,8 @@
 
   // How many a day to finish the list in time. A school year is taken as 36 weeks of 5 days.
   var ZMON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function ziP6(z) { return z.p6 || (ZW === 'emma' ? 2028 : null); }
+  function ziPsle(z) { return z.psle || (z.p6 ? z.p6 + '-09' : ZW === 'emma' ? '2028-09' : null); }
+  function ziP6(z) { var ps = ziPsle(z); return ps ? +ps.split('-')[0] : null; }
   function ziFin(z) { var p6 = ziP6(z); return z.fin || (p6 ? (p6 - 1) + '-11' : null); }
   function ziMon(ym) { var a = ym.split('-'); return ZMON[+a[1] - 1] + ' ' + a[0]; }
   function ziSchoolDays(toISO) { var w = (new Date(toISO + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 6048e5; return Math.max(0, Math.round(w * 36 / 52 * 5)); }
@@ -2885,12 +2886,12 @@
   function ziPlan() {
     var z = ziState(), O = ziOrder(z.list), p6 = ziP6(z), fin = ziFin(z);
     var lr = O.r.length - ziKnownCount(z.r, O.r), lw = O.w.length - ziKnownCount(z.w, O.w);
-    if (!p6) return '<div class="card"><p style="margin:0">Left to learn: <b>' + lr + '</b> to read, <b>' + lw + '</b> to write. Set the year she will be in P6 in the <b>Mum</b> tab to see how many a day.</p></div>';
+    if (!p6) return '<div class="card"><p style="margin:0">Left to learn: <b>' + lr + '</b> to read, <b>' + lw + '</b> to write. Set when she sits PSLE in the <b>Mum</b> tab to see how many a day.</p></div>';
     var dFin = ziSchoolDays(ziEndOf(fin)), dP6 = ziSchoolDays(p6 + '-01-01'), dMid = ziSchoolDays(p6 + '-05-31');
     var nr = dFin ? Math.ceil(lr / dFin) : lr, nw = dFin ? Math.ceil(lw / dFin) : lw;
     return '<div class="card zi-plan"><div class="kicker">The plan · ' + esc(Z.lists[z.list] ? 'P1 to P6' : '') + '</div>' +
       '<p style="margin:2px 0 6px">Left to learn: <b>' + lr + '</b> characters to read and <b>' + lw + '</b> to write.</p>' +
-      '<p style="margin:0 0 6px">School days left (36 school weeks a year):<br>until P6 starts (Jan ' + p6 + '): <b>' + dP6 + '</b> · until the middle of P6 (end of May ' + p6 + '): <b>' + dMid + '</b> · until the PSLE Chinese oral (about mid-Aug ' + p6 + '): <b>' + ziSchoolDays(p6 + '-08-12') + '</b></p>' +
+      '<p style="margin:0 0 6px">School days left (36 school weeks a year):<br>until P6 starts (Jan ' + p6 + '): <b>' + dP6 + '</b> · until the middle of P6 (end of May ' + p6 + '): <b>' + dMid + '</b> · until PSLE (' + ziMon(ziPsle(z)) + '): <b>' + ziSchoolDays(ziPsle(z) + '-01') + '</b></p>' +
       '<p style="margin:0 0 6px">To finish the new characters by the end of <b>' + ziMon(fin) + '</b> (' + dFin + ' school days), learn about <b>' + nr + '</b> new to read and <b>' + nw + '</b> new to write each school day. That leaves ' + Math.max(0, dMid - dFin) + ' school days for revision before the middle of P6.</p>' +
       '<p class="small muted" style="margin:0 0 8px">Set now: ' + z.nr + ' to read, ' + z.nw + ' to write a day. Reviews are on top of this.</p>' +
       (nr !== z.nr || nw !== z.nw ? '<div class="btns"><button class="btn small" data-act="zi-useplan" data-v="' + nr + ':' + nw + '">Use ' + nr + ' and ' + nw + ' a day</button></div>' : '') + '</div>';
@@ -2980,8 +2981,7 @@
     var rs = ui.zi.reset;
     var p6 = ziP6(z), fin = ziFin(z);
     return '<div class="card"><div class="kicker">For Mum</div><ul class="list">' + row('New characters to read each day', 'nr', z.nr) + row('New characters to write each day', 'nw', z.nw) +
-      '<li><span>The year she is in P6</span><span class="btns"><button class="btn ghost small" data-act="zi-p6" data-v="-1">−</button><b style="min-width:3em;text-align:center">' + (p6 || '—') + '</b><button class="btn ghost small" data-act="zi-p6" data-v="1">+</button></span></li>' +
-      (p6 ? '<li style="display:block"><b>PSLE ' + p6 + '</b>: the dates come out early in ' + p6 + ' (seab.gov.sg). Going by 2026, expect the <b>oral in mid-August</b> (2026: 12–13 Aug), <b>listening in mid-September</b> (15 Sep) and the <b>written papers in late September</b> (24–30 Sep). So the written papers start in September, not October.</li>' : '') +
+      '<li><span>PSLE expected</span><span class="btns"><button class="btn ghost small" data-act="zi-psle" data-v="-1">−</button><b style="min-width:5em;text-align:center">' + (ziPsle(z) ? ziMon(ziPsle(z)) : '—') + '</b><button class="btn ghost small" data-act="zi-psle" data-v="1">+</button></span></li>' +
       (fin ? '<li><span>Finish new characters by the end of</span><span class="btns"><button class="btn ghost small" data-act="zi-fin" data-v="-1">−</button><b style="min-width:5em;text-align:center">' + ziMon(fin) + '</b><button class="btn ghost small" data-act="zi-fin" data-v="1">+</button></span></li>' : '') + '</ul>' +
       '<div class="kicker" style="margin-top:10px">Voice</div><div class="seg" role="group" aria-label="Voice">' + [['ios', 'iPad voice'], ['rec', 'Recorded voice']].map(function (o) { return '<button data-act="zi-voice" data-v="' + o[0] + '" aria-pressed="' + (ziVoicePref() === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<p class="small muted" style="margin:6px 0 0">' + (ziVoicePref() === 'ios' ? 'Uses the Chinese voice chosen on this iPad in Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland).' : 'Recordings of native speakers (audio-cmn: words by Yue Tan, characters by Chen Wang).') + ' <button class="btn ghost small" data-act="zi-say" data-v="大">🔊 Try it</button></p>' +
@@ -3249,7 +3249,7 @@
         save(); refreshSheet(true); return;
       case 'zi-pstop': if (P.phase === 'w') P.wStop = true; ziPlaceFinish(P); refreshSheet(true); return;
       case 'zi-useplan': var up = v.split(':'); z.nr = Math.min(30, +up[0]); z.nw = Math.min(30, +up[1]); save(); toast('Now ' + z.nr + ' to read and ' + z.nw + ' to write a day'); refreshSheet(); return;
-      case 'zi-p6': z.p6 = (ziP6(z) || new Date().getFullYear() + 5) + (+v); z.fin = null; save(); refreshSheet(); return;
+      case 'zi-psle': var pa = (ziPsle(z) || (new Date().getFullYear() + 5) + '-09').split('-'), pm = +pa[0] * 12 + (+pa[1] - 1) + (+v); z.psle = Math.floor(pm / 12) + '-' + String(pm % 12 + 1).padStart(2, '0'); z.fin = null; save(); refreshSheet(); return;
       case 'zi-fin': var fa = ziFin(z).split('-'), fm = +fa[0] * 12 + (+fa[1] - 1) + (+v); z.fin = Math.floor(fm / 12) + '-' + String(fm % 12 + 1).padStart(2, '0'); save(); refreshSheet(); return;
       case 'zi-set': var p = v.split(':'); z[p[0]] = Math.max(0, Math.min(30, (z[p[0]] || 0) + (+p[1]))); save(); refreshSheet(); return;
       case 'zi-reset':
