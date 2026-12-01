@@ -15,6 +15,16 @@
   if (!S.craftSloydV2) { if (S.craft) { if (S.craft.rich != null) S.craft.sloyd = S.craft.rich; else delete S.craft.sloyd; delete S.craft.rich; } S.craftSloydV2 = 1; } // sloyd is now the Happy Handicrafts (Rich) course only // brush lessons moved to Hudson; keep the old place in the Parents’ Review steps
   var defaults = blank();
   Object.keys(defaults).forEach(function (k) { if (S[k] === undefined) S[k] = defaults[k]; });
+  // Dec 2026: the simpler plan. Ticks on rows that were joined are copied onto the row that replaced them. Nothing is deleted.
+  if (!S.planV2) {
+    Object.keys(S.wk || {}).forEach(function (w) {
+      var W = S.wk[w], D = S.weeks[w] || (S.weeks[w] = {});
+      [['e_zhfables', 'le_zhf'], ['e_xgw', 'le_xgw'], ['e_cjournal', 'll_cj']].forEach(function (p) { var a = W[p[0]]; if (a && a.length && !D[p[1]]) D[p[1]] = a[0]; });
+      if (W.e_ccopy) { var c = W.e_copy || (W.e_copy = []); W.e_ccopy.forEach(function (n) { if (c.indexOf(n) < 0 && c.length < 5) c.push(n); }); }
+    });
+    Object.keys(S.weeks || {}).forEach(function (w) { var D = S.weeks[w]; [['le_cdc1', 'll_cdp1'], ['le_cdc2', 'll_cdp2'], ['le_dc', 'll_dp2']].forEach(function (p) { if (D[p[0]] && !D[p[1]]) D[p[1]] = D[p[0]]; }); });
+    S.planV2 = 1;
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.SDsync) window.SDsync.changed(); }
 
   var ui = { tab: null, sheet: null, sheetArg: null, timer: null, bibleLang: 'three', weekView: null, verseManage: false, showVerse: {} };
@@ -200,7 +210,7 @@
   function pickNotes(key) { var m = {}; C.lists[key].sections.forEach(function (s) { s.items.forEach(function (it) { if (it.pick) m[it.pick] = it; }); }); return m; }
   function weekStats(key, w) {
     var done = 0, total = 0;
-    dailyItems(key).forEach(function (it) { total += 5; done += Math.min(5, dList(w, it.id).length); });
+    dailyItems(key).forEach(function (it) { if (it.opt) return; total += 5; done += Math.min(5, dList(w, it.id).length); });
     var wd = weekDone(w);
     C.lists[key].loops.forEach(function (lk) { C.loops[lk].items.forEach(function (li) { total++; if (wd[li.id]) done++; }); });
     return { done: done, total: total };
@@ -238,7 +248,7 @@
     else {
       if (day.date !== today() && S.keepDay !== today()) html += offToday ? holidayBanner(day) : newDayBanner(day);
       else html += autoNoteBanner(day);
-      html += ui.tab === 'week' ? weekHTML() : listHTML(ui.tab, day.w, false);
+      html += ui.tab === 'week' ? weekHTML() : ui.full ? '<div class="btns" style="margin:0 0 10px"><button class="btn ghost small" data-act="fullview">‹ Back to today</button></div>' + listHTML(ui.tab, day.w, false) : planHTML(ui.tab, day.w);
     }
     html += '</main><footer class="brand">' + esc(C.meta.brand) + '</footer>';
     app.innerHTML = html;
@@ -462,6 +472,93 @@
     return html;
   }
 
+  // ---------- render: today + this week (the girls' page) ----------
+  // Today: every job for today, in any order she likes; done ones drop to the bottom. This week: every job with a dot for each time done.
+  // Jobs from a weekly list (narration, languages, maths...) show today's suggestion; tapping lets her choose another.
+  function loopNext(Lp, wd, n) { return Lp.items.filter(function (li) { return !wd[li.id]; }).slice(0, n); }
+  function planRows(key, w) {
+    var L = C.lists[key], d = cur(), wd = weekDone(w), rows = [], seen = {}, all = [];
+    L.sections.forEach(function (s) { s.items.forEach(function (it) { all.push({ it: it, mom: isMomName(s.name) }); }); });
+    all.forEach(function (x) {
+      var it = x.it;
+      if (it.pick) {
+        var grp = it.row ? all.filter(function (y) { return y.it.row === it.row; }).map(function (y) { return y.it; }) : [it];
+        if (it.row) { if (seen[it.row]) return; seen[it.row] = 1; }
+        var need = 0, got = 0, made = 0, total = 0, sug = [], doneT = [];
+        grp.forEach(function (g) {
+          var Lp = C.loops[g.pick], items = Lp.items;
+          var t = d && d.w === w ? items.filter(function (li) { return wd[li.id] === d.n; }) : [];
+          var left = items.filter(function (li) { return !wd[li.id]; }).length;
+          need += Math.min(g.n, t.length + left); got += Math.min(g.n, t.length);
+          made += items.length - left; total += items.length;
+          doneT = doneT.concat(t.map(function (li) { return li.label; }));
+          if (t.length < g.n) sug = sug.concat(loopNext(Lp, wd, g.n - t.length).map(function (li) { return li.label; }));
+        });
+        rows.push({ it: it, mom: x.mom, pick: grp.map(function (g) { return g.pick; }).join(','), label: it.row === 'recite' ? 'Recitation' : it.label.replace(/ (Loop|·).*$/, ''),
+          done: got >= need, cnt: (grp.reduce(function (t, g) { return t + g.n; }, 0) > 1 ? got + ' of ' + need + ' today' : ''),
+          sub: got >= need ? (doneT.length ? '✓ ' + doneT.join(' · ') : 'all done this week') : 'Today: ' + sug.join(' · '), made: made, total: total });
+      } else {
+        var a = dList(w, it.id);
+        rows.push({ it: it, mom: x.mom, label: it.label, done: doneToday(it.id) || a.length >= 5, sub: peekFor(it) || it.note || '', made: Math.min(5, a.length), total: 5 });
+      }
+    });
+    return rows;
+  }
+  function planAct(r) {
+    if (r.pick) return 'data-act="sheet" data-v="loop:' + r.pick + '"';
+    return r.it.open ? 'data-act="sheet" data-v="' + r.it.open + '" data-tick="' + r.it.id + '"' : 'data-act="tday" data-v="' + r.it.id + '"';
+  }
+  function planHTML(key, w) {
+    var L = C.lists[key], d = cur(), rows = planRows(key, w), st = weekStats(key, w);
+    var main = rows.filter(function (r) { return !r.it.opt; }), doneN = main.filter(function (r) { return r.done; }).length;
+    var days = S.days.filter(function (x) { return x.w === w; });
+    var html = '';
+    if (weekComplete(w) && d && d.w === w) html += '<div class="banner"><p><b>Everything for Week ' + w + ' is done!</b> Start the next week whenever you are ready.</p><button class="btn" data-act="startday">Start Week ' + (w + 1) + '</button></div>';
+    html += '<div class="card plan-wk"><div class="plan-wk-top"><b>This week</b><span>' + st.done + ' of ' + st.total + ' done · ' + (st.total - st.done) + ' left</span></div>' +
+      '<div class="plan-bar"><i style="width:' + (st.total ? Math.round(100 * st.done / st.total) : 0) + '%"></i></div>' +
+      '<div class="plan-days">' + [1, 2, 3, 4, 5].map(function (k) { var x = days[k - 1]; var on = x && d && x.n === d.n; return '<span class="' + (on ? 'on' : x ? 'past' : '') + '">' + (x ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][isoD(x.date).getDay()] : 'Day ' + k) + (x && !on ? ' ✓' : '') + '</span>'; }).join('') + '</div></div>';
+    html += '<section class="section"><h2>Today<small>' + doneN + ' of ' + main.length + ' done</small></h2><p class="small muted" style="margin:-4px 0 8px">Pick any job, in any order. Tap a job to open it.</p><div class="rows">';
+    var order = rows.filter(function (r) { return !r.done; }).concat(rows.filter(function (r) { return r.done; }));
+    order.forEach(function (r) {
+      var tags = []; if (r.it.opt) tags.push('optional'); if (r.mom) tags.push('with Mum'); if (r.cnt) tags.push(r.cnt);
+      var check = r.pick ? '<button class="check" ' + planAct(r) + ' aria-label="Choose: ' + esc(r.label) + '">✓</button>' : '<button class="check" data-act="tday" data-v="' + r.it.id + '" aria-pressed="' + r.done + '" aria-label="Done: ' + esc(r.label) + '">✓</button>';
+      html += '<div class="row' + (r.done ? ' done' : '') + (r.it.opt ? ' opt' : '') + '">' + check + '<span class="emoji" aria-hidden="true">' + esc(r.it.icon || '') + '</span>' +
+        '<button class="lbl" ' + planAct(r) + '><b>' + esc(r.label) + ' <span class="open-hint" aria-hidden="true">›</span></b>' + (r.sub ? '<span class="peek">' + esc(r.sub) + '</span>' : '') + (tags.length ? '<span class="meta">' + esc(tags.join(' · ')) + '</span>' : '') + '</button></div>';
+    });
+    html += '</div></section>';
+    html += '<section class="section"><h2>This week<small>a filled dot is done</small></h2><div class="rows">';
+    rows.forEach(function (r) {
+      var dots = ''; for (var k = 0; k < r.total; k++) dots += '<i class="' + (k < r.made ? 'f' : '') + '"></i>';
+      html += '<div class="row plan-w' + (r.made >= r.total ? ' done' : '') + '"><span class="emoji" aria-hidden="true">' + esc(r.it.icon || '') + '</span><button class="lbl" ' + planAct(r) + '><b>' + esc(r.label) + '</b>' + (r.it.opt ? '<span class="meta">optional</span>' : '') + '</button><span class="dots">' + dots + '</span></div>';
+    });
+    html += '</div></section>';
+    html += '<div class="btns" style="margin-top:14px"><button class="btn ghost small" data-act="fullview">Mum: full list with minutes and loops</button></div>';
+    return html;
+  }
+  // A weekly list as a sheet: she chooses which one to do.
+  function loopPickSheet(keys) {
+    var d = cur(); if (!d) return { title: 'Choose', body: '<p class="empty">Start a school day first.</p>' };
+    var body = '', names = [];
+    keys.split(',').forEach(function (lk) {
+      var Lp = C.loops[lk]; if (!Lp) return; var wd = weekDone(d.w); names.push(Lp.name.replace(/ (Loop|·).*$/, ''));
+      var left = Lp.items.filter(function (li) { return !wd[li.id]; }), done = Lp.items.filter(function (li) { return wd[li.id]; });
+      body += '<h3 style="margin:14px 0 6px">' + esc(Lp.name.replace(/ Loop\b/, '')) + ' <small class="muted">' + done.length + ' of ' + Lp.items.length + ' this week</small></h3>' +
+        '<p class="small muted" style="margin:0 0 8px">Choose any one. Tap its name to open it, tap ✓ when it is done.</p><div class="rows">' +
+        left.concat(done).map(function (li) { return loopRowHTML(li, d.w, Lp, false); }).join('') + '</div>';
+    });
+    return { title: names.join(' · '), body: body };
+  }
+  // For pages opened from a weekly list: tick the first one of that kind not yet done.
+  function loopTickFor(open, label) {
+    var d = cur(); if (!d) return '';
+    var wd = weekDone(d.w), its = [];
+    Object.keys(C.loops).forEach(function (lk) { C.loops[lk].items.forEach(function (li) { if (li.open === open) its.push(li); }); });
+    if (!its.length) return '';
+    var t = its.filter(function (li) { return wd[li.id] === d.n; })[0];
+    if (t) return '<button class="btn ghost" data-act="loopdone" data-v="' + t.id + '">✓ Done today (tap to undo)</button>';
+    var nx = its.filter(function (li) { return !wd[li.id]; })[0];
+    return nx ? '<button class="btn" data-act="loopdone" data-v="' + nx.id + '">' + esc(label || 'Done') + '</button>' : '<span class="small muted">All done this week.</span>';
+  }
   function peekFor(it) {
     if (!it.open) return '';
     var o = it.open;
@@ -575,7 +672,7 @@
     fillRefs(body);
     if (ui.bmkJump) setTimeout(function () { applyBmk(body, true); ui.bmkJump = false; }, 600);
   }
-  function closeSheet() { ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
+  function closeSheet() { ui.tx = null; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
   function refreshSheet(top) { if (!ui.sheet) return; openSheet(ui.sheet, ui.sheetArg, true); if (top) { var b = document.querySelector('.sheet-body'); if (b) b.scrollTop = 0; var sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; var sc = document.querySelector('.scrim'); if (sc) sc.scrollTop = 0; } }
 
   function tickButton(tickId, labelDone, labelTodo) {
@@ -608,6 +705,9 @@
       case 'reading': return readingSheet(parts[1]);
       case 'book': return bookSheet(parts[1]);
       case 'news': return newsSheet(parts[1]);
+      case 'loop': return loopPickSheet(parts[1]);
+      case 'aloud': return aloudSheet(parts[1], tickId);
+      case 'lang': return langSheet(parts[1]);
       case 'pick': return pickSheet(arg.pick, arg.list);
       case 'settings': return settingsSheet();
       case 'pin': return pinSheet();
@@ -1858,6 +1958,77 @@
     body += '<div class="card"><div class="kicker">原文 · ' + esc(f.src) + '</div><div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.orig.map(zhPara).join('') + '</div>' +
       '<p class="small muted" style="margin:4px 0 0">' + esc(['原文据维基文库《' + f.page.split('/')[0] + '》', (f.norm && f.norm.length ? '旧字改为通行写法：' + f.norm.join('，') : ''), f.fix || ''].filter(Boolean).join('。')) + '。</p></div>';
     return body + narrBtn('book:' + key + ':' + i, B.label + ' · ' + f.title) + bookNav(key, B, i) + '<p class="small muted">' + esc(B.source) + '</p>';
+  }
+  // ---------- read aloud: 10 minutes from one of her books, recorded ----------
+  function aloudSheet(who, tickId) {
+    var d = cur(), n = d ? d.n : 1, zh = n % 2 === 0, key = 'aloud:' + who + ':' + today();
+    var body = '<div class="card"><div class="kicker">Today · ' + (zh ? '中文' : 'English') + '</div>' +
+      (zh ? '<p style="font-family:var(--f-zh);font-size:19px;margin:4px 0 6px">读10分钟给自己听：今天的中文故事，或者中文晚读的书。</p><p class="small muted" style="margin:0">Read 10 minutes aloud from today’s 中文故事 or your Chinese evening book.</p>'
+        : '<p style="margin:4px 0 6px">Read 10 minutes aloud from one of today’s narration books, or your evening book.</p>') +
+      '<p class="small muted" style="margin:8px 0 0">Tomorrow is ' + (zh ? 'English' : '中文') + '.</p></div>' +
+      '<div class="card"><div class="kicker">How</div><ul style="margin:4px 0 0;padding-left:20px"><li>Read slowly. Say every word as it is on the page.</li><li>If you skip or change a word, go back and read the sentence again.</li><li>Record it, then Mum can listen later.</li></ul></div>' +
+      '<div class="card">' + recBox(key, 'Record my reading') + '</div>' +
+      '<div class="btns">' + tickButton(tickId, 'Read aloud today', 'I read aloud') + '</div>' +
+      '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">The point is to catch skipped or changed words, which silent reading hides. Listen to the recording and note one or two words she skipped or misread; she reads that sentence again next time. English and 中文 take turns, one a day.</p></details>';
+    return { title: 'Read aloud', who: who, body: body };
+  }
+
+  // ---------- English and 华文: what to do for each job on the weekly list ----------
+  function monthWeek() { var d = cur(); return d ? Math.ceil(+d.date.split('-')[2] / 7) : 1; }
+  function writeKind() { var d = cur(); if (monthWeek() === 1) return 'letter'; return d && d.w % 2 ? 'cm' : 'exam'; }
+  function mumMark(zh) { return '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">Charlotte Mason’s way of correcting: pick one or two points only, talk them over, and let her try that part again. Not every mistake.' + (zh ? ' 字 she wrote wrongly can go back into 识字.' : '') + '</p></details>'; }
+  function zhCard(zh, en) { return '<p style="font-family:var(--f-zh);font-size:19px;margin:4px 0 4px">' + zh + '</p><p class="small muted" style="margin:0 0 6px">' + en + '</p>'; }
+  function txList() {
+    ZW = 'emma'; var z = ziState(), O = ziOrder(z.list), pick = [], seen = {};
+    function add(c) { if (seen[c] || pick.length >= 10) return; seen[c] = 1; var ws = ziWords(c).filter(function (w) { return w.length > 1 && w.split('').every(function (ch) { return ch === c || z.w[ch]; }); }); pick.push({ c: c, w: ws[0] || c }); }
+    for (var i = Math.max(0, z.wp - 10); i < z.wp; i++) if (z.w[O.w[i].c]) add(O.w[i].c);
+    ziDue(z.w, ziDay()).forEach(add);
+    return pick;
+  }
+  function txSay(i) { var R = ui.tx; if (!R || !R.q[i]) return; var t = R.q[i].w; ziTTS(t, function () { setTimeout(function () { ziTTS(t, null, true); }, 900); }); }
+  function langSheet(kind) {
+    var b = '', t = '';
+    if (kind === 'egram') {
+      t = 'Grammar';
+      b = '<div class="card"><div class="kicker">Once a week · about 10 minutes</div><ol style="margin:4px 0 0;padding-left:20px"><li>Choose one good sentence from a book you read today. Copy it neatly.</li><li>Find the <b>verb</b> (the doing or being word). Underline it twice.</li><li>Ask “who or what does it?” That is the <b>subject</b>. Underline it once.</li><li>Ask “does it to whom or what?” If there is an answer, that is the <b>object</b>. Circle it.</li><li>Then do the next lesson in your grammar book, if you have one.</li></ol></div>' +
+        '<p class="small muted">This is what Charlotte Mason’s own Form II programme asked for every week: parse, and point out subjects, verbs and objects.</p>' + mumMark(false);
+    } else if (kind === 'ewrite') {
+      var k = writeKind(); t = 'Writing';
+      b = k === 'letter' ? '<div class="card"><div class="kicker">This week · a real letter or email</div><p style="margin:4px 0 6px">Write to a real person: a thank-you note, news for a grandparent, a question for your piano teacher, or a letter to someone in a book you are reading.</p><p style="margin:0">Before you start, answer three things: <b>Who</b> is it for? <b>Why</b> am I writing? <b>What</b> must they know?</p></div>'
+        : k === 'cm' ? '<div class="card"><div class="kicker">This week · from your reading</div><p style="margin:4px 0 6px">Choose the scene you liked best from this week’s books. Write it as a story, as if you were there. Or tell it in verse.</p><p class="small muted" style="margin:0">This is a written narration, Charlotte Mason’s way. Take your time; no word count.</p></div>'
+        : '<div class="card"><div class="kicker">This week · exam shape</div><p style="margin:4px 0 6px">Write a story of <b>at least 150 words</b> on one topic. Use something from your own life or from a book.</p><ul style="margin:0;padding-left:20px"><li>A celebration</li><li>A kind act</li><li>A surprise</li><li>A mistake I learnt from</li></ul><p class="small muted" style="margin:8px 0 0">In the PSLE, the topic comes with three pictures and your story must use at least one of them. No timer yet.</p></div>';
+      b += mumMark(false);
+    } else if (kind === 'ztx') {
+      t = '听写'; var R = ui.tx;
+      if (!R) { var q = txList(); R = ui.tx = { q: q, i: -1, wrong: {} }; }
+      if (!R.q.length) b = '<div class="card">' + zhCard('先在识字里学几个会写的字，这里才会有听写。', 'Learn some characters to write in 识字 first; the dictation comes from them.') + '</div>';
+      else if (R.i < 0) b = '<div class="card"><div class="kicker">第一步 · 准备</div>' + zhCard('看一看每个词。看不准的字，闭上眼睛，在心里看清楚它，再写一次。', 'Study each word. For any you are unsure of, close your eyes and see it, then write it once.') +
+        '<p style="font-family:var(--f-zh);font-size:24px;letter-spacing:2px;margin:8px 0">' + R.q.map(function (x) { return esc(x.w); }).join('　') + '</p><button class="btn" data-act="txgo" data-v="0">准备好了，开始听写</button></div>';
+      else if (R.i < R.q.length) b = '<div class="card"><div class="kicker">第二步 · 听写 ' + (R.i + 1) + ' / ' + R.q.length + '</div>' + zhCard('听，然后写在本子上。', 'Listen, then write it in your book.') +
+        '<div class="btns"><button class="btn ghost" data-act="txsay">🔊 再听一次</button><button class="btn" data-act="txgo" data-v="' + (R.i + 1) + '">下一个 ›</button></div></div>';
+      else b = '<div class="card"><div class="kicker">第三步 · 对答案</div>' + zhCard('对一对。写错的，点一下。', 'Check your book. Tap any you got wrong.') +
+        '<div class="btns" style="flex-wrap:wrap">' + R.q.map(function (x, i) { return '<button class="btn small' + (R.wrong[i] ? '' : ' ghost') + '" data-act="txwrong" data-v="' + i + '" style="font-family:var(--f-zh);font-size:20px">' + (R.wrong[i] ? '✗ ' : '') + esc(x.w) + '</button>'; }).join('') + '</div>' +
+        '<p class="small muted" style="margin:8px 0 0">写错的字会回到识字里，过几天再复习。</p></div>';
+      b += '<div class="btns">' + loopTickFor('lang:ztx', '听写做完了') + '</div>' + mumMark(true);
+    } else if (kind === 'zci') {
+      t = '词语'; ZW = 'emma'; var z = ziState(), O = ziOrder(z.list), ws = [];
+      for (var i = Math.max(0, z.wp - 6); i < z.wp; i++) ziWords(O.w[i].c).slice(0, 2).forEach(function (w) { if (ws.indexOf(w) < 0) ws.push(w); });
+      var N = window.NEWS, nw = N ? newsWeeks() : []; if (nw.length) (nw[nw.length - 1].emma.words || []).slice(0, 4).forEach(function (x) { ws.push(x[0]); });
+      b = '<div class="card"><div class="kicker">这星期的词语</div><p style="font-family:var(--f-zh);font-size:22px;letter-spacing:1px;margin:6px 0">' + (ws.length ? ws.map(esc).join('　') : '（先学识字）') + '</p>' +
+        zhCard('选三个词。每个词说一个句子，再写下来。句子要说清楚：谁？做什么？为什么？', 'Choose three words. Say a sentence with each, then write it down.') + '</div>' +
+        '<div class="card">' + recBox('zci:' + today(), '说一说 · record your sentences') + '</div><div class="btns">' + loopTickFor('lang:zci', '词语做完了') + '</div>' + mumMark(true);
+    } else if (kind === 'zcomp') {
+      var k2 = writeKind(); t = '作文';
+      b = k2 === 'letter' ? '<div class="card"><div class="kicker">这星期 · 写一封短信</div>' + zhCard('给一个真的人写短信或电邮：可以谢谢他，告诉他一件事，或者问他一个问题。先想好：写给谁？为什么写？他要知道什么？', 'Write a short real message in Chinese to a real person. Who, why, what must they know?') + '</div>'
+        : k2 === 'cm' ? '<div class="card"><div class="kicker">这星期 · 从读过的故事写</div>' + zhCard('选一个这星期读过的中文故事，把你最喜欢的一段写下来，好像你就在那里。', 'Choose a Chinese story from this week and write your favourite part, as if you were there.') + '</div>'
+        : '<div class="card"><div class="kicker">这星期 · 考试的样子</div>' + zhCard('写一篇至少100字的作文。可以用考卷上的一组图（看图作文），也可以写一个题目：一件让我难忘的事。写完想一想：这件事让我明白了什么？', 'At least 100 characters: a picture series from one of the printed papers, or the topic “一件让我难忘的事”. End with what it taught you. No timer yet.') + '</div>';
+      b += '<div class="btns">' + loopTickFor('lang:zcomp', '作文写完了') + '</div>' + mumMark(true);
+    } else if (kind === 'zj') {
+      t = '周记';
+      b = '<div class="card"><div class="kicker">一星期一次</div>' + zhCard('写这星期的一件事：发生了什么？你做了什么？你心里觉得怎么样？', 'Write about one thing from this week: what happened, what you did, how you felt.') + '</div><div class="btns">' + loopTickFor('lang:zj', '周记写完了') + '</div>' + mumMark(true);
+    }
+    if (kind === 'egram' || kind === 'ewrite') b += '<div class="btns">' + loopTickFor('lang:' + kind, kind === 'egram' ? 'Grammar done' : 'Writing done') + '</div>';
+    return { title: t, who: 'emma', body: b };
   }
   // ---------- 时事: the monthly news, one story a week (data/news.js) ----------
   // Help is held back: hints stay hidden until she taps 我不太确定, and the next hint opens only after another try.
@@ -4366,9 +4537,14 @@
         if (ba[bk]) removeAt(v, bk); else addToday(v);
         render(); break;
       case 'addday': if (!cur()) { toast('Start a school day first'); return; } addToday(v); render(); break;
+      case 'tday': (function () { var d = cur(); if (!d) { toast('Start a school day first'); return; } var a = dList(d.w, v), k = a.lastIndexOf(d.n); if (k >= 0) removeAt(v, k); else addToday(v); render(); if (ui.sheet) refreshSheet(); })(); break;
+      case 'txgo': if (ui.tx) { ui.tx.i = +v; save(); refreshSheet(); if (ui.tx.i < ui.tx.q.length) txSay(ui.tx.i); } break;
+      case 'txsay': if (ui.tx) txSay(ui.tx.i); break;
+      case 'txwrong': (function () { var R = ui.tx; if (!R) return; ZW = 'emma'; var z = ziState(), x = R.q[+v]; R.wrong[v] = !R.wrong[v]; if (R.wrong[v]) ziGrade(z.w, x.c, false); save(); refreshSheet(); })(); break;
+      case 'fullview': ui.full = !ui.full; render(); window.scrollTo(0, 0); break;
       case 'loopdone':
         var cd2 = cur(); if (!cd2) { toast('Start a school day first'); return; }
-        var wdd = weekDone(cd2.w); if (wdd[v]) { delete wdd[v]; delete S.narrWritten[cd2.w + ':' + v]; } else wdd[v] = cd2.n; save(); render(); if (ui.sheet && ui.sheet.indexOf('reciteone') === 0) refreshSheet(); break;
+        var wdd = weekDone(cd2.w); if (wdd[v]) { delete wdd[v]; delete S.narrWritten[cd2.w + ':' + v]; } else wdd[v] = cd2.n; save(); render(); if (ui.sheet && /^(reciteone|loop:|lang:)/.test(ui.sheet)) refreshSheet(); break;
       case 'stayweek': S.stayWeek = true; startDay(); break;
       case 'stretchstep': ui.stretchStep = (ui.stretchStep || 0) + (+el.getAttribute('data-d')); stopTimer(); refreshSheet(1); break;
       case 'stretchgo': ui.stretchStep = +v; stopTimer(); refreshSheet(); break;
