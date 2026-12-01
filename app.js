@@ -2900,8 +2900,8 @@
     var z = ziState(), O = ziOrder(z.list), L = Z.lists[z.list], sel = ui.zi.sel, wset = {}; if (sel) ziNeed(sel);
     O.w.forEach(function (x) { wset[x.c] = 1; });
     var h = '<p class="small muted" style="margin:0 0 8px">' + esc(L ? L.name : '') + '. Tap a character to hear it and tick it off.</p>' +
-      '<p class="zi-legend"><span><b class="zi-b">读</b> to read</span><span><b class="zi-b w">写</b> to read and write</span><span><b class="zi-b on">读</b> can read</span><span><b class="zi-b on w won">写</b> can write</span></p>' +
-      '<div class="seg" role="group" style="margin:0 0 8px">' + [['', 'All characters'], ['w', 'Only the ones to write']].map(function (o) { return '<button data-act="zi-wonly" data-v="' + o[0] + '" aria-pressed="' + ((ui.zi.wonly ? 'w' : '') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+      '<div class="zi-legend"><span><b class="zi-b k-new">读</b> To learn to read</span><span><b class="zi-b k-wnew">写</b> To learn to read and write</span><span><b class="zi-b k-half">写</b> Can read it, <b>still to learn to write</b></span><span><b class="zi-b k-done">字</b> Done</span></div>' +
+      '<div class="seg" role="group" style="margin:0 0 8px">' + [['', 'All'], ['w', 'Still to write'], ['l', 'Not done yet']].map(function (o) { return '<button data-act="zi-wonly" data-v="' + o[0] + '" aria-pressed="' + ((ui.zi.wonly || '') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
     var bar = '';
     if (sel) {
       var w1 = ziWords(sel)[0];
@@ -2916,7 +2916,10 @@
       var nr = rs.filter(function (x) { return z.r[x.c]; }).length, nw = Object.keys(ws).filter(function (c) { return z.w[c]; }).length;
       h += '<div class="card"><div class="kicker">' + esc(s) + ' · read ' + nr + '/' + rs.length + ' · write ' + nw + '/' + Object.keys(ws).length + '</div>' +
         '<div class="btns" style="margin:4px 0 6px"><button class="btn ghost small" data-act="zi-tickall" data-v="r:' + esc(s) + ':1">Can read all of ' + esc(s) + '</button><button class="btn ghost small" data-act="zi-tickall" data-v="w:' + esc(s) + ':1">Can write all</button><button class="btn ghost small" data-act="zi-tickall" data-v="r:' + esc(s) + ':0">Untick all</button></div><div class="zi-book">' +
-        rs.filter(function (x) { return !ui.zi.wonly || ws[x.c]; }).map(function (x) { return '<button class="zi-b' + (z.r[x.c] ? ' on' : '') + (ws[x.c] ? ' w' : '') + (z.w[x.c] ? ' won' : '') + (sel === x.c ? ' sel' : '') + '" data-act="zi-pick" data-v="' + esc(x.c) + '">' + esc(x.c) + '</button>'; }).join('') + '</div></div>';
+        rs.filter(function (x) { var f = ui.zi.wonly; return !f || (f === 'w' ? ws[x.c] && !z.w[x.c] : (ws[x.c] ? !z.w[x.c] : !z.r[x.c])); }).map(function (x) {
+          // green: done · amber with ✎: can read it, still to learn to write · orange outline: to read and write, not started · plain: to read only, not started
+          var k = ws[x.c] ? (z.w[x.c] ? 'k-done' : z.r[x.c] ? 'k-half' : 'k-wnew') : (z.r[x.c] ? 'k-done' : 'k-new');
+          return '<button class="zi-b ' + k + (sel === x.c ? ' sel' : '') + '" data-act="zi-pick" data-v="' + esc(x.c) + '">' + esc(x.c) + '</button>'; }).join('') + '</div></div>';
     });
     var tr = ziKnownCount(z.r, O.r), tw = ziKnownCount(z.w, O.w);
     return '<div class="card"><p style="margin:0">You can read <b>' + tr + '</b> of ' + O.r.length + ' and write <b>' + tw + '</b> of ' + O.w.length + ' characters on this list.</p></div>' + ziPlan() + h + bar;
@@ -3215,7 +3218,7 @@
         FC.i++; FC.shown = false; save(); refreshSheet(true); return;
       case 'zi-cmp': ziCmpToggle(v); return;
       case 'zi-cmpplay': ziCmpPlay(v); return;
-      case 'zi-wonly': ui.zi.wonly = !!v; refreshSheet(); return;
+      case 'zi-wonly': ui.zi.wonly = v || ''; refreshSheet(); return;
       case 'zi-pick': ui.zi.sel = v || null; if (v) ziSpeakChar(v); refreshSheet(); return;
       case 'zi-sayen': hzSayEn(v); return;
       case 'zi-play': var pv = v.split(':'); hzLoad(pv[0], function () { hzPlay(document.getElementById('hzbox'), pv[0], { label: document.getElementById('hzlab'), speed: ziSpeed(), size: 200 }); }); return;
