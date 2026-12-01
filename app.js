@@ -2104,7 +2104,7 @@
     var z = zwState(), n = ui.zwSee || zwNext(), L = ZWD.lessons, tab = ui.zwTab || 'now';
     var b = '<div class="seg" role="group" style="margin-bottom:10px">' + [['now', '这一课 · This lesson'], ['plan', '整年计划 · The plan']].map(function (o) { return '<button data-act="zwtab" data-v="' + o[0] + '" aria-pressed="' + (tab === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
     if (tab === 'plan') {
-      b += '<div class="card"><p style="margin:0 0 6px">One lesson a week, 36 lessons from January to November 2027, each adding one skill. Then 2028 is for revision before PSLE.</p><p class="small muted" style="margin:0">PSLE 华文 Paper 1: choose one of two, a 命题作文 or a 看图作文 (five pictures and a blank sixth, with eight words), at least 100 characters, 50 minutes, 40 marks.</p></div>';
+      b += '<div class="card"><p style="margin:0 0 6px">One lesson a week, 36 lessons from January to November 2027, each adding one skill. Then 2028 is for revision before PSLE.</p><p class="small muted" style="margin:0">PSLE 华文 Paper 1: choose one of two, a 命题作文 or a 看图作文 (five pictures and a blank sixth, with eight words), at least 100 characters, 50 minutes, 40 marks.</p><p class="small muted" style="margin:6px 0 0">Checked against MOE’s 小学华文课程标准2015 (写作 and 书面互动). The other kinds of writing it lists (diary, letters and emails typed with pinyin, reading responses, notes and cards) take turns in 周记.</p></div>';
       ZWD.terms.forEach(function (tm, ti) {
         b += '<div class="card"><div class="kicker">' + esc(tm[2]) + '</div><h3 style="margin:2px 0">' + esc(tm[0]) + '</h3><p class="small" style="margin:0 0 6px"><b>' + esc(tm[1]) + '</b>. ' + esc(tm[3]) + '</p><ul class="list">' +
           L.slice(ti * 9, ti * 9 + 9).map(function (l, j) { var k = ti * 9 + j + 1, dn = z.done[k]; return '<li><button class="lbl" data-act="zwsee" data-v="' + k + '"><span' + (k === zwNext() ? ' style="font-weight:800"' : '') + '>' + (dn ? '✓ ' : k === zwNext() ? '▶ ' : '') + k + '. ' + esc(l[0]) + ' <span class="small muted">' + esc(l[1]) + ' · ' + esc(l[6]) + '</span></span></button></li>'; }).join('') + '</ul></div>';
@@ -2187,7 +2187,13 @@
       t = '作文'; b = zwSheet();
     } else if (kind === 'zj') {
       t = '周记';
-      b = '<div class="card"><div class="kicker">一星期一次</div>' + zhCard('写这星期的一件事：发生了什么？你做了什么？你心里觉得怎么样？', 'Write about one thing from this week: what happened, what you did, how you felt.') + '</div>' +
+      // 周记 takes turns through the other kinds of writing MOE's syllabus lists: diary, a real letter or email (typed with pinyin), a reading response, and notes or cards.
+      var zjk = (monthWeek() - 1) % 4, ZJ = [
+        ['这星期 · 周记', '写这星期的一件事：发生了什么？你做了什么？你心里觉得怎么样？', 'A diary entry: one thing from this week. What happened, what you did, how you felt.'],
+        ['这星期 · 写一封电邮或者一封信', '给一个真的人写：谢谢他、告诉他一件事，或者问他一个问题。用平板电脑的拼音输入打字，或者写在纸上寄出去。别忘了称呼、问候、祝福和名字。', 'Write to a real person: to thank them, tell them some news, or ask a question. Type it with pinyin on the tablet, or write it on paper and post it. Remember the greeting at the top, the good wishes and your name at the end.'],
+        ['这星期 · 读后感', '选一个这星期读过的中文故事：故事讲什么（两三句）？你最喜欢哪里？它让你想到自己的什么事？', 'A reading response: choose a Chinese story from this week. What is it about (two or three sentences)? What did you like best? What did it make you think of in your own life?'],
+        ['这星期 · 周记，或者便条和贺卡', '写周记；如果这星期有人过生日、过节，或者你要留话给家人，就写一张贺卡或便条。', 'A diary entry; or, if someone has a birthday, there is a festival, or you need to leave a message for the family, write a card or a note.']][zjk];
+      b = '<div class="card"><div class="kicker">' + ZJ[0] + '</div>' + zhCard(ZJ[1], ZJ[2]) + '</div>' +
         zwPhotoCard('zj', '周记') + '<div class="btns">' + loopTickFor('lang:zj', '周记写完了') + '</div>' + mumMark(true);
     }
     if (kind === 'egram' || kind === 'ewrite') b += '<div class="btns">' + loopTickFor('lang:' + kind, kind === 'egram' ? 'Grammar done' : 'Writing done') + '</div>';
