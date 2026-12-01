@@ -10649,12 +10649,6 @@ window.CONTENT = {
 "open": "lang:ztx"
 },
 {
-"id": "ll_cci",
-"label": "词语",
-"icon": "字",
-"open": "lang:zci"
-},
-{
 "id": "ll_ccomp",
 "label": "作文",
 "icon": "📝",
