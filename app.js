@@ -673,7 +673,7 @@
     fillRefs(body);
     if (ui.bmkJump) setTimeout(function () { applyBmk(body, true); ui.bmkJump = false; }, 600);
   }
-  function closeSheet() { ui.tx = null; ui.gram = null; ui.gramView = null; ui.gramHide = false; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
+  function closeSheet() { ui.orView = null; ui.orEnd = null; ui.tx = null; ui.gram = null; ui.gramView = null; ui.gramHide = false; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
   function refreshSheet(top) { if (!ui.sheet) return; openSheet(ui.sheet, ui.sheetArg, true); if (top) { var b = document.querySelector('.sheet-body'); if (b) b.scrollTop = 0; var sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; var sc = document.querySelector('.scrim'); if (sc) sc.scrollTop = 0; } }
 
   function tickButton(tickId, labelDone, labelTodo) {
@@ -706,6 +706,7 @@
       case 'reading': return readingSheet(parts[1]);
       case 'book': return bookSheet(parts[1]);
       case 'news': return newsSheet(parts[1]);
+      case 'oral': return oralSheet(parts[1]);
       case 'loop': return loopPickSheet(parts[1]);
       case 'aloud': return aloudSheet(parts[1], tickId);
       case 'lang': return langSheet(parts[1]);
@@ -2198,6 +2199,50 @@
     }
     if (kind === 'egram' || kind === 'ewrite') b += '<div class="btns">' + loopTickFor('lang:' + kind, kind === 'egram' ? 'Grammar done' : 'Writing done') + '</div>';
     return { title: t, who: 'emma', body: b };
+  }
+  // ---------- 口试练习: PSLE Chinese oral, one clip a week (data/oral.js) ----------
+  // Like the exam: 10 minutes to read the passage silently and watch the clip, then read aloud, then answer three questions.
+  function oralState() { var o = S.oral || (S.oral = { i: 0, done: {} }); if (!o.done) o.done = {}; return o; }
+  function heldHints(key, hints) {   // same held-back hints as the news: one at a time, the next only after another try
+    var H = newsH(key), tries = recList(key).length, h = '';
+    if (H.h) h += '<ol class="small" style="margin:8px 0 0;padding-left:20px">' + hints.slice(0, H.h).map(function (x) { return '<li style="font-family:var(--f-zh);font-size:16px;margin-bottom:4px">' + esc(x) + '</li>'; }).join('') + '</ol>';
+    if (H.h < hints.length) {
+      if (!H.h) h += '<div class="btns"><button class="btn ghost small" data-act="newshint" data-v="' + esc(key) + '">我不太确定</button></div>';
+      else if (tries > H.a || H.t) h += '<div class="btns"><button class="btn ghost small" data-act="newshint" data-v="' + esc(key) + '">还是不确定，再给一点提示</button></div>';
+      else h += '<p class="small muted" style="margin:6px 0 0">先用这个提示试着说一次。说完以后，如果还需要，才可以看下一个提示。</p><div class="btns"><button class="btn ghost small" data-act="newstry" data-v="' + esc(key) + '">我试着说了</button></div>';
+    }
+    return h;
+  }
+  function oralClock() {
+    var el = document.getElementById('orcd'); if (!el) return;
+    var left = Math.max(0, Math.round(((ui.orEnd || 0) - Date.now()) / 1000));
+    el.textContent = ui.orEnd ? (left ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : '时间到！现在开始朗读。') : '10:00';
+  }
+  setInterval(oralClock, 1000);
+  function oralSheet(who) {
+    var O = window.ORAL; if (!O) return { title: '口试练习', who: who, body: '<p class="empty">Oral practice not loaded.</p>' };
+    var st = oralState(), n = O.clips.length, i = Math.max(0, Math.min(n - 1, ui.orView != null ? ui.orView : st.i % n)), c = O.clips[i];
+    var b = '<div class="card"><div class="kicker">口试练习 · 第 ' + (i + 1) + ' 个，共 ' + n + ' 个' + (st.done[c.v] ? ' · ✓ 练过了' : '') + '</div><div class="hz" style="font-family:var(--f-zh);font-size:30px;font-weight:700;margin-top:4px">' + esc(c.t) + '</div></div>';
+    b += '<div class="card"><div class="kicker">第一步 · 准备 10 分钟</div><p style="margin:2px 0 8px">Like the exam: in 10 minutes, read the passage silently and watch the clip. You may watch it more than once.</p>' +
+      '<div class="btns"><button class="btn" data-act="orstart">' + (ui.orEnd ? '重新开始' : '开始 10 分钟') + '</button><span id="orcd" style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums">' + (function () { var l = Math.max(0, Math.round(((ui.orEnd || 0) - Date.now()) / 1000)); return ui.orEnd ? (l ? Math.floor(l / 60) + ':' + ('0' + l % 60).slice(-2) : '时间到！现在开始朗读。') : '10:00'; })() + '</span></div>' +
+      '<p style="font-family:var(--f-zh);font-size:21px;line-height:1.9;margin:10px 0">' + esc(c.p) + '</p>' +
+      '<div class="or-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(c.v) + '?rel=0" title="' + esc(c.t) + '" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
+      (/[45]:\d\d/.test(c.len) ? '<p class="small muted" style="margin:6px 0 0">The clip itself is the first minute or so; the rest of this video is a still page.</p>' : '') + '</div>';
+    b += '<div class="card"><div class="kicker">第二步 · 朗读</div><p style="margin:2px 0 8px">Read the passage aloud, clearly and with feeling. Record it and listen back.</p>' + recBox('oral:read:' + c.v, '录下我的朗读') + '</div>';
+    c.qs.forEach(function (q, k) {
+      var key = 'oral:' + c.v + ':' + k;
+      b += '<div class="card"><div class="kicker">第三步 · 会话 ' + (k + 1) + '</div><p style="font-family:var(--f-zh);font-size:20px;margin:4px 0 8px">' + esc(q.q) + '</p>' + recBox(key, '说一说 · record your answer') + heldHints(key, q.h) + '</div>';
+    });
+    var G = window.NEWS && window.NEWS.guide;
+    if (G) b += '<details class="card"><summary style="cursor:pointer;font-weight:800">怎么回答 · how to answer</summary><ol style="margin:8px 0 0;padding-left:20px">' + G.emma.map(function (x) { return '<li style="font-family:var(--f-zh);font-size:17px;margin-bottom:4px"><b>' + esc(x[0]) + '</b>　' + esc(x[1]) + '</li>'; }).join('') + '</ol><p style="font-family:var(--f-zh);font-size:16px;margin:6px 0 0">' + esc(G.emma_tips) + '</p></details>';
+    b += '<div class="btns">' + (st.done[c.v] ? '<button class="btn ghost" data-act="ordone" data-v="' + i + '">✓ 练过了（再点一下取消）</button>' : '<button class="btn" data-act="ordone" data-v="' + i + '">练完了 · done</button>') + '</div>';
+    b += '<div class="nav" style="margin-top:10px"><button class="btn ghost small" data-act="orgo" data-v="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>‹ 上一个</button><span class="small muted">' + (i + 1) + ' / ' + n + '</span><button class="btn ghost small" data-act="orgo" data-v="' + (i + 1) + '"' + (i < n - 1 ? '' : ' disabled') + '>下一个 ›</button></div>';
+    b += '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary>' +
+      '<p style="margin:8px 0 0"><b>What the clip shows:</b> ' + esc(c.what) + '</p>' +
+      '<p style="margin:8px 0 0">The passage was written by Claude on the same theme, about the length of a PSLE passage (the real 2017 one was 141 characters), with a little dialogue, using characters from Emma’s 《欢乐伙伴》 list' + (c.ownq ? '. The first two questions are the ones given in the clip’s own description' : '') + '. Hints are held back, as with the news: one at a time, only after she has had another try.</p>' +
+      '<p style="margin:8px 0 0"><b>Guides worth watching once together:</b></p><ul style="margin:4px 0 0;padding-left:20px">' + O.guides.map(function (g) { return '<li><a href="https://www.youtube.com/watch?v=' + esc(g[0]) + '" target="_blank" rel="noopener">' + esc(g[1]) + '</a> · ' + esc(g[2]) + ' · ' + esc(g[3]) + '</li>'; }).join('') + '</ul>' +
+      '<p style="margin:8px 0 0"><b>More reading passages:</b> <a href="' + esc(O.more[1]) + '" target="_blank" rel="noopener">' + esc(O.more[0]) + '</a>.</p></details>';
+    return { title: '口试练习', who: who, body: b };
   }
   // ---------- 时事: the monthly news, one story a week (data/news.js) ----------
   // Help is held back: hints stay hidden until she taps 我不太确定, and the next hint opens only after another try.
@@ -4863,6 +4908,17 @@
           g.done[L.n] = today(); if (k >= g.i) g.i = Math.min(G.lessons.length - 1, k + 1); ui.gramView = null;
           if (d) { var wd = weekDone(d.w); C.loops.L_eeng && C.loops.L_eeng.items.forEach(function (li) { if (li.open === 'lang:egram' && !wd[li.id]) wd[li.id] = d.n; }); }
           toast('Lesson ' + L.n + ' done');
+        }
+        save(); refreshSheet(1); render();
+      })(); break;
+      case 'orstart': ui.orEnd = Date.now() + 600000; oralClock(); refreshSheet(); break;
+      case 'orgo': ui.orView = +v; ui.orEnd = null; refreshSheet(1); break;
+      case 'ordone': (function () {
+        var O = window.ORAL, st = oralState(), k = +v, c = O.clips[k], d = cur();
+        if (st.done[c.v]) delete st.done[c.v]; else {
+          st.done[c.v] = today(); if (k >= st.i % O.clips.length) st.i = k + 1; ui.orView = null; ui.orEnd = null;
+          if (d) { var wd = weekDone(d.w); Object.keys(C.loops).forEach(function (lk) { C.loops[lk].items.forEach(function (li) { if (li.open === 'oral:emma' && !wd[li.id]) wd[li.id] = d.n; }); }); }
+          toast('口试练习 done');
         }
         save(); refreshSheet(1); render();
       })(); break;
