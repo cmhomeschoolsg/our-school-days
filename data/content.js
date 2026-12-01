@@ -10333,6 +10333,13 @@ window.CONTENT = {
 "mins": 30
 },
 {
+"id": "le_oral",
+"open": "oral:emma",
+"label": "口试练习 · oral practice",
+"icon": "🎤",
+"mins": 25
+},
+{
 "id": "le_news",
 "open": "news:emma",
 "label": "时事 · this week's news",
