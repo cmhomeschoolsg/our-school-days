@@ -965,9 +965,12 @@
     return m.map(function (x) { return x.trim(); }).filter(Boolean);
   }
   function cwBtn(src) { return '<button class="btn ghost small" data-act="cwpickopen" data-v="' + esc(src) + '">✒️ Keep a passage for copywork or dictation</button>'; }
+  // A passage with no words can be left behind when it is removed on one tablet while another tablet still changes it
+  // (for example "Do this one next"): syncing then keeps that one change and nothing else. Such leftovers are never shown.
+  function cwOK(x) { return !!(x && typeof x.t === 'string' && x.t.trim() && x.t.trim() !== 'undefined'); }
   function cwState(who) { S.cw = S.cw || {}; var z = S.cw[who] || (S.cw[who] = {}); z.b = z.b || {}; z.log = z.log || {}; return z; }
   function dcState() { S.dc = S.dc || {}; var z = S.dc.emma || (S.dc.emma = {}); z.b = z.b || {}; z.st = z.st || {}; z.log = z.log || {}; z.sw = z.sw || {}; z.opt = z.opt || {}; return z; }
-  function bankList(b, all) { return Object.keys(b).map(function (id) { return { id: id, t: b[id].t, s: b[id].s, a: b[id].a, done: b[id].done, o: b[id].o }; }).filter(function (x) { return all || !x.done; }).sort(function (x, y) { return (x.o != null ? x.o : x.a) - (y.o != null ? y.o : y.a); }); }
+  function bankList(b, all) { return Object.keys(b).filter(function (id) { return cwOK(b[id]); }).map(function (id) { return { id: id, t: b[id].t, s: b[id].s, a: b[id].a, done: b[id].done, o: b[id].o }; }).filter(function (x) { return all || !x.done; }).sort(function (x, y) { return (x.o != null ? x.o : x.a) - (y.o != null ? y.o : y.a); }); }
   function cwPickSheet(src) {
     var S0 = cwSource(src), sel = (ui.cwSel && ui.cwSel.src === src) ? ui.cwSel.sel : {};
     var picked = [];
@@ -988,6 +991,7 @@
   function cwJoin(picked) {
     picked.sort(function (a, b) { var x = a.k.split('.'), y = b.k.split('.'); return (+x[0] - +y[0]) || (+x[1] - +y[1]); });
     var out = '', lastP = null;
+    picked = picked.filter(function (p) { return p.u && String(p.u).trim(); });
     picked.forEach(function (p) { if (out) out += p.verse ? (p.pi !== lastP ? '\n\n' : '\n') : (p.pi !== lastP ? '\n\n' : ' '); out += p.u; lastP = p.pi; });
     return out;
   }
@@ -995,7 +999,7 @@
     if (!ui.cwSel) return;
     var S0 = cwSource(ui.cwSel.src), picked = [];
     Object.keys(ui.cwSel.sel).forEach(function (k) { var a = k.split('.'), para = S0.paras[+a[0]]; if (para) picked.push({ k: k, u: cwUnits(para)[+a[1]], verse: para.verse, pi: +a[0] }); });
-    var text = cwJoin(picked); if (!text) return;
+    var text = cwJoin(picked); if (!text || !text.trim()) { toast('Choose a sentence first'); return; }
     var d = dest.split(':'), z = d[0] === 'dict' ? dcState() : cwState(d[1]), id = 'p' + Date.now();
     z.b[id] = { t: text, s: S0.title, a: Date.now() }; save();
     ui.cwSel = null; toast(d[0] === 'dict' ? 'Added to Emma’s dictation' : 'Added to ' + (d[1] === 'emma' ? 'Emma' : 'Emily') + '’s copywork'); refreshSheet();
@@ -1183,7 +1187,7 @@
       case 'cwchk': a = v.split(':'); if (ui.cwDraft) { ui.cwDraft.chk[a[0]] = ui.cwDraft.chk[a[0]] === a[1] ? null : a[1]; } refreshSheet(); break;
       case 'cwmode': ui.cwMode = ui.cwMode === v ? null : v; refreshSheet(); break;
       case 'cwsave': a = v.split(':'); cwSave(a[0], a[1] === 'done', tickId); break;
-      case 'cwfirst': a = v.split(':'); z = cwState(a[0]); k = bankList(z.b)[0]; if (z.b[a[1]]) z.b[a[1]].o = (k ? (k.o != null ? k.o : k.a) : Date.now()) - 1; save(); refreshSheet(); break;
+      case 'cwfirst': a = v.split(':'); z = cwState(a[0]); k = bankList(z.b)[0]; if (cwOK(z.b[a[1]])) z.b[a[1]].o = (k ? (k.o != null ? k.o : k.a) : Date.now()) - 1; save(); refreshSheet(); break;
       case 'cwrm': a = v.split(':'); if (ui.cwRm !== a[1]) { ui.cwRm = a[1]; refreshSheet(); break; } ui.cwRm = null; z = cwState(a[0]); delete z.b[a[1]]; save(); refreshSheet(); break;
       case 'dctab': ui.dcTab = v; ui.dcStudy = null; refreshSheet(true); break;
       case 'dcword': z = dcState(); P = bankList(z.b)[0]; if (!P) break; var st = z.st[P.id] || (z.st[P.id] = {}); st.w = st.w || {}; k = v.replace(/[’']/g, '\'').toLowerCase(); if (!st.w[k]) st.w[k] = 1; save(); ui.dcStudy = v; ui.dcHide = false; refreshSheet(); break;
@@ -1210,7 +1214,7 @@
         z.b[P.id].done = Date.now();
         if (tickId && !doneToday(tickId)) addToday(tickId);
         save(); ui.dcMiss = null; ui.dcLearn = false; ui.dcDone = null; ui.dcTab = null; toast('Dictation saved'); refreshSheet(true); break;
-      case 'dcfirst': z = dcState(); k = bankList(z.b)[0]; if (z.b[v]) z.b[v].o = (k ? (k.o != null ? k.o : k.a) : Date.now()) - 1; save(); refreshSheet(); break;
+      case 'dcfirst': z = dcState(); k = bankList(z.b)[0]; if (cwOK(z.b[v])) z.b[v].o = (k ? (k.o != null ? k.o : k.a) : Date.now()) - 1; save(); refreshSheet(); break;
       case 'dcrm': if (ui.cwRm !== v) { ui.cwRm = v; refreshSheet(); break; } ui.cwRm = null; z = dcState(); delete z.b[v]; save(); refreshSheet(); break;
     }
   }
@@ -2756,13 +2760,15 @@
     if (ok) { e.b = Math.min(ZGAP.length - 1, (e.b || 0) + 1); e.d = day + ZGAP[e.b]; } else { e.b = 1; e.d = day + 1; }
   }
   function ziCharHTML(c, big) { return '<span class="zi-c' + (big ? ' big' : '') + '">' + esc(c) + '</span>'; }
-  function ziWordsHTML(c, hide) {
+  function ziWordsHTML(c, hide, noPy) {
     var w = ziWords(c); if (!w.length) return '';
     return '<div class="zi-words">' + w.map(function (x) {
       var t = hide ? x[0].split('').map(function (ch) { return ch === c ? '□' : ch; }).join('') : x[0];
-      return '<span><b>' + esc(t) + '</b><i>' + esc(x[1]) + '</i></span>';
+      return '<span><b>' + esc(t) + '</b>' + (noPy ? '' : '<i>' + esc(x[1]) + '</i>') + (x[3] && !hide ? '<em>' + esc(x[3]) + '</em>' : '') + '</span>';
     }).join('') + '</div>';
   }
+  // Pinyin stays hidden on a new character until she taps to see it.
+  function ziPyBtn(R) { return R.py ? '' : '<div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="zi-py">Show the pinyin</button></div>'; }
   // Say it, then compare: she records herself; then the model (the character and its first word) plays, then her own voice.
   // Nothing is graded or kept: it is for her ear only.
   var ziCmp = null;
@@ -2810,10 +2816,14 @@
     return { q: q, i: 0, shown: false, again: [], got: 0, miss: 0, nNew: n, nWrite: m };
   }
   function ziNeed(c) { if (!HZ[c]) { hzLoad(c, function () { if (ui.zi) refreshSheet(); }); } }
-  function ziWriteHTML(c, recall) {
-    var d = HZ[c];
-    return '<div class="zi-play"><div id="hzbox">' + hzSVG(c, 'plain', 200) + '</div><div id="hzlab" class="zi-lab">' + (d ? '<b>' + d.s.length + ' strokes</b> · ' + d.n.map(esc).join('、') : '') + '</div>' +
-      '<div class="btns" style="justify-content:center"><button class="btn" data-act="zi-play" data-v="' + esc(c) + '">▶ Watch the strokes</button><button class="btn ghost small" data-act="zi-play" data-v="' + esc(c) + ':slow">Slower</button></div></div>';
+  var ZSPEEDS = [[0.6, 'Slow'], [1, 'Normal'], [1.5, 'Fast'], [2.2, 'Very fast']];
+  function ziSpeed() { try { var v = +localStorage.getItem('zi-speed'); return v > 0 ? v : 1; } catch (e) { return 1; } }
+  function ziWriteHTML(c, recall, covered) {
+    var d = HZ[c], sp = ziSpeed();
+    if (covered) return '<div class="zi-play"><div class="zi-covered">🙈<br><span class="small">Covered. Write it from memory, then uncover and check.</span></div><div class="btns" style="justify-content:center"><button class="btn" data-act="zi-cover">Uncover</button></div></div>';
+    return '<div class="zi-play"><div id="hzbox">' + hzSVG(c, 'plain', 200) + '</div><div id="hzlab" class="zi-lab">' + (d ? '<b>' + d.s.length + (d.s.length === 1 ? ' stroke' : ' strokes') + '</b> · ' + d.n.map(esc).join('、') : '') + '</div>' +
+      '<div class="btns" style="justify-content:center"><button class="btn" data-act="zi-play" data-v="' + esc(c) + '">▶ Watch the strokes</button>' + (ui.zi && ui.zi.run ? '<button class="btn ghost small" data-act="zi-cover">🙈 Cover it</button>' : '') + '</div>' +
+      '<div class="seg zi-speed" role="group" aria-label="Speed">' + ZSPEEDS.map(function (o) { return '<button data-act="zi-speed" data-v="' + o[0] + '" aria-pressed="' + (sp === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
   }
   function ziCard(R) {
     var it = R.q[R.i], c = it.c; ziNeed(c); var h = '<div class="kicker">' + (R.i + 1) + ' of ' + R.q.length + ' · ' + { rr: '认读 · Do you know it?', rn: '认读 · New character', wn: '写字 · Copy it', wr: '写字 · From memory' }[it.k] + '</div><div class="card zi-card">';
@@ -2822,16 +2832,16 @@
       if (!R.shown) h += '<p class="rd-say">Say it aloud, and a word with it. Then check.</p><div class="btns"><button class="btn" data-act="zi-show">Check</button></div>';
       else h += '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c) + '<div class="btns" style="justify-content:center">' + ziSayBtn(ziSayText(c)) + '</div>' + ziCmpHTML(c) + hzExplain(c) + '<div class="btns"><button class="btn" data-act="zi-grade" data-v="1">I knew it ✓</button><button class="btn ghost" data-act="zi-grade" data-v="0">Not yet</button></div>';
     } else if (it.k === 'rn') {
-      h += ziCharHTML(c, true) + '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c) + '<p class="rd-say">Listen, then read the character and the words aloud twice. Then look at how it is built.</p><div class="btns" style="justify-content:center">' + ziSayBtn(ziSayText(c)) + '</div>' + ziCmpHTML(c) + hzExplain(c) + '<div class="btns"><button class="btn" data-act="zi-next">Next ›</button><button class="btn ghost" data-act="zi-known">I already know this ✓</button></div>';
+      h += ziCharHTML(c, true) + (R.py ? '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' : '') + ziWordsHTML(c, false, !R.py) + ziPyBtn(R) + '<p class="rd-say">Listen, then read the character and the words aloud twice. Then look at how it is built.</p><div class="btns" style="justify-content:center">' + ziSayBtn(ziSayText(c)) + '</div>' + ziCmpHTML(c) + hzExplain(c) + '<div class="btns"><button class="btn" data-act="zi-next">Next ›</button><button class="btn ghost" data-act="zi-known">I already know this ✓</button></div>';
     } else if (it.k === 'wn') {
-      h += '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c) + ziWriteHTML(c) +
-        '<ol class="zi-steps"><li><b>Watch and listen.</b> Each stroke is drawn in red and its name is read out.</li><li><b>书空.</b> Watch again and write it in the air with your finger, saying each stroke name.</li><li><b>Copy it twice</b> in your Chinese book, saying the stroke names as you write. Look at the whole character first; do not trace.</li><li><b>Cover the screen</b> and write it once more from memory, then check.</li></ol>' +
+      h += '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c, R.cover) + ziWriteHTML(c, false, R.cover) +
+        '<ol class="zi-steps"><li><b>Watch and listen.</b> Each stroke is drawn in red and its name is read out.</li><li><b>书空.</b> Watch again and write it in the air with your finger, saying each stroke name.</li><li><b>Copy it twice</b> in your Chinese book, saying the stroke names as you write. Look at the whole character first; do not trace.</li><li><b>Tap 🙈 Cover it</b> and write it once more from memory. Then uncover it and check.</li></ol>' +
         '<div class="btns">' + ziSayBtn(ziSayText(c)) + '<button class="btn" data-act="zi-next">I wrote it ›</button><button class="btn ghost" data-act="zi-known">I can already write it ✓</button></div>';
     } else {
       var w = ziWords(c);
       h += '<p class="zi-py" style="font-size:22px">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c, true);
       if (!R.shown) h += '<p class="rd-say">Listen, then write the missing character from memory in your book. Then check.</p><div class="btns">' + ziSayBtn(c, w.length ? w[0][0] : '') + '<button class="btn" data-act="zi-show">Check</button></div>';
-      else h += ziWriteHTML(c) + '<p class="small muted">Check the strokes as well as the shape. If any stroke was different, tap Not yet.</p><div class="btns"><button class="btn" data-act="zi-grade" data-v="1">I wrote it right ✓</button><button class="btn ghost" data-act="zi-grade" data-v="0">Not yet</button></div>';
+      else h += ziWriteHTML(c, true, R.cover) + '<p class="small muted">Check the strokes as well as the shape. If any stroke was different, tap Not yet.</p><div class="btns"><button class="btn" data-act="zi-grade" data-v="1">I wrote it right ✓</button><button class="btn ghost" data-act="zi-grade" data-v="0">Not yet</button></div>';
     }
     return h + '</div>';
   }
@@ -2847,7 +2857,7 @@
         '<p class="small muted">Already know many? In <b>Characters</b>, choose "✓ I can read it" or "✍️ I can write it" and tap them off, or tick a whole half-year at once.</p>';
     }
     if (R.i >= R.q.length) return ziEnd(R);
-    return '<div class="mt-top"><button class="btn ghost small" data-act="zi-back">‹ Back</button></div>' + ziCard(R);
+    return '<div class="mt-top"><button class="btn ghost small" data-act="zi-back"' + (R.i ? '' : ' disabled') + '>‹ Back</button><button class="btn ghost small" data-act="zi-close">✕ Stop for now</button></div>' + ziCard(R);
   }
   function ziKnownCount(bag, arr, upto) { var n = 0; for (var i = 0; i < arr.length; i++) if (bag[arr[i].c]) n++; return n; }
   function ziEnd(R) {
@@ -2860,9 +2870,29 @@
       (R.again.length ? '<p class="small muted">These come back tomorrow: ' + R.again.map(esc).join(' ') + '</p>' : '') + '<button class="btn" data-act="zi-close">Finish</button></div>';
   }
 
+  // How many a day to finish the list in time. A school year is taken as 36 weeks of 5 days.
+  var ZMON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function ziP6(z) { return z.p6 || (ZW === 'emma' ? 2028 : null); }
+  function ziFin(z) { var p6 = ziP6(z); return z.fin || (p6 ? (p6 - 1) + '-11' : null); }
+  function ziMon(ym) { var a = ym.split('-'); return ZMON[+a[1] - 1] + ' ' + a[0]; }
+  function ziSchoolDays(toISO) { var w = (new Date(toISO + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 6048e5; return Math.max(0, Math.round(w * 36 / 52 * 5)); }
+  function ziEndOf(ym) { var a = ym.split('-'), d = new Date(+a[0], +a[1], 0); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function ziPlan() {
+    var z = ziState(), O = ziOrder(z.list), p6 = ziP6(z), fin = ziFin(z);
+    var lr = O.r.length - ziKnownCount(z.r, O.r), lw = O.w.length - ziKnownCount(z.w, O.w);
+    if (!p6) return '<div class="card"><p style="margin:0">Left to learn: <b>' + lr + '</b> to read, <b>' + lw + '</b> to write. Set the year she will be in P6 in the <b>Mum</b> tab to see how many a day.</p></div>';
+    var dFin = ziSchoolDays(ziEndOf(fin)), dP6 = ziSchoolDays(p6 + '-01-01'), dMid = ziSchoolDays(p6 + '-05-31');
+    var nr = dFin ? Math.ceil(lr / dFin) : lr, nw = dFin ? Math.ceil(lw / dFin) : lw;
+    return '<div class="card zi-plan"><div class="kicker">The plan · ' + esc(Z.lists[z.list] ? 'P1 to P6' : '') + '</div>' +
+      '<p style="margin:2px 0 6px">Left to learn: <b>' + lr + '</b> characters to read and <b>' + lw + '</b> to write.</p>' +
+      '<p style="margin:0 0 6px">School days left (36 school weeks a year):<br>until P6 starts (Jan ' + p6 + '): <b>' + dP6 + '</b> · until the middle of P6 (end of May ' + p6 + '): <b>' + dMid + '</b></p>' +
+      '<p style="margin:0 0 6px">To finish the new characters by the end of <b>' + ziMon(fin) + '</b> (' + dFin + ' school days), learn about <b>' + nr + '</b> new to read and <b>' + nw + '</b> new to write each school day. That leaves ' + Math.max(0, dMid - dFin) + ' school days for revision before the middle of P6.</p>' +
+      '<p class="small muted" style="margin:0 0 8px">Set now: ' + z.nr + ' to read, ' + z.nw + ' to write a day. Reviews are on top of this.</p>' +
+      (nr !== z.nr || nw !== z.nw ? '<div class="btns"><button class="btn small" data-act="zi-useplan" data-v="' + nr + ':' + nw + '">Use ' + nr + ' and ' + nw + ' a day</button></div>' : '') + '</div>';
+  }
   // Characters tab: progress through each semester of the list.
   function ziBook() {
-    var z = ziState(), O = ziOrder(z.list), L = Z.lists[z.list], sel = ui.zi.sel, wset = {};
+    var z = ziState(), O = ziOrder(z.list), L = Z.lists[z.list], sel = ui.zi.sel, wset = {}; if (sel) ziNeed(sel);
     O.w.forEach(function (x) { wset[x.c] = 1; });
     var h = '<p class="small muted" style="margin:0 0 8px">' + esc(L ? L.name : '') + '. Tap a character to hear it and tick it off. Blue: you can read it · yellow line: you can write it too.</p>';
     var bar = '';
@@ -2872,7 +2902,7 @@
         '<button class="btn ghost small" data-act="zi-say" data-v="' + esc(sel) + '" aria-label="Hear it again">🔊</button>' +
         '<button class="btn small' + (z.r[sel] ? '' : ' ghost') + '" data-act="zi-tick" data-v="r:' + esc(sel) + '">' + (z.r[sel] ? '✓ Can read' : 'Can read') + '</button>' +
         (wset[sel] ? '<button class="btn small' + (z.w[sel] ? '' : ' ghost') + '" data-act="zi-tick" data-v="w:' + esc(sel) + '">' + (z.w[sel] ? '✍️ Can write' : 'Can write') + '</button>' : '') +
-        '<button class="btn ghost small" data-act="zi-pick" data-v="" aria-label="Close">✕</button>' + ziCmpHTML(sel) + '</div>';
+        '<button class="btn ghost small" data-act="zi-pick" data-v="" aria-label="Close">✕</button>' + ziCmpHTML(sel) + (HZ[sel] ? '<div class="zi-selmeans">' + hzMeans(sel) + '</div>' : '') + '</div>';
     }
     O.sems.forEach(function (s) {
       var rs = O.r.filter(function (x) { return x.s === s; }), ws = {}; O.w.forEach(function (x) { if (x.s === s) ws[x.c] = 1; });
@@ -2882,7 +2912,7 @@
         rs.map(function (x) { return '<button class="zi-b' + (z.r[x.c] ? ' on' : '') + (ws[x.c] ? ' w' : '') + (z.w[x.c] ? ' won' : '') + (sel === x.c ? ' sel' : '') + '" data-act="zi-pick" data-v="' + esc(x.c) + '">' + esc(x.c) + '</button>'; }).join('') + '</div></div>';
     });
     var tr = ziKnownCount(z.r, O.r), tw = ziKnownCount(z.w, O.w);
-    return '<div class="card"><p style="margin:0">You can read <b>' + tr + '</b> of ' + O.r.length + ' and write <b>' + tw + '</b> of ' + O.w.length + ' characters on this list.</p></div>' + h + bar;
+    return '<div class="card"><p style="margin:0">You can read <b>' + tr + '</b> of ' + O.r.length + ' and write <b>' + tw + '</b> of ' + O.w.length + ' characters on this list.</p></div>' + ziPlan() + h + bar;
   }
 
   // Placement: ten characters from each semester to read; five to write. Most right moves you past that semester.
@@ -2937,7 +2967,10 @@
     var z = ziState();
     function row(lbl, key, v) { return '<li><span>' + lbl + '</span><span class="btns"><button class="btn ghost small" data-act="zi-set" data-v="' + key + ':-1">−</button><b style="min-width:2em;text-align:center">' + v + '</b><button class="btn ghost small" data-act="zi-set" data-v="' + key + ':1">+</button></span></li>'; }
     var rs = ui.zi.reset;
-    return '<div class="card"><div class="kicker">For Mum</div><ul class="list">' + row('New characters to read each day', 'nr', z.nr) + row('New characters to write each day', 'nw', z.nw) + '</ul>' +
+    var p6 = ziP6(z), fin = ziFin(z);
+    return '<div class="card"><div class="kicker">For Mum</div><ul class="list">' + row('New characters to read each day', 'nr', z.nr) + row('New characters to write each day', 'nw', z.nw) +
+      '<li><span>The year she is in P6</span><span class="btns"><button class="btn ghost small" data-act="zi-p6" data-v="-1">−</button><b style="min-width:3em;text-align:center">' + (p6 || '—') + '</b><button class="btn ghost small" data-act="zi-p6" data-v="1">+</button></span></li>' +
+      (fin ? '<li><span>Finish new characters by the end of</span><span class="btns"><button class="btn ghost small" data-act="zi-fin" data-v="-1">−</button><b style="min-width:5em;text-align:center">' + ziMon(fin) + '</b><button class="btn ghost small" data-act="zi-fin" data-v="1">+</button></span></li>' : '') + '</ul>' +
       '<div class="kicker" style="margin-top:10px">Voice</div><div class="seg" role="group" aria-label="Voice">' + [['ios', 'iPad voice'], ['rec', 'Recorded voice']].map(function (o) { return '<button data-act="zi-voice" data-v="' + o[0] + '" aria-pressed="' + (ziVoicePref() === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       '<p class="small muted" style="margin:6px 0 0">' + (ziVoicePref() === 'ios' ? 'Uses the Chinese voice chosen on this iPad in Settings → Accessibility → Spoken Content → Voices → Chinese (China mainland).' : 'Recordings of native speakers (audio-cmn: words by Yue Tan, characters by Chen Wang).') + ' <button class="btn ghost small" data-act="zi-say" data-v="大">🔊 Try it</button></p>' +
       '<p class="small muted">List: ' + esc((Z.lists[z.list] || {}).name || '') + '. Reviews come back after 1, 2, 4, 8, 16, 32 and 64 school days; a character missed starts again at one day.</p>' +
@@ -2974,22 +3007,28 @@
   // Animate one stroke: a thick line runs along the stroke's centre line, clipped to the stroke's outline.
   var hzTimer = null;
   var hzRaf = null;
-  // Where along the stroke each part of its name begins: the start, then the sharpest turns of the pen, in order.
+  // Where along the stroke each part of its name begins: the start, then the corners of the pen's path, in order.
+  // A corner is found by comparing the direction over a stretch before a point with the stretch after it, so a small
+  // wobble at the start of a stroke is not taken for the turn of 横折.
   function hzSplits(pts, len, n) {
     var at = [0]; if (n < 2 || pts.length < 3) { for (var q = 1; q < n; q++) at.push(q / n); return at; }
     var cum = [0]; for (var a = 1; a < pts.length; a++) cum.push(cum[a - 1] + Math.sqrt(Math.pow(pts[a][0] - pts[a - 1][0], 2) + Math.pow(pts[a][1] - pts[a - 1][1], 2)));
-    var turns = [];
+    var W = Math.max(40, Math.min(110, len * 0.18)), turns = [];
+    function back(b) { for (var k = b - 1; k >= 0; k--) if (cum[b] - cum[k] >= W) return k; return 0; }
+    function fwd(b) { for (var k = b + 1; k < pts.length; k++) if (cum[k] - cum[b] >= W * 0.6) return k; return pts.length - 1; }
     for (var b = 1; b < pts.length - 1; b++) {
-      var a1 = Math.atan2(pts[b][1] - pts[b - 1][1], pts[b][0] - pts[b - 1][0]), a2 = Math.atan2(pts[b + 1][1] - pts[b][1], pts[b + 1][0] - pts[b][0]);
+      if (cum[b] < len * 0.05) continue;
+      var p0 = pts[back(b)], p2 = pts[fwd(b)];
+      var a1 = Math.atan2(pts[b][1] - p0[1], pts[b][0] - p0[0]), a2 = Math.atan2(p2[1] - pts[b][1], p2[0] - pts[b][0]);
       var dA = Math.abs(((a2 - a1 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
-      turns.push({ i: b, a: dA });
+      if (dA > 0.5) turns.push({ i: b, a: dA });
     }
     turns.sort(function (x, y) { return y.a - x.a; });
     var pick = [];
-    turns.forEach(function (tn) { if (pick.length < n - 1 && pick.every(function (p) { return Math.abs(cum[p] - cum[tn.i]) > len * 0.12; })) pick.push(tn.i); });
+    turns.forEach(function (tn) { if (pick.length < n - 1 && pick.every(function (p) { return Math.abs(cum[p] - cum[tn.i]) > len * 0.1; })) pick.push(tn.i); });
     pick.sort(function (x, y) { return x - y; });
     pick.forEach(function (p) { at.push((cum[p] + 75) / (len + 150)); });
-    while (at.length < n) at.push(Math.min(0.95, at[at.length - 1] + 0.2));
+    while (at.length < n) at.push(Math.min(0.97, at[at.length - 1] + (1 - at[at.length - 1]) / 2));
     return at;
   }
   function hzStop() { if (hzSilent) hzSilent.pause(); if (hzRaf) cancelAnimationFrame(hzRaf); hzRaf = null; clearTimeout(hzTimer); hzTimer = null; try { window.speechSynthesis.cancel(); } catch (e) {} if (hzAud) { hzAud.onended = null; hzAud.pause(); } }
@@ -2997,10 +3036,10 @@
     hzStop(); var d = HZ[c]; if (!d || !box) return;
     box.innerHTML = hzSVG(c, 'grey', opts.size || 220);
     var svg = box.querySelector('svg'), g = svg.querySelector('.hz-anim'), lab = opts.label, NS = 'http://www.w3.org/2000/svg';
-    var i = 0, slow = opts.slow ? 1.6 : 1;
+    var i = 0, sp = opts.speed || 1;
     function step() {
       if (!document.body.contains(svg)) return;
-      if (i >= d.s.length) { if (hzSilent) hzSilent.pause(); if (lab) lab.innerHTML = '<b>' + d.s.length + ' strokes</b> · ' + d.n.map(esc).join('、'); if (opts.done) opts.done(); return; }
+      if (i >= d.s.length) { if (hzSilent) hzSilent.pause(); if (lab) lab.innerHTML = '<b>' + d.s.length + (d.s.length === 1 ? ' stroke' : ' strokes') + '</b> · ' + d.n.map(esc).join('、'); if (opts.done) opts.done(); return; }
       var id = 'hzc' + Math.random().toString(36).slice(2);
       var cp = document.createElementNS(NS, 'clipPath'); cp.setAttribute('id', id);
       var pp = document.createElementNS(NS, 'path'); pp.setAttribute('d', d.s[i]); cp.appendChild(pp); g.appendChild(cp);
@@ -3011,22 +3050,26 @@
       pl.setAttribute('clip-path', 'url(#' + id + ')'); pl.style.strokeDasharray = (len + 150) + ' ' + (len + 150); pl.style.strokeDashoffset = (len + 150);
       g.appendChild(pl);
       if (lab) lab.innerHTML = '<span class="hz-n">' + (i + 1) + '</span> <b>' + esc(d.n[i] || '') + '</b>';
-      // A stroke name such as 横折钩 has one part for each movement of the pen: 横 as it goes across, 折 at the turn
-      // down, 钩 at the hook. Each part is said as the red reaches that place; the drawing waits if the voice is still speaking.
+      // A stroke name such as 横折钩 has one part for each movement of the pen. Each part is drawn in full, then its
+      // name is said (横 once the line across is drawn, 折 once the turn down is drawn, 钩 after the hook); the drawing
+      // waits while the name is being said.
       var toks = (d.n[i] || '').split(''), at = hzSplits(pts, len, toks.length), mute = opts.sound === false;
-      var total = Math.max(350 + len * 0.55, toks.length * 520) * slow, t = 0, last = null, k2 = 0, speaking = false, j = i, ended = false;
+      var ends = at.slice(1).concat([1]);
+      var total = Math.max(350 + len * 0.55, toks.length * 380) / sp, t = 0, last = null, k2 = 0, speaking = false, j = i, ended = false;
       function frame(ts) {
         if (!document.body.contains(svg) || hzTimer === 'stop') return;
         if (last == null) last = ts; var dt = ts - last; last = ts;
+        if (!speaking) t += dt;
         var f = Math.min(1, t / total);
-        if (!mute && k2 < toks.length && f >= at[k2]) {
-          if (!speaking) { speaking = true; var me = k2; k2++; hzSayPart(toks[me], function () { speaking = false; }); }
-        } else if (!(k2 < toks.length && f >= at[k2] && speaking)) t += dt;
+        if (!mute && k2 < toks.length && f >= ends[k2] && !speaking) {
+          f = ends[k2]; t = f * total; speaking = true; var me = k2; k2++;
+          hzSayPart(toks[me], function () { speaking = false; last = null; }, sp);
+        }
         if (mute) k2 = toks.length;
         pl.style.strokeDashoffset = String((len + 150) * (1 - f));
         if (f >= 1 && k2 >= toks.length && !speaking && !ended) {
           ended = true; var o = svg.querySelector('path[data-i="' + j + '"]'); if (o) o.setAttribute('fill', '#222'); pl.setAttribute('stroke', '#222'); i++;
-          hzTimer = setTimeout(step, Math.round(450 * slow)); return;
+          hzTimer = setTimeout(step, Math.round(380 / sp)); return;
         }
         hzRaf = requestAnimationFrame(frame);
       }
@@ -3048,20 +3091,45 @@
       if (hzSilent.paused) { var p = hzSilent.play(); if (p && p.catch) p.catch(function () {}); }
     } catch (e) {}
   }
-  function hzSayPart(ch, done) {
-    var fin = false, end = function () { if (!fin) { fin = true; done(); } };
-    setTimeout(end, 2200);
-    if (ziVoicePref() === 'ios' || !HZSYL[ch]) { hzWarm(); ziTTS(ch, end, true); return; }
+  function hzSayPart(ch, done, sp) {
+    sp = sp || 1; var fin = false, end = function () { if (!fin) { fin = true; done(); } };
+    setTimeout(end, Math.max(900, 2200 / sp));
+    if (!HZSYL[ch]) { hzWarm(); ziTTS(ch, end, true); return; }
+    // The recorded syllables (audio-cmn, read by Chen Wang) are whole and clear; the iPad voice clips one-character words.
     if (!hzAud) hzAud = new Audio();
-    hzAud.onended = end; hzAud.onerror = end; hzAud.src = 'data/audio/s/' + HZSYL[ch] + '.mp3';
-    var p = hzAud.play(); if (p && p.catch) p.catch(end);
+    hzAud.onended = end; hzAud.onerror = function () { hzWarm(); ziTTS(ch, end, true); };
+    hzAud.src = 'data/audio/s/' + HZSYL[ch] + '.mp3';
+    try { hzAud.playbackRate = Math.min(2, Math.max(0.8, sp)); if ('preservesPitch' in hzAud) hzAud.preservesPitch = true; } catch (e) {}
+    var p = hzAud.play(); if (p && p.catch) p.catch(function () { hzWarm(); ziTTS(ch, end, true); });
   }
   function hzSayEn(t) {
     try { var s = window.speechSynthesis; if (!s || !t) return; s.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = 0.95; s.speak(u); } catch (e) {}
   }
   // How the character is built: its 部首, its parts in colour, and why it is put together that way.
+  // What the character means (CC-CEDICT, every reading), its full form, and more words: a small bilingual dictionary.
+  function hzMeans(c) {
+    var d = HZ[c]; if (!d) return '';
+    var h = '';
+    if (d.rd && d.rd.length) h += '<div class="zi-means">' + d.rd.map(function (r) { return '<p><b>' + esc(r[0]) + '</b> ' + esc(r[1]) + '</p>'; }).join('') + '</div>';
+    else if (d.def) h += '<p class="small muted" style="margin:4px 0 0">Means: ' + esc(d.def) + '</p>';
+    if (d.more && d.more.length > ziWords(c).length) h += '<details class="zi-more"><summary>📖 More words with ' + esc(c) + '</summary><ul>' + d.more.map(function (x) { return '<li><b>' + esc(x[0]) + '</b> <i>' + esc(x[1]) + '</i> ' + esc(x[2]) + '</li>'; }).join('') + '</ul></details>';
+    return h;
+  }
+  // How it was formed, in Dong Chinese's words (dong-chinese.com, CC BY-SA), with the meaning and sound parts.
+  function hzDong(c) {
+    var d = HZ[c], g = d && d.dong; if (!g) return null;
+    var n = g.n, kind = /Phonosemantic/i.test(n) ? ['形声字', 'one part for meaning, one for sound'] : /Pictogra/i.test(n) ? ['象形字', 'a picture'] : /Ideogra|compound ideo/i.test(n) ? ['会意字', 'ideas put together'] : null;
+    var h = (kind ? '<div class="kicker">' + kind[0] + ' · ' + kind[1] + '</div>' : '') + '<p style="margin:4px 0">' + esc(n) + '</p>';
+    var col = function (ch) { var k = -1; (d.parts || []).forEach(function (pt, i) { if (k < 0 && pt[0] === ch) k = i; }); return k >= 0 && d.tc && d.tc[k] != null ? HZCOL[d.tc[k] % HZCOL.length] : ''; };
+    g.colored = (g.c || []).some(function (x) { return col(x[0]); });
+    if (g.c && g.c.length) h += '<p class="zi-key">' + g.c.map(function (x) { var cl = col(x[0]); return '<span>' + (cl ? '<i style="background:' + cl + '"></i>' : '') + '<b>' + esc(x[0]) + '</b> ' + esc(x[1] === 'sound' ? (x[3] || '') : x[2]) + (x[1] ? ' <span class="muted">(' + esc(x[1]) + ')</span>' : '') + '</span>'; }).join('') + '</p>';
+    if (d.trad) h += '<p class="small" style="margin:4px 0 0">Full form (繁体): <b class="zi-part">' + esc(d.trad) + '</b></p>';
+    return { h: h, say: n.replace(/[\u3400-\u9fff]/g, '').replace(/\s+/g, ' ') };
+  }
   function hzExplain(c) {
     var d = HZ[c]; if (!d) return '<p class="small muted">Loading…</p>';
+    var dg = hzDong(c);
+    if (dg) return '<div class="zi-why"><div class="zi-whypic">' + hzSVG(c, d.dong.colored ? 'parts' : 'plain', 120) + '</div><div>' + dg.h + (d.rad && d.rad !== c ? '<p class="small" style="margin:6px 0 0">部首 <b class="zi-part">' + esc(d.rad) + '</b>' + (d.rn ? ' · ' + esc(d.rn) : '') + '</p>' : '') + hzMeans(c) + '</div></div>';
     var e = d.ety || {}, cdef = d.cdef || {}, cpy = d.cpy || {}, h = '', say = '';
     var kind = { pictographic: ['象形字', 'a picture'], ideographic: ['会意字', 'ideas put together'], pictophonetic: ['形声字', 'one part for meaning, one for sound'] }[e.type];
     if (kind) h += '<div class="kicker">' + kind[0] + ' · ' + kind[1] + '</div>';
@@ -3085,7 +3153,7 @@
       }).join('') + '</p>';
     }
     if (d.rad && d.rad !== c) h += '<p class="small" style="margin:6px 0 0">部首 <b class="zi-part">' + esc(d.rad) + '</b>' + (d.rn ? ' · ' + esc(d.rn) : '') + (d.rdef ? ' · ' + esc(d.rdef) : '') + '</p>';
-    if (d.def) h += '<p class="small muted" style="margin:4px 0 0">Means: ' + esc(d.def.split(';').slice(0, 2).join(';')) + '</p>';
+    h += hzMeans(c);
     return '<div class="zi-why"><div class="zi-whypic">' + hzSVG(c, e.type === 'pictographic' ? 'plain' : 'parts', 120) + '</div><div>' + h + (say ? '<button class="btn ghost small" data-act="zi-sayen" data-v="' + esc(say) + '">🔊 Read this to me</button>' : '') + '</div></div>';
   }
 
@@ -3142,19 +3210,21 @@
       case 'zi-cmpplay': ziCmpPlay(v); return;
       case 'zi-pick': ui.zi.sel = v || null; if (v) ziSpeakChar(v); refreshSheet(); return;
       case 'zi-sayen': hzSayEn(v); return;
-      case 'zi-play': var pv = v.split(':'); hzLoad(pv[0], function () { hzPlay(document.getElementById('hzbox'), pv[0], { label: document.getElementById('hzlab'), slow: pv[1] === 'slow', size: 200 }); }); return;
+      case 'zi-play': var pv = v.split(':'); hzLoad(pv[0], function () { hzPlay(document.getElementById('hzbox'), pv[0], { label: document.getElementById('hzlab'), speed: ziSpeed(), size: 200 }); }); return;
       case 'zi-noplace': ui.ziNoPlace = true; refreshSheet(); return;
       case 'zi-start': if (!cur()) { toast('Start a school day first'); return; } ui.zi.run = ziBuild(); hzPrefetch(ui.zi.run.q.map(function (x) { return x.c; })); if (ziVoicePref() !== 'ios') ui.zi.run.q.forEach(function (x) { ziClips(x.c).forEach(function (u) { if (typeof u === 'string') { try { fetch(u); } catch (e) {} } }); }); save(); refreshSheet(true); return;
       case 'zi-close': hzStop(); ui.zi.run = null; refreshSheet(true); return;
       case 'zi-show': R.shown = true; var it = R.q[R.i]; if (it.k === 'rr') ziSpeakChar(it.c); refreshSheet(); return;
       case 'zi-next': hzStop();
+        R.done = R.done || {}; if (R.done[R.i]) { R.i++; R.shown = false; R.py = false; R.cover = false; refreshSheet(true); return; } R.done[R.i] = 1;
         var n = R.q[R.i]; if (n.k === 'rn') { ziGrade(z.r, n.c, true); z.rp = Math.max(z.rp, n.x + 1); } if (n.k === 'wn') { ziGrade(z.w, n.c, true); z.wp = Math.max(z.wp, n.x + 1); }
-        R.i++; R.shown = false; save(); refreshSheet(true); return;
+        R.i++; R.shown = false; R.py = false; R.cover = false; save(); refreshSheet(true); return;
       case 'zi-grade': hzStop();
+        R.done = R.done || {}; if (R.done[R.i]) { R.i++; R.shown = false; R.py = false; R.cover = false; refreshSheet(true); return; } R.done[R.i] = 1;
         var g = R.q[R.i], ok = v === '1'; ziGrade(g.k === 'wr' ? z.w : z.r, g.c, ok);
         if (!ok && z.r[g.c] && g.k !== 'wr') z.r[g.c].miss = (z.r[g.c].miss || 0) + 1;
         if (ok) R.got++; else { R.miss++; if (R.again.indexOf(g.c) < 0) { R.again.push(g.c); R.q.push({ k: g.k, c: g.c, again: true }); } }
-        R.i++; R.shown = false; save(); refreshSheet(true); return;
+        R.i++; R.shown = false; R.py = false; R.cover = false; save(); refreshSheet(true); return;
       case 'zi-pstart': ui.zi.place = { si: 0, phase: 'r' }; ziPlaceSem(ui.zi.place); refreshSheet(true); return;
       case 'zi-pshow': P.shown = true; if (P.phase === 'r') ziSpeakChar(P.items[P.i]); refreshSheet(); return;
       case 'zi-pans':
@@ -3164,7 +3234,10 @@
         if (P.i >= P.items.length) ziPlaceNext(P);
         save(); refreshSheet(true); return;
       case 'zi-pstop': if (P.phase === 'w') P.wStop = true; ziPlaceFinish(P); refreshSheet(true); return;
-      case 'zi-set': var p = v.split(':'); z[p[0]] = Math.max(0, Math.min(15, (z[p[0]] || 0) + (+p[1]))); save(); refreshSheet(); return;
+      case 'zi-useplan': var up = v.split(':'); z.nr = Math.min(30, +up[0]); z.nw = Math.min(30, +up[1]); save(); toast('Now ' + z.nr + ' to read and ' + z.nw + ' to write a day'); refreshSheet(); return;
+      case 'zi-p6': z.p6 = (ziP6(z) || new Date().getFullYear() + 5) + (+v); z.fin = null; save(); refreshSheet(); return;
+      case 'zi-fin': var fa = ziFin(z).split('-'), fm = +fa[0] * 12 + (+fa[1] - 1) + (+v); z.fin = Math.floor(fm / 12) + '-' + String(fm % 12 + 1).padStart(2, '0'); save(); refreshSheet(); return;
+      case 'zi-set': var p = v.split(':'); z[p[0]] = Math.max(0, Math.min(30, (z[p[0]] || 0) + (+p[1]))); save(); refreshSheet(); return;
       case 'zi-reset':
         if (ui.zi.reset !== v) { ui.zi.reset = v; refreshSheet(); return; }
         ui.zi.reset = false; ui.zi.run = null;
@@ -3172,13 +3245,14 @@
         ziState(); save(); toast(v === 'w' ? 'Writing progress cleared' : v === 'r' ? 'Reading and writing progress cleared' : '识字 progress cleared'); refreshSheet(); return;
       case 'zi-known':
         // Known already: tick it off, move the place in the list past it, and bring in the next new one instead.
-        hzStop(); var kq = R.q[R.i], O2 = ziOrder(z.list), day2 = ziDay(), bag = kq.k === 'wn' ? z.w : z.r, arr = kq.k === 'wn' ? O2.w : O2.r;
+        hzStop(); R.done = R.done || {}; if (R.done[R.i]) { R.i++; R.shown = false; R.py = false; R.cover = false; refreshSheet(true); return; } R.done[R.i] = 1;
+        var kq = R.q[R.i], O2 = ziOrder(z.list), day2 = ziDay(), bag = kq.k === 'wn' ? z.w : z.r, arr = kq.k === 'wn' ? O2.w : O2.r;
         bag[kq.c] = { b: 5, d: day2 + 5 + Math.floor(Math.random() * 30) }; if (kq.k === 'wn' && !z.r[kq.c]) z.r[kq.c] = { b: 5, d: day2 + 7 };
         if (kq.k === 'rn') z.rp = Math.max(z.rp, kq.x + 1); else z.wp = Math.max(z.wp, kq.x + 1);
         var queued = {}; R.q.forEach(function (x) { if (x.k === kq.k) queued[x.c] = 1; });
         var j = kq.x + 1; while (j < arr.length && (bag[arr[j].c] || queued[arr[j].c] || (kq.k === 'wn' && !z.r[arr[j].c] && !R.q.some(function (x) { return x.k === 'rn' && x.c === arr[j].c; })))) j++;
         if (j < arr.length) R.q.splice(R.i + 1, 0, { k: kq.k, c: arr[j].c, x: j }); else if (kq.k === 'rn') R.nNew--; else R.nWrite--;
-        R.skipped = (R.skipped || 0) + 1; R.i++; R.shown = false; save(); refreshSheet(true); return;
+        R.skipped = (R.skipped || 0) + 1; R.i++; R.shown = false; R.py = false; R.cover = false; save(); refreshSheet(true); return;
       case 'zi-tickall':
         var ta = v.split(':'), Ot = ziOrder(z.list), dayt = ziDay(), onlyW = ta[0] === 'w', sem = ta[1], all = ta[2] === '1';
         (onlyW ? Ot.w : Ot.r).forEach(function (x) {
@@ -3187,7 +3261,10 @@
           else { if (onlyW) delete z.w[x.c]; else { delete z.r[x.c]; delete z.w[x.c]; } }
         });
         save(); refreshSheet(); return;
-      case 'zi-back': hzStop(); ui.zi.run = null; refreshSheet(true); return;
+      case 'zi-back': hzStop(); if (R && R.i > 0) { R.i--; R.shown = true; R.py = true; R.cover = false; refreshSheet(true); } else { ui.zi.run = null; refreshSheet(true); } return;
+      case 'zi-py': if (R) { R.py = true; refreshSheet(); } return;
+      case 'zi-cover': hzStop(); if (R) { R.cover = !R.cover; refreshSheet(); } return;
+      case 'zi-speed': try { localStorage.setItem('zi-speed', v); } catch (e) {} refreshSheet(); return;
       case 'zi-mark': ui.zi.mark = v; refreshSheet(); return;
       case 'zi-tick':
         var tk = v.split(':'), tc = tk[1], day = ziDay(), soon = function () { return { b: 5, d: day + 5 + Math.floor(Math.random() * 30) }; };
