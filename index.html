@@ -81,6 +81,15 @@ button.rd-card:disabled{opacity:.18}
 .row.slipping{box-shadow:inset 4px 0 0 #d93025}.meta.slip{color:#b3261e;font-weight:700}
 .zi-card{text-align:center}.zi-c{font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC",serif;font-size:64px;line-height:1.2;display:block}.zi-c.big{font-size:110px}
 .zi-py{font-size:20px;margin:2px 0 8px;color:var(--muted)}.zi-words{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}.zi-words span{display:flex;flex-direction:column;align-items:center}.zi-words b{font-size:30px;font-weight:500;font-family:"Kaiti SC","STKaiti","KaiTi",serif}.zi-words i{font-style:normal;font-size:14px;color:var(--muted)}
+.tzg{display:flex;flex-wrap:wrap;gap:0;margin:8px 0 10px;padding:0 1.5px 1.5px 0}
+.tzg-c{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;font-style:normal;font-size:30px;font-family:"Kaiti SC","STKaiti","KaiTi",var(--f-zh),serif;color:var(--ink,#222);border:1.5px solid #d26a5c;margin:0 -1.5px -1.5px 0;box-sizing:border-box;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 0V100M0 50H100' stroke='%23e3a49a' stroke-width='1.2' stroke-dasharray='5 5' fill='none'/></svg>") center/100% 100% no-repeat;cursor:pointer;line-height:1}
+.tzg.big .tzg-c{width:56px;height:56px;font-size:40px}
+.tzg-c.p{align-items:flex-start;justify-content:flex-start;padding:2px 0 0 6px;font-size:24px;cursor:default}
+.tzg-c.bad{background-color:#ffd9d4;color:#b3261e;box-shadow:inset 0 0 0 2px #d62828}
+.tzg-br{flex-basis:100%;height:0;border:0}
+.cw-u.zh{font-family:var(--f-zh);font-size:20px;margin:0 1px}.cw-prev.zh{font-family:var(--f-zh);font-size:20px}
+.cw-zi{margin:10px 0 0;padding:10px;border:1px solid var(--line);border-radius:12px}
+.zh-tw{display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 4px;font-size:14px}.zh-tw b{font-family:var(--f-zh);font-size:18px}.zh-tw i{font-style:normal;color:var(--who)}
 .zi-words em{font-style:normal;font-size:12.5px;color:var(--muted);max-width:150px;text-align:center;line-height:1.25;margin-top:2px}
 .zi-covered{width:200px;height:200px;margin:0 auto;border:3px dashed #c0392b;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:44px;background:var(--card,#fff);text-align:center;padding:10px;box-sizing:border-box}
 .zi-covered .small{font-size:13px;line-height:1.3}
@@ -423,6 +432,7 @@ textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 <div id="app" class="wrap"><p class="empty">Loading your school day…</p></div>
 <script src="data/content.js"></script>
 <script src="data/books.js"></script>
+<script src="data/zhen.js"></script>
 <script src="data/reading.js"></script>
 <script src="data/zi.js"></script>
 <script src="data/news.js"></script>

@@ -106,10 +106,10 @@
   // ---------- bible ----------
   var EN_BOOKS = ['Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy', 'Joshua', 'Judges', 'Ruth', '1 Samuel', '2 Samuel', '1 Kings', '2 Kings', '1 Chronicles', '2 Chronicles', 'Ezra', 'Nehemiah', 'Esther', 'Job', 'Psalm', 'Proverbs', 'Ecclesiastes', 'Song of Solomon', 'Isaiah', 'Jeremiah', 'Lamentations', 'Ezekiel', 'Daniel', 'Hosea', 'Joel', 'Amos', 'Obadiah', 'Jonah', 'Micah', 'Nahum', 'Habakkuk', 'Zephaniah', 'Haggai', 'Zechariah', 'Malachi', 'Matthew', 'Mark', 'Luke', 'John', 'Acts', 'Romans', '1 Corinthians', '2 Corinthians', 'Galatians', 'Ephesians', 'Philippians', 'Colossians', '1 Thessalonians', '2 Thessalonians', '1 Timothy', '2 Timothy', 'Titus', 'Philemon', 'Hebrews', 'James', '1 Peter', '2 Peter', '1 John', '2 John', '3 John', 'Jude', 'Revelation'];
   var ZH_BOOKS = ['创世记', '出埃及记', '利未记', '民数记', '申命记', '约书亚记', '士师记', '路得记', '撒母耳记上', '撒母耳记下', '列王纪上', '列王纪下', '历代志上', '历代志下', '以斯拉记', '尼希米记', '以斯帖记', '约伯记', '诗篇', '箴言', '传道书', '雅歌', '以赛亚书', '耶利米书', '耶利米哀歌', '以西结书', '但以理书', '何西阿书', '约珥书', '阿摩司书', '俄巴底亚书', '约拿书', '弥迦书', '那鸿书', '哈巴谷书', '西番雅书', '哈该书', '撒迦利亚书', '玛拉基书', '马太福音', '马可福音', '路加福音', '约翰福音', '使徒行传', '罗马书', '哥林多前书', '哥林多后书', '加拉太书', '以弗所书', '腓立比书', '歌罗西书', '帖撒罗尼迦前书', '帖撒罗尼迦后书', '提摩太前书', '提摩太后书', '提多书', '腓利门书', '希伯来书', '雅各书', '彼得前书', '彼得后书', '约翰一书', '约翰二书', '约翰三书', '犹大书', '启示录'];
-  var bibles = {};
+  var bibles = {}, BIB = {};
   function loadBible(lang) {
     if (bibles[lang]) return bibles[lang];
-    bibles[lang] = fetch('data/' + (lang === 'zh' ? 'cuv' : 'kjv') + '.json').then(function (r) { if (!r.ok) throw new Error('missing'); return r.json(); });
+    bibles[lang] = fetch('data/' + (lang === 'zh' ? 'cuv' : 'kjv') + '.json').then(function (r) { if (!r.ok) throw new Error('missing'); return r.json(); }).then(function (d) { BIB[lang] = d; return d; });
     bibles[lang].catch(function () { delete bibles[lang]; });
     return bibles[lang];
   }
@@ -162,7 +162,7 @@
       if (!r) { el.innerHTML = '<p class="muted">Could not read that reference.</p>'; return; }
       loadBible(lang).then(function (bible) {
         var vs = passage(bible, r);
-        el.innerHTML = vs.length ? passageHTML(vs, lang, r.c2 !== r.c1) : '<p class="muted">No verses found.</p>';
+        el.innerHTML = vs.length ? passageHTML(vs, lang, r.c2 !== r.c1) + (el.hasAttribute('data-nocw') ? '' : '<div class="btns" style="margin-top:6px">' + cwBtn('bible:' + lang + ':' + el.getAttribute('data-ref'), lang === 'zh') + '</div>') : '<p class="muted">No verses found.</p>';
         applyBmk(root, ui.bmkJump);
       }).catch(function () { el.innerHTML = '<p class="muted">The Bible text could not load. Open the app once with internet so it can be saved.</p>'; });
     });
@@ -755,7 +755,7 @@
     var body = '<div class="card"><div class="kicker">' + esc(CH.poet) + ' · ' + esc(CH.years) + ' · poem ' + (i + 1) + ' of ' + CH.poems.length + '</div>' +
       '<div class="zh-line"><div class="py">' + esc(poem.py) + '</div><div class="hz" style="font-size:34px;font-weight:700">' + esc(poem.title) + '</div><div class="en">' + esc(poem.en) + '</div></div>' +
       poem.lines.map(function (l) { return '<div class="zh-line"><div class="py">' + esc(l[1]) + '</div><div class="hz">' + esc(l[0]) + '</div>' + (showEn ? '<div class="en">' + esc(l[2]) + '</div>' : '') + '</div>'; }).join('') +
-      '<div class="btns" style="margin-top:10px"><button class="btn ghost small" data-act="togglezhen">' + (showEn ? 'Hide' : 'Show') + ' line-by-line English</button></div></div>' +
+      '<div class="btns" style="margin-top:10px"><button class="btn ghost small" data-act="togglezhen">' + (showEn ? 'Hide' : 'Show') + ' line-by-line English</button>' + cwBtn('tang:' + i, true) + '</div></div>' +
       '<div class="card"><h3>What it means</h3><p style="margin:0">' + esc(poem.meaning) + '</p></div>' +
       '<div class="nav"><button class="btn ghost small" data-act="ptr" data-k="chinese" data-d="-1">‹ Previous poem</button><button class="btn small" data-act="ptr" data-k="chinese" data-d="1">Learned it · next poem ›</button></div>' +
       '<div class="btns">' + tickButton(tickId, 'Done today', 'We read our 唐诗') + '</div>' +
@@ -955,35 +955,56 @@
       if (p[0] === 'book') { var B = BK[p[1]], it = B.items[+p[2]]; out.title = B.book + ' · ' + it.title; it.blocks.forEach(function (b) { var t = cwBlocksText(b); if (t) out.paras.push({ t: t, verse: b.verse != null }); }); }
       else if (p[0] === 'tale') { var B2 = BK[p[1]], P = partsOf(p[1], +p[2])[+p[3]]; out.title = B2.book + ' · ' + B2.items[+p[2]].title; P.blocks.forEach(function (b) { var t = cwBlocksText(b); if (t) out.paras.push({ t: t, verse: b.verse != null }); }); }
       else if (p[0] === 'read') { var R = C.readings[p[1]], ti = R.contents[+p[2]], ch = R.chapters[ti]; out.title = R.book + ' · ' + ti; ch.text.split(/\n\s*\n/).forEach(function (t) { if (t.trim()) out.paras.push({ t: t.trim() }); }); }
+      else if (p[0] === 'zhs') { var BZ = BK[p[1]], fz = BZ.items[+p[2]], part = p[3] === 'orig' ? fz.orig : fz.bai; out.title = BZ.label + ' · ' + fz.title + (p[3] === 'orig' ? ' · 原文' : ''); part.forEach(function (para) { out.paras.push({ t: para.map(function (x) { return x[0]; }).join('') }); }); }
+      else if (p[0] === 'bible') { var rr = parseRef(p.slice(2).join(':')), bb = BIB[p[1]]; out.title = rr ? refLabel(rr, p[1]) : ''; if (rr && bb) passage(bb, rr).forEach(function (x) { out.paras.push({ t: x.t }); }); else loadBible(p[1]).then(function () { refreshSheet(); }); }
+      else if (p[0] === 'tang') { var CP = C.chinese.poems[+p[1]]; out.title = '唐诗 · ' + CP.title; out.verse = true; out.paras.push({ t: CP.lines.map(function (l) { return l[0]; }).join('\n'), verse: true }); }
+      else if (p[0] === 'rec') { var rc = reciteList(p[1], p[2]).filter(function (x) { return x.id === p.slice(3).join(':'); })[0]; if (rc) { out.title = rc.title; out.verse = true; cwRecText(rc).split(/\n\s*\n/).forEach(function (t) { if (t.trim()) out.paras.push({ t: t.trim(), verse: true }); }); } }
       else if (p[0] === 'poem') { var Q = C.poets[p[1]], poem = Q.poems[+p[2]]; out.title = Q.poet + ' · ' + poem.title; out.verse = true; poem.text.split(/\n\s*\n/).forEach(function (t) { out.paras.push({ t: t, verse: true }); }); }
     } catch (e) {}
+    out.zh = out.paras.some(function (x) { return /[\u4e00-\u9fff]/.test(x.t); });
+    out.paras.forEach(function (x) { x.zh = out.zh; });
     return out;
   }
+  // The words of a recitation piece, for picking lines to copy.
+  function cwRecText(r) {
+    try {
+      if (r.poem) { var P = C.poets[r.poem[0]]; var po = P.poems.filter(function (q) { return q.title === r.poem[1]; })[0]; return po ? po.text : ''; }
+      if (r.hymn) return C.hymnText[r.hymn].text;
+      if (r.hymnZh) return C.hymnTextZh[r.hymnZh].text;
+      if (r.cpoem) { var cp = C.chinese.poems.filter(function (q) { return q.title === r.cpoem; })[0]; return cp ? cp.lines.map(function (l) { return l[0]; }).join('\n') : ''; }
+      if (r.ruby) return r.ruby.map(function (v) { return v[1].map(function (x) { return x[0]; }).join(''); }).join('\n');
+    } catch (e) {}
+    return '';
+  }
   function cwUnits(para) {
+    // Chinese: each phrase up to a comma or full stop can be picked on its own.
+    if (para.zh && !para.verse) { var mz = para.t.match(/[^，。！？；：]+[，。！？；：]*[”’」』）]*/g) || [para.t]; return mz.map(function (x) { return x.trim(); }).filter(Boolean); }
     if (para.verse) return para.t.split('\n').filter(function (l) { return l.trim(); });
     var m = para.t.match(/[^.!?]+(?:[.!?]+["'’”)\]]*|$)\s*/g) || [para.t];
     return m.map(function (x) { return x.trim(); }).filter(Boolean);
   }
-  function cwBtn(src) { return '<button class="btn ghost small" data-act="cwpickopen" data-v="' + esc(src) + '">✒️ Keep a passage for copywork or dictation</button>'; }
+  function cwBtn(src, zh) { return '<button class="btn ghost small" data-act="cwpickopen" data-v="' + esc(src) + '">✒️ ' + (zh ? '选句子 · Keep phrases for 抄写 or 听写' : 'Keep a passage for copywork or dictation') + '</button>'; }
   // A passage with no words can be left behind when it is removed on one tablet while another tablet still changes it
   // (for example "Do this one next"): syncing then keeps that one change and nothing else. Such leftovers are never shown.
   function cwOK(x) { return !!(x && typeof x.t === 'string' && x.t.trim() && x.t.trim() !== 'undefined'); }
   function cwState(who) { S.cw = S.cw || {}; var z = S.cw[who] || (S.cw[who] = {}); z.b = z.b || {}; z.log = z.log || {}; return z; }
-  function dcState() { S.dc = S.dc || {}; var z = S.dc.emma || (S.dc.emma = {}); z.b = z.b || {}; z.st = z.st || {}; z.log = z.log || {}; z.sw = z.sw || {}; z.opt = z.opt || {}; return z; }
+  function dcState(zh) { S.dc = S.dc || {}; var nm = zh ? 'emmaZ' : 'emma', z = S.dc[nm] || (S.dc[nm] = {}); z.b = z.b || {}; z.st = z.st || {}; z.log = z.log || {}; z.sw = z.sw || {}; z.opt = z.opt || {}; return z; }
   function bankList(b, all) { return Object.keys(b).filter(function (id) { return cwOK(b[id]); }).map(function (id) { return { id: id, t: b[id].t, s: b[id].s, a: b[id].a, done: b[id].done, o: b[id].o }; }).filter(function (x) { return all || !x.done; }).sort(function (x, y) { return (x.o != null ? x.o : x.a) - (y.o != null ? y.o : y.a); }); }
   function cwPickSheet(src) {
     var S0 = cwSource(src), sel = (ui.cwSel && ui.cwSel.src === src) ? ui.cwSel.sel : {};
     var picked = [];
-    var body = '<p class="small muted" style="margin:0">Tap the sentences you want' + (S0.verse ? ' (or the lines of verse)' : '') + '. Choose a few that are beautifully written, or that you love.</p><div class="card"><div class="kicker">' + esc(S0.title) + '</div>' +
+    var body = '<p class="small muted" style="margin:0">' + (S0.zh ? '点你要的句子或短语。Tap the phrases or sentences you want; each one stops at a comma or full stop.' : 'Tap the sentences you want' + (S0.verse ? ' (or the lines of verse)' : '') + '.') + ' Choose a few that are beautifully written, or that you love.</p><div class="card"><div class="kicker">' + esc(S0.title) + '</div>' +
+      (S0.zh || !S0.paras.length ? '' : '') + (!S0.paras.length ? '<p class="small muted">Loading…</p>' : '') +
       S0.paras.map(function (para, pi) {
         return '<p class="cw-pp' + (para.verse ? ' verse' : '') + '">' + cwUnits(para).map(function (u, ui2) {
-          var k = pi + '.' + ui2, on = !!sel[k]; if (on) picked.push({ k: k, u: u, verse: para.verse, pi: pi });
-          return '<span class="cw-u' + (on ? ' on' : '') + '" data-act="cwsel" data-v="' + k + '">' + esc(u) + '</span>' + (para.verse ? '<br>' : ' ');
+          var k = pi + '.' + ui2, on = !!sel[k]; if (on) picked.push({ k: k, u: u, verse: para.verse, zh: para.zh, pi: pi });
+          return '<span class="cw-u' + (on ? ' on' : '') + (para.zh ? ' zh' : '') + '" data-act="cwsel" data-v="' + k + '">' + esc(u) + '</span>' + (para.verse ? '<br>' : para.zh ? '' : ' ');
         }).join('') + '</p>';
       }).join('') + '</div>';
-    var text = cwJoin(picked), words = text ? text.split(/\s+/).length : 0;
-    body += '<div class="card cw-sticky"><div class="kicker">Your passage · ' + words + ' words</div>' + (text ? '<p class="cw-prev">' + esc(text) + '</p>' : '<p class="small muted" style="margin:0">Nothing chosen yet.</p>') +
-      (text ? '<div class="btns"><button class="btn small" data-act="cwadd" data-v="copy:emma">Add to Emma’s copywork</button><button class="btn small" data-act="cwadd" data-v="copy:emily">Add to Emily’s copywork</button><button class="btn small" data-act="cwadd" data-v="dict:emma">Add to Emma’s dictation</button><button class="btn ghost small" data-act="cwclear">Clear</button></div>' : '') +
+    var text = cwJoin(picked), words = text ? (S0.zh ? text.replace(/[^\u4e00-\u9fff]/g, '').length : text.split(/\s+/).length) : 0;
+    body += '<div class="card cw-sticky"><div class="kicker">' + (S0.zh ? '你选的 · ' + words + ' 个字' : 'Your passage · ' + words + ' words') + '</div>' + (text ? '<p class="cw-prev' + (S0.zh ? ' zh' : '') + '">' + esc(text) + '</p>' : '<p class="small muted" style="margin:0">Nothing chosen yet.</p>') +
+      (text ? '<div class="btns">' + (S0.zh ? '<button class="btn small" data-act="cwadd" data-v="copy:emmaZ">Emma 的抄写</button><button class="btn small" data-act="cwadd" data-v="copy:emilyZ">Emily 的抄写</button><button class="btn small" data-act="cwadd" data-v="dict:emmaZ">Emma 的听写</button>'
+        : '<button class="btn small" data-act="cwadd" data-v="copy:emma">Add to Emma’s copywork</button><button class="btn small" data-act="cwadd" data-v="copy:emily">Add to Emily’s copywork</button><button class="btn small" data-act="cwadd" data-v="dict:emma">Add to Emma’s dictation</button>') + '<button class="btn ghost small" data-act="cwclear">Clear</button></div>' : '') +
       '<p class="small muted" style="margin:6px 0 0">A copywork passage can be a sentence or two, or a verse. For dictation, a paragraph is about right.</p></div>';
     if (ui.cwBack) body += '<div class="btns"><button class="btn ghost small" data-act="cwback">‹ Back to the reading</button></div>';
     return { title: 'Keep a passage', who: 'together', body: body };
@@ -992,18 +1013,37 @@
     picked.sort(function (a, b) { var x = a.k.split('.'), y = b.k.split('.'); return (+x[0] - +y[0]) || (+x[1] - +y[1]); });
     var out = '', lastP = null;
     picked = picked.filter(function (p) { return p.u && String(p.u).trim(); });
-    picked.forEach(function (p) { if (out) out += p.verse ? (p.pi !== lastP ? '\n\n' : '\n') : (p.pi !== lastP ? '\n\n' : ' '); out += p.u; lastP = p.pi; });
+    picked.forEach(function (p) { if (out) out += p.verse ? (p.pi !== lastP ? '\n\n' : '\n') : (p.pi !== lastP ? '\n\n' : (p.zh ? '' : ' ')); out += p.u; lastP = p.pi; });
     return out;
   }
   function cwAddTo(dest) {
     if (!ui.cwSel) return;
     var S0 = cwSource(ui.cwSel.src), picked = [];
-    Object.keys(ui.cwSel.sel).forEach(function (k) { var a = k.split('.'), para = S0.paras[+a[0]]; if (para) picked.push({ k: k, u: cwUnits(para)[+a[1]], verse: para.verse, pi: +a[0] }); });
+    Object.keys(ui.cwSel.sel).forEach(function (k) { var a = k.split('.'), para = S0.paras[+a[0]]; if (para) picked.push({ k: k, u: cwUnits(para)[+a[1]], verse: para.verse, zh: para.zh, pi: +a[0] }); });
     var text = cwJoin(picked); if (!text || !text.trim()) { toast('Choose a sentence first'); return; }
-    var d = dest.split(':'), z = d[0] === 'dict' ? dcState() : cwState(d[1]), id = 'p' + Date.now();
+    var d = dest.split(':'), zh = /Z$/.test(d[1]), z = d[0] === 'dict' ? dcState(zh) : cwState(d[1]), id = 'p' + Date.now();
     z.b[id] = { t: text, s: S0.title, a: Date.now() }; save();
-    ui.cwSel = null; toast(d[0] === 'dict' ? 'Added to Emma’s dictation' : 'Added to ' + (d[1] === 'emma' ? 'Emma' : 'Emily') + '’s copywork'); refreshSheet();
+    ui.cwSel = null; toast(d[0] === 'dict' ? (zh ? '加到 Emma 的听写了' : 'Added to Emma’s dictation') : zh ? '加到 ' + (/^emma/.test(d[1]) ? 'Emma' : 'Emily') + ' 的抄写了' : 'Added to ' + (d[1] === 'emma' ? 'Emma' : 'Emily') + '’s copywork'); refreshSheet();
   }
+  // 田字格: one box per character, with the dashed cross; punctuation gets its own box, as in a Chinese exercise book.
+  // act: tapping a box sends act with its index; marks: {index: class}.
+  function tzgHTML(text, act, marks, big) {
+    var i = -1;
+    return '<div class="tzg' + (big ? ' big' : '') + '">' + Array.prototype.map.call(String(text), function (ch) {
+      i++;
+      if (ch === '\n') return '<span class="tzg-br"></span>';
+      if (/\s/.test(ch)) return '';
+      var hz = /[\u3400-\u9fff]/.test(ch), cls = (hz ? '' : ' p') + (marks && marks[i] ? ' ' + marks[i] : '');
+      return '<i class="tzg-c' + cls + '"' + (act && hz ? ' data-act="' + act + '" data-v="' + i + '"' : '') + '>' + esc(ch) + '</i>';
+    }).join('') + '</div>';
+  }
+  // Watching a character's strokes inside copywork or dictation.
+  function cwZiBox(c) {
+    if (!c) return '';
+    if (!HZ[c]) { hzLoad(c, function () { refreshSheet(); }); return '<p class="small muted">Loading ' + esc(c) + '…</p>'; }
+    return '<div class="cw-zi">' + ziWriteHTML(c) + '<div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="cwzi" data-v="">Close</button></div></div>';
+  }
+  var CWZ_CHECKS = [['strokes', '每一笔都写对了 · every stroke is right'], ['box', '字在格子中间，大小一样 · each character sits in the middle of its box, all the same size'], ['punct', '标点也写了 · the punctuation is there too'], ['neat', '写得工工整整 · neat and careful']];
   // Words as tappable spans; punctuation stays outside the tap.
   function cwWords(text, act, marks) {
     // Words become tappable; everything else (spaces, punctuation, line breaks) is kept as it is.
@@ -1018,10 +1058,26 @@
     return '<div class="cw-focus"><div class="cw-fw">' + esc(w) + '</div><p class="small" style="margin:6px 0">Look at it until you can see it with your eyes shut. Then shut your eyes and see it.</p><div class="btns" style="justify-content:center"><button class="btn small" data-act="' + act + '">I can see it ✓</button></div></div>';
   }
   var CW_CHECKS = [['words', 'Is every word there, spelt just as it is in the book?'], ['marks', 'Are the capitals, commas and full stops all in their places?'], ['line', 'Do your letters sit on the line, tall letters tall and small letters small?'], ['space', 'Are the spaces between your words even?']];
-  function copySheet(who, tickId) {
-    var z = cwState(who), L = bankList(z.b), tab = ui.cwTab || 'today', name = who === 'emma' ? 'Emma' : 'Emily';
-    var body = '<div class="seg" role="group" style="margin-bottom:10px">' + [['today', 'Today'], ['bank', 'Passages (' + L.length + ')'], ['past', 'My copywork']].map(function (t) { return '<button data-act="cwtab" data-v="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    if (tab === 'today') {
+  function copySheet(who0, tickId) {
+    var zh = ui.cwLang === 'zh', who = who0 + (zh ? 'Z' : '');
+    var z = cwState(who), L = bankList(z.b), tab = ui.cwTab || 'today', name = who0 === 'emma' ? 'Emma' : 'Emily';
+    var body = '<div class="seg" role="group" style="margin-bottom:8px">' + [['en', 'English'], ['zh', '中文抄写']].map(function (t) { return '<button data-act="cwlang" data-v="' + t[0] + '" aria-pressed="' + ((zh ? 'zh' : 'en') === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="seg" role="group" style="margin-bottom:10px">' + [['today', 'Today'], ['bank', 'Passages (' + L.length + ')'], ['past', 'My copywork']].map(function (t) { return '<button data-act="cwtab" data-v="' + t[0] + '" aria-pressed="' + (tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (tab === 'today' && zh) {
+      var PZ = L[0];
+      if (!PZ) body += '<div class="card"><h3>还没有句子 · No passage yet</h3><p style="margin:0">打开一个中文故事、圣经、诗或背诵的内容，点 <b>✒️ 选句子</b>，选一两句你喜欢的。Open a Chinese story, the Chinese Bible, a poem or a recitation piece, tap <b>✒️ 选句子</b>, and choose a phrase or two you love.</p></div>';
+      else {
+        var drz = ui.cwDraft && ui.cwDraft.id === PZ.id && ui.cwDraft.who === who ? ui.cwDraft : (ui.cwDraft = { id: PZ.id, who: who, chk: {}, best: null, care: null });
+        body += '<div class="card"><div class="kicker">' + esc(PZ.s) + '</div>' + tzgHTML(PZ.t, 'cwzit', null, who0 === 'emily') + cwZiBox(ui.cwZi) + '</div>' +
+          '<div class="card"><h3 style="margin-top:0">1. 看 · Look</h3><p style="margin:0">先读一遍。哪个字不会写，点一下，看它的笔顺。Read it aloud. Tap any character you are not sure how to write to watch its strokes.</p>' +
+          '<h3>2. 写 · Write</h3><p style="margin:0">在田字格本子上，一格写一个字，标点也占一格。慢慢写，写得工整。In your 田字格 book: one character to a box, and each punctuation mark gets its own box too. Slowly and neatly.</p>' +
+          '<h3>3. 对一对 · Check your own work</h3><p style="margin:0 0 8px">把本子放在旁边，一个字一个字地对。Put your book beside it and check it character by character.</p>' +
+          CWZ_CHECKS.map(function (c) { var v = drz.chk[c[0]]; return '<div class="cw-chk"><span>' + esc(c[1]) + '</span><span class="seg"><button data-act="cwchk" data-v="' + c[0] + ':y" aria-pressed="' + (v === 'y') + '">Yes</button><button data-act="cwchk" data-v="' + c[0] + ':n" aria-pressed="' + (v === 'n') + '">Not yet</button></span></div>'; }).join('') +
+          '<textarea id="cwnote" rows="2" style="width:100%;margin-top:8px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)" placeholder="我写得好的地方，下次要注意的地方 · What I did well, and what I will do better">' + esc(drz.note || '') + '</textarea>' +
+          '<div class="btns" style="margin-top:8px;align-items:center"><label class="btn ghost small" style="cursor:pointer">📷 Photo of my page<input type="file" id="cwphoto" accept="image/*" capture="environment" style="display:none"></label>' + (ui.cwPhotoUrl ? '<img src="' + ui.cwPhotoUrl + '" alt="Photo of the page" class="cw-thumb">' : '') + '</div>' +
+          '<div class="btns" style="margin-top:10px"><button class="btn small" data-act="cwsave" data-v="' + who + ':done">Save · 抄完了</button><button class="btn ghost small" data-act="cwsave" data-v="' + who + ':more">Save · 明天接着抄</button></div></div>';
+      }
+    } else if (tab === 'today') {
       var P = L[0];
       if (!P) body += '<div class="card"><h3>No passage yet</h3><p style="margin:0">Open one of your readings (a fable, a tale, a poem, a chapter) and tap <b>✒️ Keep a passage</b> under it. Choose a sentence or two that you love, and add it to ' + name + '’s copywork.</p></div>';
       else {
@@ -1040,19 +1096,19 @@
       }
     } else if (tab === 'bank') {
       body += '<p class="small muted" style="margin:0 0 8px">The first passage is today’s. Add passages with <b>✒️ Keep a passage</b> under any reading.</p>' + (L.length ? '<ul class="list">' + L.map(function (x, i) {
-        return '<li style="display:block"><div class="small muted">' + esc(x.s) + '</div><p style="margin:4px 0;white-space:pre-line">' + esc(x.t) + '</p><div class="btns">' + (i ? '<button class="btn ghost small" data-act="cwfirst" data-v="' + who + ':' + x.id + '">Do this one next</button>' : '<span class="small">Today’s</span>') + '<button class="btn ghost small" data-act="cwrm" data-v="' + who + ':' + x.id + '">' + (ui.cwRm === x.id ? 'Tap again to remove' : 'Remove') + '</button></div></li>';
+        return '<li style="display:block"><div class="small muted">' + esc(x.s) + '</div><p style="margin:4px 0;white-space:pre-line' + (zh ? ';font-family:var(--f-zh);font-size:20px' : '') + '">' + esc(x.t) + '</p><div class="btns">' + (i ? '<button class="btn ghost small" data-act="cwfirst" data-v="' + who + ':' + x.id + '">Do this one next</button>' : '<span class="small">Today’s</span>') + '<button class="btn ghost small" data-act="cwrm" data-v="' + who + ':' + x.id + '">' + (ui.cwRm === x.id ? 'Tap again to remove' : 'Remove') + '</button></div></li>';
       }).join('') + '</ul>' : '<p class="empty">No passages waiting.</p>');
     } else {
       var keys = Object.keys(z.log).sort().reverse();
       body += keys.length ? '<ul class="list">' + keys.map(function (k) {
-        var e = z.log[k], P2 = z.b[e.id] || {}, ok = CW_CHECKS.filter(function (c) { return e.chk && e.chk[c[0]] === 'y'; }).length;
+        var e = z.log[k], P2 = z.b[e.id] || {}, ok = (zh ? CWZ_CHECKS : CW_CHECKS).filter(function (c) { return e.chk && e.chk[c[0]] === 'y'; }).length;
         return '<li style="display:block"><div class="nav"><span class="small"><b>' + esc(fmtDate(e.d)) + '</b> · ' + (e.fin ? 'finished the passage' : 'part of the passage') + ' · ' + ok + ' of 4 checks “yes”</span></div><p class="small" style="margin:4px 0;white-space:pre-line">' + esc((P2.t || '').slice(0, 140)) + ((P2.t || '').length > 140 ? '…' : '') + '</p>' +
           (e.best || e.care ? '<p class="small" style="margin:0">' + (e.best ? '⭐ ' + esc(e.best) : '') + (e.best && e.care ? ' · ' : '') + (e.care ? '🔁 ' + esc(e.care) : '') + '</p>' : '') + (e.note ? '<p class="small" style="margin:4px 0 0;font-style:italic">' + esc(e.note) + '</p>' : '') + (e.ph ? cwPhoto(who, k, e.ph) : '') + '</li>';
       }).join('') + '</ul>' : '<p class="empty">Nothing yet.</p>';
     }
     if (tickId) body += '<div class="btns">' + tickButton(tickId, 'Copywork done', 'I did my copywork') + '</div>';
     body += '<p class="small muted">Charlotte Mason, Home Education, Part V: copying from a book, done slowly and beautifully; the child keeps the verses she loves best.</p>';
-    return { title: 'Copywork · ' + name, who: who, body: body };
+    return { title: (zh ? '中文抄写 · ' : 'Copywork · ') + name, who: who0, body: body };
   }
   var cwPhUrl = {};
   function cwPhoto(who, k, ent) {
@@ -1182,6 +1238,9 @@
       case 'cwadd': cwAddTo(v); break;
       case 'cwback': if (ui.cwBack) { var bk = ui.cwBack; ui.cwBack = null; openSheet(bk.name, bk.arg); } break;
       case 'cwtab': ui.cwTab = v; refreshSheet(true); break;
+      case 'cwlang': ui.cwLang = v; ui.cwDraft = null; ui.cwZi = null; refreshSheet(true); break;
+      case 'cwzit': (function () { var t = el && el.textContent; ui.cwZi = ui.cwZi === t ? null : t; refreshSheet(); })(); break;
+      case 'cwzi': ui.cwZi = v || null; hzStop(); refreshSheet(); break;
       case 'cwword': if (ui.cwMode && ui.cwDraft) { ui.cwDraft[ui.cwMode] = v; ui.cwMode = null; } else ui.cwFocus = v; refreshSheet(); break;
       case 'cwfocusoff': ui.cwFocus = null; refreshSheet(); break;
       case 'cwchk': a = v.split(':'); if (ui.cwDraft) { ui.cwDraft.chk[a[0]] = ui.cwDraft.chk[a[0]] === a[1] ? null : a[1]; } refreshSheet(); break;
@@ -1393,7 +1452,7 @@
       var st = S.recite[r.id] || {}; var isOpen = open[r.id];
       body += '<div class="card"><div class="nav"><div style="min-width:0"><h3 style="margin:0">' + (st.known ? '⭐ ' : '') + esc(r.title) + '</h3>' + (r.by ? '<span class="small muted">' + esc(r.by) + '</span>' : '') + '<div class="small muted">Practised ' + (st.count || 0) + ' time' + ((st.count || 0) === 1 ? '' : 's') + '</div></div>' +
         '<button class="btn ghost small" data-act="reciteopen" data-v="' + r.id + '">' + (isOpen ? 'Hide words' : 'Show words') + '</button></div>' +
-        (isOpen ? reciteText(r, who) : '') +
+        (isOpen ? reciteText(r, who) + (r.ref ? '' : '<div class="btns" style="margin-top:6px">' + cwBtn('rec:' + who + ':' + lang + ':' + r.id, zh) + '</div>') : '') +
         '<div class="btns" style="margin-top:10px"><button class="btn small" data-act="recitepractise" data-v="' + r.id + '">Practised ✓</button><button class="btn ghost small" data-act="reciteknown" data-v="' + r.id + '">' + (st.known ? 'Remove star' : 'I know it by heart ⭐') + '</button></div>' +
         (isOpen || idx === 0 ? recBox('recite:' + who + ':' + (zh ? 'zh' : 'en') + ':' + r.id, zh ? '录音 · Record your recitation' : 'Record your recitation') : '') + '</div>';
     });
@@ -1408,7 +1467,7 @@
     var st = S.recite[r.id] || {}; var zh = lang === 'zh';
     var body = '<p class="small muted" style="margin:0">' + (zh ? '今天背这一首。' : '') + 'Say it once, carefully. Tap "Practised" when you have, and give it a star once you can say it all by heart.</p>' +
       '<div class="card"><h3 style="margin:0">' + (st.known ? '⭐ ' : '') + esc(r.title) + '</h3>' + (r.by ? '<span class="small muted">' + esc(r.by) + '</span>' : '') +
-      '<div class="small muted">Practised ' + (st.count || 0) + ' time' + ((st.count || 0) === 1 ? '' : 's') + '</div>' + reciteText(r, who) +
+      '<div class="small muted">Practised ' + (st.count || 0) + ' time' + ((st.count || 0) === 1 ? '' : 's') + '</div>' + reciteText(r, who) + (r.ref ? '' : '<div class="btns" style="margin-top:6px">' + cwBtn('rec:' + who + ':' + lang + ':' + r.id, zh) + '</div>') +
       '<div class="btns" style="margin-top:10px"><button class="btn small" data-act="recitepractise" data-v="' + r.id + '">Practised ✓</button><button class="btn ghost small" data-act="reciteknown" data-v="' + r.id + '">' + (st.known ? 'Remove star' : 'I know it by heart ⭐') + '</button></div>' +
       recBox('recite:' + who + ':' + (zh ? 'zh' : 'en') + ':' + r.id, zh ? '录音 · Record your recitation' : 'Record your recitation') + '</div>';
     var lid = (zh ? 'lrz_' : 'lre_') + r.id, cdx = cur();
@@ -1881,11 +1940,12 @@
     return s.list.length ? { i: s.list[s.list.length - 1], p: partsOf(key, s.list[s.list.length - 1]).length - 1, allDone: true } : null;
   }
   function storyReadCount(key, i) { var s = selState(key), P = partsOf(key, i), n = 0; for (var q = 0; q < P.length; q++) if (s.read[i + ':' + q]) n++; return n; }
+  function zhEnT(key, t) { var z = (window.ZHEN || {})[String(key).replace(/E$/, '') + ':' + t]; return z && z.t ? z.t : ''; }
   function bookPeek(key) {
     if (key === 'fables') key = 'aesop';
     var B = BK[key]; if (!B) return '';
     if (PICKED[key]) { var c = selCurrent(key, true); if (!c) return 'Choose the tales to read'; if (c.allDone) return 'All chosen tales read · choose more'; var P = partsOf(key, c.i); return B.items[c.i].title + (P.length > 1 ? ' · part ' + (c.p + 1) + ' of ' + P.length : ''); }
-    return B.items[bookIndex(key)].title;
+    var t0 = B.items[bookIndex(key)].title, e0 = zhEnT(key, t0); return t0 + (e0 ? ' · ' + e0 : '');
   }
   function blockHTML(b) {
     if (b.p != null) return '<p style="margin:0">' + esc(b.p) + '</p>';
@@ -1903,7 +1963,7 @@
       '<div class="nav"><button class="btn ghost small" data-act="bookstep" data-k="' + key + '" data-d="-1"' + (i === 0 ? ' disabled' : '') + '>' + (ZH_BOOK.test(key) ? '‹ 上一篇' : '‹ Previous') + '</button>' +
       '<button class="btn small" data-act="bookstep" data-k="' + key + '" data-d="1"' + (i >= B.items.length - 1 ? ' disabled' : '') + '>' + (ZH_BOOK.test(key) ? '下一篇 ›' : 'Next ' + esc(u) + ' ›') + '</button></div>' +
       '<details class="card"' + (ui.bookListOpen === key ? ' open' : '') + '><summary style="cursor:pointer;font-weight:800" data-act="booklist" data-k="' + key + '">All ' + B.items.length + ' in this book · ' + nRead + ' read · jump to one</summary><p class="small muted" style="margin:6px 0 0">“Read up to here” ticks that ' + esc(u) + ' and every one before it.</p><ol class="list" style="margin-top:10px">' +
-      B.items.map(function (it, k) { var r = !!rm[k]; return '<li class="' + (k === i ? 'cur' : '') + '"><span>' + (r ? '<b style="color:var(--who)">✓</b> ' : '') + (k + 1) + '. ' + esc(it.title) + '</span><span class="btns" style="flex:none"><button class="btn ghost small" data-act="bookupto" data-k="' + key + '" data-v="' + k + '">Read up to here</button><button class="btn ghost small" data-act="bookread" data-in="list" data-k="' + key + '" data-v="' + k + '" aria-pressed="' + r + '">' + (r ? 'Unmark' : 'Mark read') + '</button><button class="btn ghost small" data-act="bookgo" data-k="' + key + '" data-v="' + k + '">' + (k === i ? 'Reading' : 'Go') + '</button></span></li>'; }).join('') +
+      B.items.map(function (it, k) { var r = !!rm[k]; return '<li class="' + (k === i ? 'cur' : '') + '"><span>' + (r ? '<b style="color:var(--who)">✓</b> ' : '') + (k + 1) + '. ' + esc(it.title) + (zhEnT(key, it.title) ? ' <span class="small muted">' + esc(zhEnT(key, it.title)) + '</span>' : '') + '</span><span class="btns" style="flex:none"><button class="btn ghost small" data-act="bookupto" data-k="' + key + '" data-v="' + k + '">Read up to here</button><button class="btn ghost small" data-act="bookread" data-in="list" data-k="' + key + '" data-v="' + k + '" aria-pressed="' + r + '">' + (r ? 'Unmark' : 'Mark read') + '</button><button class="btn ghost small" data-act="bookgo" data-k="' + key + '" data-v="' + k + '">' + (k === i ? 'Reading' : 'Go') + '</button></span></li>'; }).join('') +
       '</ol></details>';
   }
   function englishBookBody(key) {
@@ -1948,19 +2008,23 @@
     var self = /E$/.test(key), B = BK[key]; var i = bookIndex(key); var f = B.items[i]; var r = readMap(key)[i];
     var pyOff = self && S.ptr.zhE_nopy;
     var en = f.en || (/^zh/.test(key) ? ZH_EN[i] : '');
+    var ZE = (window.ZHEN || {})[key.replace(/E$/, '') + ':' + f.title] || {};
     var body = '<div class="card"><div class="kicker">' + esc(B.label) + ' · 第 ' + (i + 1) + ' 篇，共 ' + B.items.length + ' 篇 · ' + esc(f.src) + (r ? ' · ✓ 读过了' : '') + '</div>' +
       '<div class="zh-line" style="margin:6px 0 2px"><div class="py">' + esc(f.py) + '</div><div class="hz" style="font-size:32px;font-weight:700">' + esc(f.title) + '</div></div>' +
+      (ZE.t ? '<p style="margin:2px 0 4px;font-size:18px"><b>' + esc(ZE.t) + '</b></p>' : '') +
+      (ZE.tw && ZE.tw.length ? '<p class="zh-tw">' + ZE.tw.map(function (w) { return '<span><b>' + esc(w[0]) + '</b> <i>' + esc(w[1]) + '</i> ' + esc(w[2]) + '</span>'; }).join('') + '</p>' : '') +
       (f.ctx ? '<p class="small muted" style="margin:4px 0 0">' + esc(f.ctx) + '</p>' : '') + '</div>';
     if (f.pic) body += '<figure class="pic bpic card" style="margin:0"><img src="' + esc(f.pic.img) + '" alt="' + esc(f.title) + '" loading="lazy" data-act="zoompic" data-fallback="这张图没有加载出来。"><figcaption class="small muted" style="margin-top:6px">' + esc(f.pic.credit) + '</figcaption></figure>';
     body += '<div class="card"><div class="kicker">白话 · ' + (self ? '自己读' : '读给孩子听') + '</div>' +
       (self ? '<div class="btns" style="margin:4px 0 8px"><button class="btn ghost small" data-act="zhpy">' + (pyOff ? '显示拼音 · show pinyin' : '隐藏拼音 · hide pinyin') + '</button>' + (pyOff ? '<span class="small muted">点一个字，看它的拼音。</span>' : '') + '</div>' : '') +
       '<div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.bai.map(zhPara).join('') + '</div>' +
       '<p class="small muted" style="margin:4px 0 0">白话是Claude根据原文逐句翻译的。</p>' +
-      (en ? '<details class="zh-en"><summary>English · 读完以后再看 (after you have read it)</summary><p>' + esc(en) + '</p><p class="muted">Written by Claude to tell what happens; not a published translation.</p></details>' : '') + '</div>';
-    body += '<div class="card"><div class="kicker">字词 · 原文里难懂的字</div><ul class="list" style="margin-top:6px">' +
-      f.notes.map(function (n) { return '<li style="display:block"><span style="font-family:var(--f-zh);font-size:20px;font-weight:700">' + esc(n[0]) + '</span> <span style="color:var(--who);font-weight:700">' + esc(n[1]) + '</span> <span>· ' + esc(n[2]) + '</span></li>'; }).join('') + '</ul></div>';
+      (en ? '<details class="zh-en"><summary>English · 读完以后再看 (after you have read it)</summary><p>' + esc(en) + '</p><p class="muted">Written by Claude to tell what happens; not a published translation.</p></details>' : '') +
+      '<div class="btns" style="margin-top:8px">' + cwBtn('zhs:' + key + ':' + i + ':bai', true) + '</div></div>';
+    body += '<div class="card"><div class="kicker">字词 · Hard words in the old text</div><ul class="list" style="margin-top:6px">' +
+      f.notes.map(function (n, j) { var e = ZE.n && ZE.n[j]; return '<li style="display:block"><span style="font-family:var(--f-zh);font-size:20px;font-weight:700">' + esc(n[0]) + '</span> <span style="color:var(--who);font-weight:700">' + esc(n[1]) + '</span> <span>· ' + esc(n[2]) + '</span>' + (e ? '<br><span class="small" style="color:var(--muted)">' + esc(e) + '</span>' : '') + '</li>'; }).join('') + '</ul>' + (ZE.n ? '<p class="small muted" style="margin:6px 0 0">English meanings written by Claude from the Chinese notes.</p>' : '') + '</div>';
     body += '<div class="card"><div class="kicker">原文 · ' + esc(f.src) + '</div><div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.orig.map(zhPara).join('') + '</div>' +
-      '<p class="small muted" style="margin:4px 0 0">' + esc(['原文据维基文库《' + f.page.split('/')[0] + '》', (f.norm && f.norm.length ? '旧字改为通行写法：' + f.norm.join('，') : ''), f.fix || ''].filter(Boolean).join('。')) + '。</p></div>';
+      '<div class="btns" style="margin-top:8px">' + cwBtn('zhs:' + key + ':' + i + ':orig', true) + '</div><p class="small muted" style="margin:4px 0 0">' + esc(['原文据维基文库《' + f.page.split('/')[0] + '》', (f.norm && f.norm.length ? '旧字改为通行写法：' + f.norm.join('，') : ''), f.fix || ''].filter(Boolean).join('。')) + '。</p></div>';
     return body + narrBtn('book:' + key + ':' + i, B.label + ' · ' + f.title) + bookNav(key, B, i) + '<p class="small muted">' + esc(B.source) + '</p>';
   }
   // ---------- read aloud: 10 minutes from one of her books, recorded ----------
@@ -2031,6 +2095,30 @@
     ziDue(z.w, ziDay()).forEach(add);
     return pick;
   }
+  // 句子听写: passages she kept from her Chinese reading. Prepare (study the hard characters), listen phrase by phrase
+  // and write in the 田字格 book, then check and tap the characters she got wrong.
+  function zdcUnits(t) { return String(t).split(/\n+/).map(function (l) { return l.match(/[^，。！？；：]+[，。！？；：]*[”’」』）]*/g) || []; }).reduce(function (a, b) { return a.concat(b); }, []).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function zdcHTML() {
+    var z = dcState(true), L = bankList(z.b), P = L[0], st = ui.zdc;
+    if (ui.zdcTab === 'bank') {
+      return '<div class="btns" style="margin-bottom:8px"><button class="btn ghost small" data-act="zdctab" data-v="">‹ Today</button></div>' + (L.length ? '<ul class="list">' + L.map(function (x, i) {
+        return '<li style="display:block"><div class="small muted">' + esc(x.s) + '</div><p style="margin:4px 0;white-space:pre-line;font-family:var(--f-zh);font-size:20px">' + esc(x.t) + '</p><div class="btns">' + (i ? '<button class="btn ghost small" data-act="zdcfirst" data-v="' + x.id + '">下一个听写这个 · Do this one next</button>' : '<span class="small">今天的 · Today’s</span>') + '<button class="btn ghost small" data-act="zdcrm" data-v="' + x.id + '">' + (ui.cwRm === x.id ? 'Tap again to remove' : 'Remove') + '</button></div></li>';
+      }).join('') + '</ul>' : '<p class="empty">还没有。No passages yet.</p>');
+    }
+    var h = '<div class="btns" style="margin-bottom:8px"><button class="btn ghost small" data-act="zdctab" data-v="bank">所有的句子 · All passages (' + L.length + ')</button></div>';
+    if (!P) return h + '<div class="card">' + zhCard('打开一个中文故事、圣经或者诗，点“✒️ 选句子”，把句子加到听写里。', 'Open a Chinese story, the Chinese Bible or a poem, tap ✒️ 选句子, and add the phrases to Emma’s 听写.') + '</div>';
+    if (!st || st.id !== P.id) st = ui.zdc = { id: P.id, step: 0, i: 0, wrong: {} };
+    var U = zdcUnits(P.t);
+    if (st.step === 0) return h + '<div class="card"><div class="kicker">第一步 · 准备 · Prepare</div>' + zhCard('读一读。哪个字不会写，点一下，看笔顺，闭上眼睛在心里看清楚，再在本子上写一次。', 'Read it. Tap any character you are not sure of to watch its strokes; shut your eyes and see it, then write it once.') +
+      '<div class="small muted" style="margin:6px 0 2px">' + esc(P.s) + '</div>' + tzgHTML(P.t, 'zdczi') + cwZiBox(ui.cwZi) + '<div class="btns" style="margin-top:10px"><button class="btn" data-act="zdcgo" data-v="1">准备好了，开始听写 ›</button></div></div>';
+    if (st.step === 1) return h + '<div class="card"><div class="kicker">第二步 · 听写 · ' + (st.i + 1) + ' / ' + U.length + '</div>' + zhCard('听，然后写在田字格本子上。一格一个字，标点也占一格。', 'Listen, then write it in your 田字格 book: one character to a box, punctuation in its own box.') +
+      '<div class="btns"><button class="btn ghost" data-act="zdcsay">🔊 再听一次</button>' + (st.i + 1 < U.length ? '<button class="btn" data-act="zdcnext">下一句 ›</button>' : '<button class="btn" data-act="zdcgo" data-v="2">写完了，对答案 ›</button>') + '</div></div>';
+    var nw = Object.keys(st.wrong).filter(function (k) { return st.wrong[k]; }).length, mk = {}; Object.keys(st.wrong).forEach(function (k) { if (st.wrong[k]) mk[k] = 'bad'; });
+    return h + '<div class="card"><div class="kicker">第三步 · 对答案 · Check</div>' + zhCard('一个字一个字地对。写错的字，点一下。', 'Check it character by character. Tap any character you got wrong.') +
+      tzgHTML(P.t, 'zdcwrong', mk) + '<p class="small" style="margin:6px 0">' + (nw ? '写错了 ' + nw + ' 个字。' + nw + ' wrong. 识字里学过的会再复习。Ones from 识字 come back for review.' : '全对？太好了！All right? Well done!') + '</p>' +
+      '<div class="btns"><button class="btn small" data-act="zdcsave" data-v="done">Save · 这一段听写完了</button><button class="btn ghost small" data-act="zdcsave" data-v="again">Save · 明天再听写一次</button></div></div>';
+  }
+  function zdcSay() { var P = bankList(dcState(true).b)[0], st = ui.zdc; if (!P || !st) return; var u = zdcUnits(P.t)[st.i]; if (u) ziTTS(u.replace(/[，。！？；：”’」』）]+$/, ''), null, true); }
   function txSay(i) { var R = ui.tx; if (!R || !R.q[i]) return; var t = R.q[i].w; ziTTS(t, function () { setTimeout(function () { ziTTS(t, null, true); }, 900); }); }
   function langSheet(kind) {
     var b = '', t = '';
@@ -2043,14 +2131,16 @@
         : '<div class="card"><div class="kicker">This week · exam shape</div><p style="margin:4px 0 6px">Write a story of <b>at least 150 words</b> on one topic. Use something from your own life or from a book.</p><ul style="margin:0;padding-left:20px"><li>A celebration</li><li>A kind act</li><li>A surprise</li><li>A mistake I learnt from</li></ul><p class="small muted" style="margin:8px 0 0">In the PSLE, the topic comes with three pictures and your story must use at least one of them. No timer yet.</p></div>';
       b += mumMark(false);
     } else if (kind === 'ztx') {
-      t = '听写'; var R = ui.tx;
+      t = '听写'; var R = ui.tx, zm = ui.ztxMode || 'ci';
+      b = '<div class="seg" role="group" style="margin-bottom:10px">' + [['ci', '词语 · words'], ['ju', '句子 · passages (' + bankList(dcState(true).b).length + ')']].map(function (o) { return '<button data-act="ztxmode" data-v="' + o[0] + '" aria-pressed="' + (zm === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
       if (!R) { var q = txList(); R = ui.tx = { q: q, i: -1, wrong: {} }; }
-      if (!R.q.length) b = '<div class="card">' + zhCard('先在识字里学几个会写的字，这里才会有听写。', 'Learn some characters to write in 识字 first; the dictation comes from them.') + '</div>';
-      else if (R.i < 0) b = '<div class="card"><div class="kicker">第一步 · 准备</div>' + zhCard('看一看每个词。看不准的字，闭上眼睛，在心里看清楚它，再写一次。', 'Study each word. For any you are unsure of, close your eyes and see it, then write it once.') +
+      if (zm === 'ju') b += zdcHTML();
+      else if (!R.q.length) b += '<div class="card">' + zhCard('先在识字里学几个会写的字，这里才会有听写。', 'Learn some characters to write in 识字 first; the dictation comes from them.') + '</div>';
+      else if (R.i < 0) b += '<div class="card"><div class="kicker">第一步 · 准备</div>' + zhCard('看一看每个词。看不准的字，闭上眼睛，在心里看清楚它，再写一次。', 'Study each word. For any you are unsure of, close your eyes and see it, then write it once.') +
         '<p style="font-family:var(--f-zh);font-size:24px;letter-spacing:2px;margin:8px 0">' + R.q.map(function (x) { return esc(x.w); }).join('　') + '</p><button class="btn" data-act="txgo" data-v="0">准备好了，开始听写</button></div>';
-      else if (R.i < R.q.length) b = '<div class="card"><div class="kicker">第二步 · 听写 ' + (R.i + 1) + ' / ' + R.q.length + '</div>' + zhCard('听，然后写在本子上。', 'Listen, then write it in your book.') +
+      else if (R.i < R.q.length) b += '<div class="card"><div class="kicker">第二步 · 听写 ' + (R.i + 1) + ' / ' + R.q.length + '</div>' + zhCard('听，然后写在本子上。', 'Listen, then write it in your book.') +
         '<div class="btns"><button class="btn ghost" data-act="txsay">🔊 再听一次</button><button class="btn" data-act="txgo" data-v="' + (R.i + 1) + '">下一个 ›</button></div></div>';
-      else b = '<div class="card"><div class="kicker">第三步 · 对答案</div>' + zhCard('对一对。写错的，点一下。', 'Check your book. Tap any you got wrong.') +
+      else b += '<div class="card"><div class="kicker">第三步 · 对答案</div>' + zhCard('对一对。写错的，点一下。', 'Check your book. Tap any you got wrong.') +
         '<div class="btns" style="flex-wrap:wrap">' + R.q.map(function (x, i) { return '<button class="btn small' + (R.wrong[i] ? '' : ' ghost') + '" data-act="txwrong" data-v="' + i + '" style="font-family:var(--f-zh);font-size:20px">' + (R.wrong[i] ? '✗ ' : '') + esc(x.w) + '</button>'; }).join('') + '</div>' +
         '<p class="small muted" style="margin:8px 0 0">写错的字会回到识字里，过几天再复习。</p></div>';
       b += '<div class="btns">' + loopTickFor('lang:ztx', '听写做完了') + '</div>' + mumMark(true);
@@ -4671,6 +4761,23 @@
       case 'tday': (function () { var d = cur(); if (!d) { toast('Start a school day first'); return; } var a = dList(d.w, v), k = a.lastIndexOf(d.n); if (k >= 0) removeAt(v, k); else addToday(v); render(); if (ui.sheet) refreshSheet(); })(); break;
       case 'txgo': if (ui.tx) { ui.tx.i = +v; save(); refreshSheet(); if (ui.tx.i < ui.tx.q.length) txSay(ui.tx.i); } break;
       case 'txsay': if (ui.tx) txSay(ui.tx.i); break;
+      case 'ztxmode': ui.ztxMode = v; ui.cwZi = null; refreshSheet(true); break;
+      case 'zdctab': ui.zdcTab = v || null; refreshSheet(true); break;
+      case 'zdczi': (function () { var t = el && el.textContent; ui.cwZi = ui.cwZi === t ? null : t; refreshSheet(); })(); break;
+      case 'zdcgo': if (ui.zdc) { ui.zdc.step = +v; ui.zdc.i = 0; ui.cwZi = null; hzStop(); refreshSheet(true); if (+v === 1) zdcSay(); } break;
+      case 'zdcnext': if (ui.zdc) { ui.zdc.i++; refreshSheet(); zdcSay(); } break;
+      case 'zdcsay': zdcSay(); break;
+      case 'zdcwrong': if (ui.zdc) { ui.zdc.wrong[v] = !ui.zdc.wrong[v]; refreshSheet(); } break;
+      case 'zdcfirst': (function () { var z = dcState(true), k = bankList(z.b)[0]; if (cwOK(z.b[v])) z.b[v].o = (k ? (k.o != null ? k.o : k.a) : Date.now()) - 1; ui.zdc = null; save(); refreshSheet(); })(); break;
+      case 'zdcrm': if (ui.cwRm !== v) { ui.cwRm = v; refreshSheet(); break; } ui.cwRm = null; (function () { var z = dcState(true); delete z.b[v]; ui.zdc = null; save(); refreshSheet(); })(); break;
+      case 'zdcsave': (function () {
+        var z = dcState(true), P = bankList(z.b)[0], st = ui.zdc; if (!P || !st) return;
+        var wrong = Object.keys(st.wrong).filter(function (k) { return st.wrong[k]; }).map(function (k) { return P.t.charAt(+k); });
+        ZW = 'emma'; var zz = ziState(); wrong.forEach(function (c) { if (zz.w[c]) ziGrade(zz.w, c, false); else if (zz.r[c]) ziGrade(zz.r, c, false); });
+        z.log[String(Date.now())] = { id: P.id, d: today(), wrong: wrong.join(''), n: P.t.replace(/[^\u3400-\u9fff]/g, '').length };
+        if (v === 'done') z.b[P.id].done = Date.now();
+        ui.zdc = null; save(); toast(v === 'done' ? '存好了。真棒！' : '存好了，明天再来。'); refreshSheet(true);
+      })(); break;
       case 'txwrong': (function () { var R = ui.tx; if (!R) return; ZW = 'emma'; var z = ziState(), x = R.q[+v]; R.wrong[v] = !R.wrong[v]; if (R.wrong[v]) ziGrade(z.w, x.c, false); save(); refreshSheet(); })(); break;
       case 'gramtap': (function () { var p = v.split('|'), st = ui.gram[p[0]]; if (!st) return; if (st.sel[p[1]]) delete st.sel[p[1]]; else st.sel[p[1]] = 1; if (st.res !== 'show') st.res = ''; refreshSheet(); })(); break;
       case 'gramcheck': (function () { var st = ui.gram[v]; if (!st) return; var q = v.split(':'), G = window.GRAMMAR, L = G.lessons.filter(function (x) { return x.n === q[0]; })[0], T = gramToks(L.ex[+q[1]].s[+q[2]]); var ok = T.every(function (t, k) { return !!st.sel[k] === !!t.a; }); st.res = ok ? 'ok' : 'no'; refreshSheet(); })(); break;
