@@ -149,8 +149,9 @@
     return out;
   }
   function passageHTML(verses, lang, multiChapter) {
-    return '<div class="bible-text' + (lang === 'zh' ? ' zh' : '') + '">' + verses.map(function (x) {
-      return '<span class="vs" data-act="bmkv" data-v="' + x.c + ':' + x.v + '"><span class="verse-num">' + (multiChapter && x.v === 1 ? x.c + ':' : '') + x.v + '</span>' + esc(x.t) + '</span> ';
+    var zr = lang === 'zh' && window.pinyinPro, on = pyOn('bible');
+    return (lang === 'zh' ? '<div class="btns" style="margin:0 0 6px">' + pyBtn('bible') + '</div>' : '') + '<div class="bible-text' + (lang === 'zh' ? ' zh' : '') + (zr ? ' ruby poem' + (on ? '' : ' nopy') : '') + '">' + verses.map(function (x) {
+      return '<span class="vs" data-act="bmkv" data-v="' + x.c + ':' + x.v + '"><span class="verse-num">' + (multiChapter && x.v === 1 ? x.c + ':' : '') + x.v + '</span>' + (zr ? pyRuby(x.t.replace(/\s+/g, '')) : esc(x.t)) + '</span> ';
     }).join('') + '</div>';
   }
   // Fill elements marked data-ref with scripture once the Bible file has loaded.
@@ -160,7 +161,7 @@
       var lang = el.getAttribute('data-lang') || 'en';
       var r = parseRef(el.getAttribute('data-ref'));
       if (!r) { el.innerHTML = '<p class="muted">Could not read that reference.</p>'; return; }
-      loadBible(lang).then(function (bible) {
+      (lang === 'zh' ? new Promise(function (res) { pinyinReady(res); }) : Promise.resolve()).then(function () { return loadBible(lang); }).then(function (bible) {
         var vs = passage(bible, r);
         el.innerHTML = vs.length ? passageHTML(vs, lang, r.c2 !== r.c1) + (el.hasAttribute('data-nocw') ? '' : '<div class="btns" style="margin-top:6px">' + cwBtn('bible:' + lang + ':' + el.getAttribute('data-ref'), lang === 'zh') + '</div>') : '<p class="muted">No verses found.</p>';
         applyBmk(root, ui.bmkJump);
@@ -752,7 +753,7 @@
   function chineseSheet(tickId) {
     var CH = C.chinese; var p = S.ptr.chinese || (S.ptr.chinese = { i: 0 }); var i = ((p.i % CH.poems.length) + CH.poems.length) % CH.poems.length; var poem = CH.poems[i];
     var showEn = S.ptr.chineseEn !== false;
-    var body = '<div class="card"><div class="kicker">' + esc(CH.poet) + ' · ' + esc(CH.years) + ' · poem ' + (i + 1) + ' of ' + CH.poems.length + '</div>' +
+    var body = '<div class="card' + (pyOn('tang') ? '' : ' nopy') + '"><div class="btns" style="margin:0 0 6px">' + pyBtn('tang') + '</div><div class="kicker">' + esc(CH.poet) + ' · ' + esc(CH.years) + ' · poem ' + (i + 1) + ' of ' + CH.poems.length + '</div>' +
       '<div class="zh-line"><div class="py">' + esc(poem.py) + '</div><div class="hz" style="font-size:34px;font-weight:700">' + esc(poem.title) + '</div><div class="en">' + esc(poem.en) + '</div></div>' +
       poem.lines.map(function (l) { return '<div class="zh-line"><div class="py">' + esc(l[1]) + '</div><div class="hz">' + esc(l[0]) + '</div>' + (showEn ? '<div class="en">' + esc(l[2]) + '</div>' : '') + '</div>'; }).join('') +
       '<div class="btns" style="margin-top:10px"><button class="btn ghost small" data-act="togglezhen">' + (showEn ? 'Hide' : 'Show') + ' line-by-line English</button>' + cwBtn('tang:' + i, true) + '</div></div>' +
@@ -1428,7 +1429,8 @@
     var syl = py.replace(/[，。！？；：、,.!?;:“”‘’（）]/g, ' ').split(/\s+/).filter(Boolean), k = 0;
     return Array.prototype.map.call(hz, function (ch) { return /[\u4e00-\u9fff]/.test(ch) ? [ch, syl[k++] || ''] : [ch, '']; });
   }
-  function reciteText(r, who) {
+  function reciteText(r, who) { var t = reciteText0(r, who); return /class="poem zh ruby"/.test(t) ? '<div class="btns" style="margin:4px 0 6px">' + pyBtn('recite') + '</div>' + (pyOn('recite') ? t : t.replace(/class="poem zh ruby"/g, 'class="poem zh ruby nopy"')) : t; }
+  function reciteText0(r, who) {
     if (r.ruby) return '<div class="poem zh ruby">' + r.ruby.map(function (v) { return '<span class="py p vn"><b></b><i>' + v[0] + '</i></span>' + rubyHTML(v[1]); }).join('') + '</div>';
     if (r.hymnZh && C.hymnTextZh[r.hymnZh].ruby) { var hz0 = C.hymnTextZh[r.hymnZh]; return '<div class="poem zh ruby">' + hz0.ruby.map(function (l) { return l.length ? '<div class="pyrow">' + rubyHTML(l) + '</div>' : '<div class="pygap"></div>'; }).join('') + '</div><p class="small muted">' + esc(hz0.by) + '. ' + esc(hz0.note) + '</p>'; }
     if (r.ref) return '<div data-ref="' + esc(r.ref) + '" data-lang="' + (r.lang || 'en') + '"><p class="muted">Loading…</p></div>';
@@ -2006,17 +2008,17 @@
   function zhFableBody(key) {
     key = key || 'zh';
     var self = /E$/.test(key), B = BK[key]; var i = bookIndex(key); var f = B.items[i]; var r = readMap(key)[i];
-    var pyOff = self && S.ptr.zhE_nopy;
+    var pyOff = !pyOn('story');
     var en = f.en || (/^zh/.test(key) ? ZH_EN[i] : '');
     var ZE = (window.ZHEN || {})[key.replace(/E$/, '') + ':' + f.title] || {};
     var body = '<div class="card"><div class="kicker">' + esc(B.label) + ' · 第 ' + (i + 1) + ' 篇，共 ' + B.items.length + ' 篇 · ' + esc(f.src) + (r ? ' · ✓ 读过了' : '') + '</div>' +
-      '<div class="zh-line" style="margin:6px 0 2px"><div class="py">' + esc(f.py) + '</div><div class="hz" style="font-size:32px;font-weight:700">' + esc(f.title) + '</div></div>' +
+      '<div class="zh-line' + (pyOff ? ' nopy' : '') + '" style="margin:6px 0 2px"><div class="py">' + esc(f.py) + '</div><div class="hz" style="font-size:32px;font-weight:700">' + esc(f.title) + '</div></div>' +
       (ZE.t ? '<p style="margin:2px 0 4px;font-size:18px"><b>' + esc(ZE.t) + '</b></p>' : '') +
       (ZE.tw && ZE.tw.length ? '<p class="zh-tw">' + ZE.tw.map(function (w) { return '<span><b>' + esc(w[0]) + '</b> <i>' + esc(w[1]) + '</i> ' + esc(w[2]) + '</span>'; }).join('') + '</p>' : '') +
       (f.ctx ? '<p class="small muted" style="margin:4px 0 0">' + esc(f.ctx) + '</p>' : '') + '</div>';
     if (f.pic) body += '<figure class="pic bpic card" style="margin:0"><img src="' + esc(f.pic.img) + '" alt="' + esc(f.title) + '" loading="lazy" data-act="zoompic" data-fallback="这张图没有加载出来。"><figcaption class="small muted" style="margin-top:6px">' + esc(f.pic.credit) + '</figcaption></figure>';
     body += '<div class="card"><div class="kicker">白话 · ' + (self ? '自己读' : '读给孩子听') + '</div>' +
-      (self ? '<div class="btns" style="margin:4px 0 8px"><button class="btn ghost small" data-act="zhpy">' + (pyOff ? '显示拼音 · show pinyin' : '隐藏拼音 · hide pinyin') + '</button>' + (pyOff ? '<span class="small muted">点一个字，看它的拼音。</span>' : '') + '</div>' : '') +
+      '<div class="btns" style="margin:4px 0 8px">' + pyBtn('story') + '</div>' +
       '<div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + f.bai.map(zhPara).join('') + '</div>' +
       '<p class="small muted" style="margin:4px 0 0">白话是Claude根据原文逐句翻译的。</p>' +
       (en ? '<details class="zh-en"><summary>English · 读完以后再看 (after you have read it)</summary><p>' + esc(en) + '</p><p class="muted">Written by Claude to tell what happens; not a published translation.</p></details>' : '') +
@@ -2181,12 +2183,12 @@
   function newsSheet(who) {
     var N = window.NEWS, W = newsWeeks();
     if (!N || !W.length) return { title: '时事', who: who, body: '<p class="empty">No news yet this month.</p>' };
-    var i = newsPick(who), w = W[i], A = w[who], self = who === 'emma', pyOff = self && S.ptr.zhE_nopy, R = newsRead(who);
+    var i = newsPick(who), w = W[i], A = w[who], self = who === 'emma', pyOff = !pyOn('story'), R = newsRead(who);
     var d = w.from.split('-'), title = A.title.split('').map(function (c, k) { return [c, A.tpy[k] || '']; });
     var body = '<div class="card"><div class="kicker">时事 · ' + (+d[1]) + '月' + (+d[2]) + '日这一周 · ' + esc(newsCat(w.cat)) + (R[w.id] ? ' · ✓ 读过了' : '') + '</div>' +
       '<div class="zh ruby" style="font-size:26px;font-weight:700;margin-top:4px">' + rubyHTML(title) + '</div></div>';
     body += '<div class="card"><div class="kicker">' + (self ? '先自己读一遍' : '读给Emily听，她也可以指着拼音读') + '</div>' +
-      (self ? '<div class="btns" style="margin:4px 0 8px"><button class="btn ghost small" data-act="zhpy">' + (pyOff ? '显示拼音 · show pinyin' : '隐藏拼音 · hide pinyin') + '</button>' + (pyOff ? '<span class="small muted">点一个字，看它的拼音。</span>' : '') + '</div>' : '') +
+      '<div class="btns" style="margin:4px 0 8px">' + pyBtn('story') + '</div>' +
       '<div class="poem zh ruby' + (pyOff ? ' nopy' : '') + '" style="font-size:21px">' + A.text.map(zhPara).join('') + '</div>' +
       (A.words ? '<details class="zh-en"><summary>生词 · 有不认识的字词再看</summary><ul class="list" style="margin-top:6px">' + A.words.map(function (x) { return '<li style="display:block"><span style="font-family:var(--f-zh);font-size:18px;font-weight:700">' + esc(x[0]) + '</span> <span style="color:var(--who);font-weight:700">' + esc(x[1]) + '</span> · ' + esc(x[2]) + '</li>'; }).join('') + '</ul></details>' : '') +
       '<p class="small muted" style="margin:6px 0 0">这篇新闻是Claude根据下面的报道写的，只用报道里有的内容。</p></div>';
@@ -2352,11 +2354,32 @@
   }
 
   // ---------- settings ----------
+  // Pinyin on or off, for each kind of Chinese text. 识字, the Chinese stories and recitation start with it off;
+  // everything else (the Bible, 唐诗, ...) starts with it on. Mum can change each one here or on the page itself.
+  var PYAREAS = [['zi', '识字 · characters', false], ['story', '中文故事 · Chinese stories (and news)', false], ['recite', '背诵 · recitation', false], ['bible', '圣经 · the Chinese Bible', true], ['tang', '唐诗 · Tang poems', true]];
+  function pyOn(area) { var P = S.pyPref || {}; if (P[area] != null) return !!P[area]; var d = PYAREAS.filter(function (a) { return a[0] === area; })[0]; return d ? d[2] : true; }
+  function pyBtn(area) { var on = pyOn(area); return '<button class="btn ghost small" data-act="pyset" data-v="' + area + '">' + (on ? '隐藏拼音 · hide pinyin' : '显示拼音 · show pinyin') + '</button>' + (on ? '' : '<span class="small muted">点一个字，看它的拼音。Tap a character to see its pinyin.</span>'); }
+  function pyCard() {
+    return '<div class="card"><h3>拼音 · Pinyin</h3><p class="small muted" style="margin:0 0 8px">Show pinyin over the characters, or hide it. With it hidden, she can still tap a character to see its pinyin.</p><ul class="list">' +
+      PYAREAS.map(function (a) { var on = pyOn(a[0]); return '<li><span>' + esc(a[1]) + '</span><span class="seg"><button data-act="pyset" data-v="' + a[0] + ':1" aria-pressed="' + on + '">On</button><button data-act="pyset" data-v="' + a[0] + ':0" aria-pressed="' + !on + '">Off</button></span></li>'; }).join('') + '</ul></div>';
+  }
+  var pyLib = null;
+  function pinyinReady(cb) {
+    if (window.pinyinPro) return cb && cb();
+    if (!pyLib) pyLib = new Promise(function (res) { var sc = document.createElement('script'); sc.src = 'vendor/pinyin-pro.js'; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
+    pyLib.then(function () { if (cb) cb(); });
+  }
+  // Characters with pinyin over them, worked out from the whole phrase (pinyin-pro, MIT licence), so 长 in 长大 and 长江 differ.
+  function pyRuby(text) {
+    var a = window.pinyinPro ? window.pinyinPro.pinyin(text, { type: 'array' }) : null, chars = Array.from(text);
+    if (!a || a.length !== chars.length) return esc(text);
+    return rubyHTML(chars.map(function (ch, i) { return [ch, /[\u3400-\u9fff]/.test(ch) ? a[i] : '']; }));
+  }
   function settingsSheet() {
     var d = cur();
     var synced = window.SDsync && window.SDsync.status().user;
     var body = syncCardHTML() + '<div class="card"><h3>Which list lives on this device</h3><div class="who-pick">' + profileButtons() + '</div><p class="small muted" style="margin:8px 0 0">' + (synced ? 'Ticks are shared with your other signed-in devices.' : 'Until this device is signed in, its ticks stay on this device only.') + '</p></div>' + pinCardHTML();
-    body += calCardHTML();
+    body += calCardHTML() + pyCard();
     body += '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';
     body += '<div class="card"><h3>Maths, Beauty & Truth way (trial)</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guide (Arithmetic, Year 1), one card at a time: she thinks first, then answers and checks. Kept apart from everything else so you can compare.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btm:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btm:emma">Emma</button></div></div>';
     body += '<div class="card"><h3>School days</h3><p class="small muted" style="margin:0 0 8px">' + (synced ? 'All signed-in devices share one count of school days. ' : 'Each tablet keeps its own count of school days. ') + (d ? 'Now on Day ' + d.n + ', Week ' + d.w + '.' : '') + '</p><div class="btns">' +
@@ -2922,7 +2945,8 @@
       if (!R.shown) h += '<p class="rd-say">Say it aloud, and a word with it. Then check.</p><div class="btns"><button class="btn" data-act="zi-show">Check</button></div>';
       else h += '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c) + '<div class="btns" style="justify-content:center">' + ziSayBtn(ziSayText(c)) + '</div>' + ziCmpHTML(c) + hzExplain(c) + '<div class="btns"><button class="btn" data-act="zi-grade" data-v="1">I knew it ✓</button><button class="btn ghost" data-act="zi-grade" data-v="0">Not yet</button></div>';
     } else if (it.k === 'rn') {
-      h += ziCharHTML(c, true) + (R.py ? '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' : '') + ziWordsHTML(c, false, !R.py) + ziPyBtn(R) + '<p class="rd-say">Listen, then read the character and the words aloud twice. Then look at how it is built.</p><div class="btns" style="justify-content:center">' + ziSayBtn(ziSayText(c)) + '</div>' + ziCmpHTML(c) + hzExplain(c) + '<div class="btns"><button class="btn" data-act="zi-next">Next ›</button><button class="btn ghost" data-act="zi-known">I already know this ✓</button></div>';
+      var shp = R.py || pyOn('zi');
+      h += ziCharHTML(c, true) + (shp ? '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' : '') + ziWordsHTML(c, false, !shp) + (shp ? '' : ziPyBtn(R)) + '<p class="rd-say">Listen, then read the character and the words aloud twice. Then look at how it is built.</p><div class="btns" style="justify-content:center">' + ziSayBtn(ziSayText(c)) + '</div>' + ziCmpHTML(c) + hzExplain(c) + '<div class="btns"><button class="btn" data-act="zi-next">Next ›</button><button class="btn ghost" data-act="zi-known">I already know this ✓</button></div>';
     } else if (it.k === 'wn') {
       h += '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c, R.cover) + ziWriteHTML(c, false, R.cover) +
         '<ol class="zi-steps"><li><b>Watch and listen.</b> Each stroke is drawn in red and its name is read out.</li><li><b>书空.</b> Watch again and write it in the air with your finger, saying each stroke name.</li><li><b>Copy it twice</b> in your Chinese book, saying the stroke names as you write. Look at the whole character first; do not trace.</li><li><b>Tap 🙈 Hide</b> and write it once more from memory. Then tap Show and check.</li></ol>' +
@@ -4673,7 +4697,7 @@
       case 'biblelang': ui.bibleLang = v; refreshSheet(); break;
       case 'bmkv': bmkSet('v', v); applyBmk(document.querySelector('.sheet-body')); break;
       case 'vref': showVerses(v); break;
-      case 'zhpy': S.ptr.zhE_nopy = !S.ptr.zhE_nopy; save(); refreshSheet(); break;
+      case 'pyset': (function () { var a = v.split(':'); S.pyPref = S.pyPref || {}; S.pyPref[a[0]] = a.length > 1 ? a[1] === '1' : !pyOn(a[0]); save(); refreshSheet(); })(); break;
       case 'newshint': (function () { S.newsH = S.newsH || {}; var H = newsH(v); S.newsH[v] = { h: H.h + 1, a: recList(v).length, t: 0, d: isoDay() }; save(); refreshSheet(); })(); break;
       case 'newstry': (function () { S.newsH = S.newsH || {}; var H = newsH(v); H.t = 1; S.newsH[v] = H; save(); refreshSheet(); })(); break;
       case 'newsdone': (function () { var p = v.split('|'), R = newsRead(p[0]); if (R[p[1]]) delete R[p[1]]; else R[p[1]] = isoDay(); save(); refreshSheet(); render(); })(); break;
