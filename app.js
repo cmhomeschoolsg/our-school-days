@@ -672,7 +672,7 @@
     fillRefs(body);
     if (ui.bmkJump) setTimeout(function () { applyBmk(body, true); ui.bmkJump = false; }, 600);
   }
-  function closeSheet() { ui.tx = null; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
+  function closeSheet() { ui.tx = null; ui.gram = null; ui.gramView = null; ui.gramHide = false; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
   function refreshSheet(top) { if (!ui.sheet) return; openSheet(ui.sheet, ui.sheetArg, true); if (top) { var b = document.querySelector('.sheet-body'); if (b) b.scrollTop = 0; var sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; var sc = document.querySelector('.scrim'); if (sc) sc.scrollTop = 0; } }
 
   function tickButton(tickId, labelDone, labelTodo) {
@@ -1973,6 +1973,48 @@
     return { title: 'Read aloud', who: who, body: body };
   }
 
+  // ---------- grammar: Charlotte Mason's First Grammar Lessons, one lesson a week (data/grammar.js) ----------
+  function gramState() { var g = S.gram || (S.gram = { i: 0, done: {} }); if (!g.done) g.done = {}; return g; }
+  function gramToks(s) {   // "The [white pony] has" -> [{w:'The',a:0},{w:'white',a:1},...]
+    var out = [], on = false;
+    s.split(' ').forEach(function (t) { var st = t.indexOf('[') >= 0, en = t.indexOf(']') >= 0; var a = on || st; out.push({ w: t.replace(/[\[\]]/g, ''), a: a ? 1 : 0 }); on = (on || st) && !en; });
+    return out;
+  }
+  function gramExHTML(L, e, ei) {
+    var h = '<div class="card"><div class="kicker">Try it</div><p style="margin:2px 0 8px;font-weight:700">' + esc(e.ask) + '</p>';
+    var G = ui.gram || (ui.gram = {});
+    e.s.forEach(function (it, si) {
+      var key = L.n + ':' + ei + ':' + si, st = G[key] || (G[key] = { sel: {}, res: '' });
+      if (e.k === 'tap') {
+        var T = gramToks(it);
+        h += '<div class="gram-s">' + T.map(function (t, k) { var cls = st.sel[k] ? ' on' : ''; if (st.res === 'show' && t.a) cls += ' ans'; return '<button class="gram-w' + cls + '" data-act="gramtap" data-v="' + esc(key + '|' + k) + '">' + esc(t.w) + '</button>'; }).join(' ') +
+          ' <button class="btn ghost small" data-act="gramcheck" data-v="' + esc(key) + '">Check</button>' +
+          (st.res === 'ok' ? ' <span class="gram-ok">✓ Yes!</span>' : st.res === 'no' ? ' <span class="gram-no">Not quite. Try again.</span> <button class="btn ghost small" data-act="gramshow" data-v="' + esc(key) + '">Show me</button>' : '') + '</div>';
+      } else {
+        var o = it[1].map(function (x, k) { return k; }); if (si % 2) o.reverse();   // the right answer is not always first
+        h += '<div class="gram-s"><span class="gram-q">' + esc(it[0]) + '</span><span class="btns" style="display:inline-flex;margin:4px 0 0">' + o.map(function (k) {
+          var cls = st.res !== '' && +st.res === k ? (k === it[2] ? ' gram-right' : ' gram-wrong') : ''; return '<button class="btn small ghost' + cls + '" data-act="grampick" data-v="' + esc(key + '|' + k + '|' + it[2]) + '">' + esc(it[1][k]) + '</button>'; }).join('') +
+          '</span>' + (st.res !== '' ? (+st.res === it[2] ? ' <span class="gram-ok">✓</span>' : ' <span class="gram-no">Try again</span>') : '') + '</div>';
+      }
+    });
+    return h + '</div>';
+  }
+  function gramSheet() {
+    var G = window.GRAMMAR; if (!G) return { title: 'Grammar', who: 'emma', body: '<p class="empty">Grammar lessons not loaded.</p>' };
+    var g = gramState(), i = Math.max(0, Math.min(G.lessons.length - 1, ui.gramView != null ? ui.gramView : g.i)), L = G.lessons[i], cur = i === g.i;
+    var b = '<div class="card"><div class="kicker">Lesson ' + esc(L.n) + (g.done[L.n] ? ' · ✓ done' : cur ? ' · this week' : '') + '</div><h3 style="margin:2px 0 8px;font-family:var(--f-display);font-size:24px">' + esc(L.title) + '</h3>' +
+      L.teach.map(function (p) { return '<p style="margin:0 0 8px;white-space:pre-line">' + esc(p) + '</p>'; }).join('') + '</div>';
+    if (L.learn.length) b += '<div class="card"><div class="kicker">To be learnt · say these until you know them</div><div class="gram-learn' + (ui.gramHide ? ' hide' : '') + '">' + L.learn.map(function (x) { return '<p style="margin:0 0 6px;font-weight:700">' + esc(x) + '</p>'; }).join('') + '</div>' +
+      '<button class="btn ghost small" data-act="gramhide">' + (ui.gramHide ? 'Show them again' : 'Cover them and say them') + '</button></div>';
+    L.ex.forEach(function (e, ei) { b += gramExHTML(L, e, ei); });
+    if (L.tasks.length) b += '<div class="card"><div class="kicker">Now you · say or write</div><ol style="margin:4px 0 0;padding-left:20px">' + L.tasks.map(function (t) { return '<li style="margin-bottom:6px">' + esc(t) + '</li>'; }).join('') + '</ol></div>';
+    if (L.book) b += '<div class="card"><div class="kicker">From your own book</div><p style="margin:2px 0 0">' + esc(L.book) + '</p></div>';
+    b += '<div class="btns">' + (g.done[L.n] ? '<button class="btn ghost" data-act="gramdone" data-v="' + i + '">✓ Lesson done (tap to undo)</button>' : '<button class="btn" data-act="gramdone" data-v="' + i + '">Lesson done</button>') + '</div>';
+    b += '<div class="nav" style="margin-top:10px"><button class="btn ghost small" data-act="gramgo" data-v="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>‹ Lesson before</button><span class="small muted">' + (i + 1) + ' of ' + G.lessons.length + '</span><button class="btn ghost small" data-act="gramgo" data-v="' + (i + 1) + '"' + (i < G.lessons.length - 1 ? '' : ' disabled') + '>Next lesson ›</button></div>';
+    b += '<details class="card"><summary style="cursor:pointer;font-weight:800">All lessons</summary><ul class="list" style="margin-top:6px">' + G.lessons.map(function (x, k) { return '<li style="display:block"><button class="btn ghost small" data-act="gramgo" data-v="' + k + '" style="text-align:left">' + (g.done[x.n] ? '✓ ' : k === g.i ? '▸ ' : '') + esc(x.n + ' ' + x.title) + '</button></li>'; }).join('') + '</ul></details>';
+    b += '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">These are Charlotte Mason’s own grammar lessons, one a week. Her “To be learnt” lines are kept as she wrote them; the explanations are in plainer words with her examples, and her long exercises (often 10 to 60 sentences) are cut to a few. Older children may go faster: if Emma already knows a lesson well, open “All lessons” and mark it done. Her Form II programme also asked every week for subjects, verbs and objects to be pointed out in the children’s own books; that is the last step of each lesson.</p><p class="small muted" style="margin:8px 0 0">' + esc(G.src) + '</p></details>';
+    return { title: 'Grammar', who: 'emma', body: b };
+  }
   // ---------- English and 华文: what to do for each job on the weekly list ----------
   function monthWeek() { var d = cur(); return d ? Math.ceil(+d.date.split('-')[2] / 7) : 1; }
   function writeKind() { var d = cur(); if (monthWeek() === 1) return 'letter'; return d && d.w % 2 ? 'cm' : 'exam'; }
@@ -1989,9 +2031,7 @@
   function langSheet(kind) {
     var b = '', t = '';
     if (kind === 'egram') {
-      t = 'Grammar';
-      b = '<div class="card"><div class="kicker">Once a week · about 10 minutes</div><ol style="margin:4px 0 0;padding-left:20px"><li>Choose one good sentence from a book you read today. Copy it neatly.</li><li>Find the <b>verb</b> (the doing or being word). Underline it twice.</li><li>Ask “who or what does it?” That is the <b>subject</b>. Underline it once.</li><li>Ask “does it to whom or what?” If there is an answer, that is the <b>object</b>. Circle it.</li><li>Then do the next lesson in your grammar book, if you have one.</li></ol></div>' +
-        '<p class="small muted">This is what Charlotte Mason’s own Form II programme asked for every week: parse, and point out subjects, verbs and objects.</p>' + mumMark(false);
+      return gramSheet();
     } else if (kind === 'ewrite') {
       var k = writeKind(); t = 'Writing';
       b = k === 'letter' ? '<div class="card"><div class="kicker">This week · a real letter or email</div><p style="margin:4px 0 6px">Write to a real person: a thank-you note, news for a grandparent, a question for your piano teacher, or a letter to someone in a book you are reading.</p><p style="margin:0">Before you start, answer three things: <b>Who</b> is it for? <b>Why</b> am I writing? <b>What</b> must they know?</p></div>'
@@ -4541,6 +4581,21 @@
       case 'txgo': if (ui.tx) { ui.tx.i = +v; save(); refreshSheet(); if (ui.tx.i < ui.tx.q.length) txSay(ui.tx.i); } break;
       case 'txsay': if (ui.tx) txSay(ui.tx.i); break;
       case 'txwrong': (function () { var R = ui.tx; if (!R) return; ZW = 'emma'; var z = ziState(), x = R.q[+v]; R.wrong[v] = !R.wrong[v]; if (R.wrong[v]) ziGrade(z.w, x.c, false); save(); refreshSheet(); })(); break;
+      case 'gramtap': (function () { var p = v.split('|'), st = ui.gram[p[0]]; if (!st) return; if (st.sel[p[1]]) delete st.sel[p[1]]; else st.sel[p[1]] = 1; if (st.res !== 'show') st.res = ''; refreshSheet(); })(); break;
+      case 'gramcheck': (function () { var st = ui.gram[v]; if (!st) return; var q = v.split(':'), G = window.GRAMMAR, L = G.lessons.filter(function (x) { return x.n === q[0]; })[0], T = gramToks(L.ex[+q[1]].s[+q[2]]); var ok = T.every(function (t, k) { return !!st.sel[k] === !!t.a; }); st.res = ok ? 'ok' : 'no'; refreshSheet(); })(); break;
+      case 'gramshow': if (ui.gram[v]) { ui.gram[v].res = 'show'; refreshSheet(); } break;
+      case 'grampick': (function () { var p = v.split('|'); var st = ui.gram[p[0]]; if (st) { st.res = p[1]; refreshSheet(); } })(); break;
+      case 'gramhide': ui.gramHide = !ui.gramHide; refreshSheet(); break;
+      case 'gramgo': ui.gramView = +v; ui.gramHide = false; refreshSheet(1); break;
+      case 'gramdone': (function () {
+        var G = window.GRAMMAR, g = gramState(), k = +v, L = G.lessons[k], d = cur();
+        if (g.done[L.n]) { delete g.done[L.n]; } else {
+          g.done[L.n] = today(); if (k >= g.i) g.i = Math.min(G.lessons.length - 1, k + 1); ui.gramView = null;
+          if (d) { var wd = weekDone(d.w); C.loops.L_eeng && C.loops.L_eeng.items.forEach(function (li) { if (li.open === 'lang:egram' && !wd[li.id]) wd[li.id] = d.n; }); }
+          toast('Lesson ' + L.n + ' done');
+        }
+        save(); refreshSheet(1); render();
+      })(); break;
       case 'fullview': ui.full = !ui.full; render(); window.scrollTo(0, 0); break;
       case 'loopdone':
         var cd2 = cur(); if (!cd2) { toast('Start a school day first'); return; }
