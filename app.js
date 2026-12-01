@@ -2820,9 +2820,9 @@
   function ziSpeed() { try { var v = +localStorage.getItem('zi-speed'); return v > 0 ? v : 1; } catch (e) { return 1; } }
   function ziWriteHTML(c, recall, covered) {
     var d = HZ[c], sp = ziSpeed();
-    if (covered) return '<div class="zi-play"><div class="zi-covered">🙈<br><span class="small">Covered. Write it from memory, then uncover and check.</span></div><div class="btns" style="justify-content:center"><button class="btn" data-act="zi-cover">Uncover</button></div></div>';
+    if (covered) return '<div class="zi-play"><div class="zi-covered">🙈<br><span class="small">Hidden. Write it from memory, then show it and check.</span></div><div class="btns" style="justify-content:center"><button class="btn" data-act="zi-cover">Show</button></div></div>';
     return '<div class="zi-play"><div id="hzbox">' + hzSVG(c, 'plain', 200) + '</div><div id="hzlab" class="zi-lab">' + (d ? '<b>' + d.s.length + (d.s.length === 1 ? ' stroke' : ' strokes') + '</b> · ' + d.n.map(esc).join('、') : '') + '</div>' +
-      '<div class="btns" style="justify-content:center"><button class="btn" data-act="zi-play" data-v="' + esc(c) + '">▶ Watch the strokes</button>' + (ui.zi && ui.zi.run ? '<button class="btn ghost small" data-act="zi-cover">🙈 Cover it</button>' : '') + '</div>' +
+      '<div class="btns" style="justify-content:center"><button class="btn" data-act="zi-play" data-v="' + esc(c) + '">▶ Watch the strokes</button>' + (ui.zi && ui.zi.run ? '<button class="btn ghost small" data-act="zi-cover">🙈 Hide</button>' : '') + '</div>' +
       '<div class="seg zi-speed" role="group" aria-label="Speed">' + ZSPEEDS.map(function (o) { return '<button data-act="zi-speed" data-v="' + o[0] + '" aria-pressed="' + (sp === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
   }
   function ziCard(R) {
@@ -2835,7 +2835,7 @@
       h += ziCharHTML(c, true) + (R.py ? '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' : '') + ziWordsHTML(c, false, !R.py) + ziPyBtn(R) + '<p class="rd-say">Listen, then read the character and the words aloud twice. Then look at how it is built.</p><div class="btns" style="justify-content:center">' + ziSayBtn(ziSayText(c)) + '</div>' + ziCmpHTML(c) + hzExplain(c) + '<div class="btns"><button class="btn" data-act="zi-next">Next ›</button><button class="btn ghost" data-act="zi-known">I already know this ✓</button></div>';
     } else if (it.k === 'wn') {
       h += '<p class="zi-py">' + esc(Z.py[c] || '') + '</p>' + ziWordsHTML(c, R.cover) + ziWriteHTML(c, false, R.cover) +
-        '<ol class="zi-steps"><li><b>Watch and listen.</b> Each stroke is drawn in red and its name is read out.</li><li><b>书空.</b> Watch again and write it in the air with your finger, saying each stroke name.</li><li><b>Copy it twice</b> in your Chinese book, saying the stroke names as you write. Look at the whole character first; do not trace.</li><li><b>Tap 🙈 Cover it</b> and write it once more from memory. Then uncover it and check.</li></ol>' +
+        '<ol class="zi-steps"><li><b>Watch and listen.</b> Each stroke is drawn in red and its name is read out.</li><li><b>书空.</b> Watch again and write it in the air with your finger, saying each stroke name.</li><li><b>Copy it twice</b> in your Chinese book, saying the stroke names as you write. Look at the whole character first; do not trace.</li><li><b>Tap 🙈 Hide</b> and write it once more from memory. Then tap Show and check.</li></ol>' +
         '<div class="btns">' + ziSayBtn(ziSayText(c)) + '<button class="btn" data-act="zi-next">I wrote it ›</button><button class="btn ghost" data-act="zi-known">I can already write it ✓</button></div>';
     } else {
       var w = ziWords(c);
