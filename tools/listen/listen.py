@@ -36,8 +36,25 @@ item('天气', '天气报告',
  [('今天下午的天气怎么样？', ['晴天', '有雷雨', '很冷'], 1),
   ('雷雨的时候，大家不应该做什么？', ['在家里看书', '在树下躲雨', '关好窗户'], 1)])
 
+
+# Real recordings (human voices) on YouTube, looked at Dec 2026.
+# Ruixing Active Chinese Centre: 5 mock papers; the video is the audio only, the papers and answers are a free download (email needed).
+# Maomao Chinese: past PSLE listening papers, re-recorded by the channel (not the original SEAB audio); questions and options are on screen; no answers except 2024.
+REAL = [
+ ('NHbmqOC3I0Q', '模拟测验一', 'ruixing', ''), ('n0gUQQJCGKQ', '模拟测验二', 'ruixing', ''), ('9TkdmLPgV30', '模拟测验三', 'ruixing', ''),
+ ('CuoDqc3ycc8', '模拟测验四', 'ruixing', ''), ('EGH-oFauZDQ', '模拟测验五', 'ruixing', ''),
+ ('cr9XCIz5N3c', '小六听力练习（一）', 'maomao', ''), ('Dt_tg7SxtmY', '小六听力练习（二）', 'maomao', ''),
+ ('Af1sBvfPsQY', 'PSLE 试题样本 (specimen)', 'maomao', ''),
+ ('B5EUDU5qMnY', 'PSLE 2016', 'maomao', ''), ('E8oEDQxrsNs', 'PSLE 2017', 'maomao', ''), ('P_Hx6ezV56c', 'PSLE 2018', 'maomao', ''),
+ ('I-yPFWPo3Dg', 'PSLE 2019', 'maomao', ''), ('FGbd075Pw1E', 'PSLE 2020', 'maomao', ''), ('m4wlxPeewE0', 'PSLE 2021', 'maomao', ''),
+ ('TJk7YOT6Ggg', 'PSLE 2022', 'maomao', ''), ('xR-bO9IuAtg', 'PSLE 2023', 'maomao', ''), ('u0Gw5qL_ms4', 'PSLE 2024', 'maomao', 'q_VkcNlhJ_4'),
+]
+SRC = {
+ 'ruixing': ['Ruixing Active Chinese Centre', 'Mock papers written by the centre (not real PSLE papers). The video is the sound only: print the paper first. Papers with answers and explanations are free from https://learning.ruixingchinese.com.sg/listening (they ask for an email address).'],
+ 'maomao': ['Maomao Chinese 猫猫华文', 'Past PSLE listening papers, read again by the channel (not the original exam recording). The questions and choices are on the screen: pause to read them. The channel gives no answers, except a separate answers video for 2024.'],
+}
 out = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'listen.js')
-open(out, 'w', encoding='utf-8').write('// 听力 practice for Emma. Built by tools/listen/listen.py.\nwindow.LISTEN = ' + json.dumps({'items': L}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+open(out, 'w', encoding='utf-8').write('// 听力 practice for Emma. Built by tools/listen/listen.py.\nwindow.LISTEN = ' + json.dumps({'items': L, 'real': [list(r) for r in REAL], 'src': SRC}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 s = open(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'zi.js'), encoding='utf-8').read()
 Z = json.loads(s[s.index('window.ZI = ') + 12:].strip().rstrip(';'))['lists']; v1 = set(''.join(l[2] + l[3] for l in Z['v1']['lessons']))
 for it in L: print(it['t'], len(re.findall(r'[㐀-鿿]', it['x'])), ''.join(sorted(set(c for c in it['x'] + json.dumps(it['q'], ensure_ascii=False) if re.match(r'[㐀-鿿]', c) and c not in v1))))

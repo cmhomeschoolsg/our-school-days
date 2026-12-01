@@ -674,7 +674,7 @@
     fillRefs(body);
     if (ui.bmkJump) setTimeout(function () { applyBmk(body, true); ui.bmkJump = false; }, 600);
   }
-  function closeSheet() { ui.ubCh = null; ui.ubScroll = null; ui.ubFail = null; ui.li = null; ui.liView = null; ui.orView = null; ui.orEnd = null; ui.tx = null; ui.gram = null; ui.gramView = null; ui.gramHide = false; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
+  function closeSheet() { ui.lrView = null; ui.ubCh = null; ui.ubScroll = null; ui.ubFail = null; ui.li = null; ui.liView = null; ui.orView = null; ui.orEnd = null; ui.tx = null; ui.gram = null; ui.gramView = null; ui.gramHide = false; ui.pin = null; ui.selOpen = null; ui.sheet = null; ui.sheetArg = null; var s = document.querySelector('.scrim'); if (s) s.remove(); render(); }
   function refreshSheet(top) { if (!ui.sheet) return; openSheet(ui.sheet, ui.sheetArg, true); if (top) { var b = document.querySelector('.sheet-body'); if (b) b.scrollTop = 0; var sh = document.querySelector('.sheet'); if (sh) sh.scrollTop = 0; var sc = document.querySelector('.scrim'); if (sc) sc.scrollTop = 0; } }
 
   function tickButton(tickId, labelDone, labelTodo) {
@@ -2250,12 +2250,24 @@
     return { title: '口试练习', who: who, body: b };
   }
   // ---------- 听力: listening practice (data/listen.js) ----------
+  function listenRealHTML(D) {   // real recordings first: human voices, like the exam
+    var st = S.listen || (S.listen = { i: 0, done: {} }); st.real = st.real || {};
+    var R = D.real, i = ui.lrView != null ? ui.lrView : (function () { for (var k = 0; k < R.length; k++) if (!st.real[R[k][0]]) return k; return R.length - 1; })(), r = R[i], src = D.src[r[2]];
+    var b = '<div class="card"><div class="kicker">真人录音 · real recordings · ' + (i + 1) + ' of ' + R.length + (st.real[r[0]] ? ' · ✓ done' : '') + '</div><h3 style="margin:2px 0 6px;font-family:var(--f-zh)">' + esc(r[1]) + '</h3>' +
+      '<p class="small" style="margin:0 0 8px">' + esc(src[1]) + '</p>' +
+      '<div class="or-vid"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(r[0]) + '?rel=0" title="' + esc(r[1]) + '" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
+      '<ul class="small" style="margin:8px 0 0;padding-left:20px"><li>Like the exam: play it through without stopping; each piece is read twice.</li><li>Write the answers (1, 2 or 3) on paper.</li>' + (r[3] ? '<li>Answers: <a href="https://www.youtube.com/watch?v=' + esc(r[3]) + '" target="_blank" rel="noopener">answers video</a>.</li>' : r[2] === 'ruixing' ? '<li>Answers: in the paper you downloaded.</li>' : '<li>No answer key comes with this one: go through it with Mum afterwards.</li>') + '</ul>' +
+      '<div class="btns" style="margin-top:8px"><button class="btn' + (st.real[r[0]] ? ' ghost' : '') + '" data-act="lrdone" data-v="' + esc(r[0]) + '">' + (st.real[r[0]] ? '✓ Done (tap to undo)' : 'Done · 练完了') + '</button></div>' +
+      '<details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:700">All recordings</summary><ol style="margin:6px 0 0;padding-left:22px">' + R.map(function (x, k) { return '<li><button class="lbl" data-act="lrgo" data-v="' + k + '">' + (st.real[x[0]] ? '✓ ' : '') + esc(x[1]) + ' <span class="small muted">· ' + esc(D.src[x[2]][0]) + '</span></button></li>'; }).join('') + '</ol></details></div>';
+    return b;
+  }
   function listenSheet(who) {
     var D = window.LISTEN; if (!D) return { title: '听力', who: who, body: '' };
+    if (ui.liTab !== 'short') return { title: '听力', who: who, body: '<div class="seg" role="group" style="margin-bottom:10px"><button data-act="litab" data-v="real" aria-pressed="true">真人录音 · Real recordings</button><button data-act="litab" data-v="short" aria-pressed="false">短练习 · Short practice</button></div>' + listenRealHTML(D) };
     var st = S.listen || (S.listen = { i: 0, done: {} }), n = D.items.length, i = Math.max(0, Math.min(n - 1, ui.liView != null ? ui.liView : st.i % n)), it = D.items[i];
     var L = ui.li || (ui.li = {}), r = L[i] || (L[i] = { plays: 0, ans: {} });
-    var b = '<div class="card"><div class="kicker">听力 · ' + esc(it.k) + ' · 第 ' + (i + 1) + ' 个，共 ' + n + ' 个' + (st.done[i] ? ' · ✓ 练过了' : '') + '</div>' +
-      '<p style="margin:6px 0 8px">Like the PSLE listening paper: read the questions first, then listen. You may listen twice.</p>' +
+    var b = '<div class="seg" role="group" style="margin-bottom:10px"><button data-act="litab" data-v="real" aria-pressed="false">真人录音 · Real recordings</button><button data-act="litab" data-v="short" aria-pressed="true">短练习 · Short practice</button></div><div class="card"><div class="kicker">听力 · ' + esc(it.k) + ' · 第 ' + (i + 1) + ' 个，共 ' + n + ' 个' + (st.done[i] ? ' · ✓ 练过了' : '') + '</div>' +
+      '<p style="margin:6px 0 8px">Short pieces read by the iPad’s voice, for quick extra practice. Read the questions first, then listen. You may listen twice.</p>' +
       '<div class="btns"><button class="btn" data-act="lisplay"' + (r.plays >= 2 ? ' disabled' : '') + '>🔊 ' + (r.plays ? '再听一次' : '听') + '</button><span class="small muted">' + r.plays + ' / 2</span></div></div>';
     it.q.forEach(function (q, k) {
       var a = r.ans[k];
@@ -5152,6 +5164,9 @@
       case 'ubch': ui.ubCh = +v; refreshSheet(1); break;
       case 'ubdone': (function () { var p = v.split('|'), b = ubState().books[p[0]], c = +p[1], B = UBC[p[0]]; if (!b || !B) return; b.read = b.read || {}; b.read[c] = today(); if (c + 1 < B.chapters.length) { b.mark = { c: c + 1, p: 0 }; ui.ubCh = c + 1; } ubTick(b.item); save(); render(); refreshSheet(1); toast('Chapter done'); })(); break;
       case 'ubdel': (function () { var u = ubState(), b = u.books[v]; if (!b || !confirm('Remove “' + b.t + '” from the app? Her place in it is lost.')) return; delete u.books[v]; delete UBC[v]; vdel(ubKey(v)); if (window.SDsync && SDsync.signedIn && SDsync.signedIn()) SDsync.blobDel(ubKey(v), b.n || 1); save(); ubApply(); refreshSheet(); render(); })(); break;
+      case 'litab': ui.liTab = v; refreshSheet(1); break;
+      case 'lrgo': ui.lrView = +v; refreshSheet(1); break;
+      case 'lrdone': (function () { var st = S.listen || (S.listen = { i: 0, done: {} }), d = cur(); st.real = st.real || {}; if (st.real[v]) delete st.real[v]; else { st.real[v] = today(); ui.lrView = null; if (d) { var wd = weekDone(d.w); C.loops.L_emom.items.forEach(function (li) { if (li.open === 'listen:emma' && !wd[li.id]) wd[li.id] = d.n; }); } toast('听力 done'); } save(); refreshSheet(1); render(); })(); break;
       case 'fullview': ui.full = !ui.full; render(); window.scrollTo(0, 0); break;
       case 'loopdone':
         var cd2 = cur(); if (!cd2) { toast('Start a school day first'); return; }
