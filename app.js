@@ -2089,12 +2089,49 @@
   function monthWeek() { var d = cur(); return d ? Math.ceil(+d.date.split('-')[2] / 7) : 1; }
   function writeKind() { var d = cur(); if (monthWeek() === 1) return 'letter'; return d && d.w % 2 ? 'cm' : 'exam'; }
   function mumMark(zh) { return '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">Charlotte Mason’s way of correcting: pick one or two points only, talk them over, and let her try that part again. Not every mistake.' + (zh ? ' 字 she wrote wrongly can go back into 识字.' : '') + '</p></details>'; }
+  // ---------- 作文: one lesson a week from data/zuowen.js, in order; photos of her pages ----------
+  function zwState() { S.zw = S.zw || {}; var z = S.zw.emma || (S.zw.emma = {}); z.done = z.done || {}; z.log = z.log || {}; return z; }
+  function zwNext() { var z = zwState(), L = (window.ZUOWEN || { lessons: [] }).lessons; for (var i = 0; i < L.length; i++) if (!z.done[i + 1]) return i + 1; return L.length + 1; }
+  function zwPhotoCard(kind, label) {
+    var z = zwState(), mine = Object.keys(z.log).filter(function (k) { return z.log[k].kind === kind; }).sort().reverse();
+    return '<div class="card"><div class="kicker">📷 拍下我的' + label + ' · Photo of my work</div>' +
+      '<div class="btns" style="align-items:center"><label class="btn ghost small" style="cursor:pointer">📷 Take a photo<input type="file" id="zwphoto" data-kind="' + kind + '" accept="image/*" capture="environment" style="display:none"></label>' +
+      (ui.zwPhotoUrl && ui.zwKind === kind ? '<img src="' + ui.zwPhotoUrl + '" alt="Photo of the page" class="cw-thumb"><button class="btn small" data-act="zwsave" data-v="' + kind + '">Save the photo</button>' : '') + '</div>' +
+      (mine.length ? '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">我以前的' + label + ' · My earlier ' + (kind === 'zj' ? 'journals' : 'compositions') + ' (' + mine.length + ')</summary><ul class="list">' + mine.map(function (k) { var e = z.log[k]; return '<li style="display:block"><div class="small muted">' + esc(e.d) + (e.n ? ' · 第' + e.n + '课' : '') + '</div>' + (e.ph ? cwPhoto('zw', k, e) : '') + '</li>'; }).join('') + '</ul></details>' : '') + '</div>';
+  }
+  function zwSheet() {
+    var ZWD = window.ZUOWEN; if (!ZWD) return '<p class="muted">Loading…</p>';
+    var z = zwState(), n = ui.zwSee || zwNext(), L = ZWD.lessons, tab = ui.zwTab || 'now';
+    var b = '<div class="seg" role="group" style="margin-bottom:10px">' + [['now', '这一课 · This lesson'], ['plan', '整年计划 · The plan']].map(function (o) { return '<button data-act="zwtab" data-v="' + o[0] + '" aria-pressed="' + (tab === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    if (tab === 'plan') {
+      b += '<div class="card"><p style="margin:0 0 6px">One lesson a week, 36 lessons from January to November 2027, each adding one skill. Then 2028 is for revision before PSLE.</p><p class="small muted" style="margin:0">PSLE 华文 Paper 1: choose one of two, a 命题作文 or a 看图作文 (five pictures and a blank sixth, with eight words), at least 100 characters, 50 minutes, 40 marks.</p></div>';
+      ZWD.terms.forEach(function (tm, ti) {
+        b += '<div class="card"><div class="kicker">' + esc(tm[2]) + '</div><h3 style="margin:2px 0">' + esc(tm[0]) + '</h3><p class="small" style="margin:0 0 6px"><b>' + esc(tm[1]) + '</b>. ' + esc(tm[3]) + '</p><ul class="list">' +
+          L.slice(ti * 9, ti * 9 + 9).map(function (l, j) { var k = ti * 9 + j + 1, dn = z.done[k]; return '<li><button class="lbl" data-act="zwsee" data-v="' + k + '"><span' + (k === zwNext() ? ' style="font-weight:800"' : '') + '>' + (dn ? '✓ ' : k === zwNext() ? '▶ ' : '') + k + '. ' + esc(l[0]) + ' <span class="small muted">' + esc(l[1]) + ' · ' + esc(l[6]) + '</span></span></button></li>'; }).join('') + '</ul></div>';
+      });
+      return b + '<div class="card"><div class="kicker">2028</div><p style="margin:0">' + esc(ZWD.revision) + '</p></div>';
+    }
+    if (n > L.length) return b + '<div class="card">' + zhCard('三十六课都做完了！现在每一两个星期计时写一篇，复习准备PSLE。', 'All 36 lessons are done! Now write one timed composition every week or two, to revise for PSLE.') + '</div>' + zwPhotoCard('zcomp', '作文') + '<div class="btns">' + loopTickFor('lang:zcomp', '作文写完了') + '</div>' + mumMark(true);
+    var l = L[n - 1], tm = ZWD.terms[Math.floor((n - 1) / 9)];
+    b += '<div class="card"><div class="kicker">第' + n + '课，共' + L.length + '课 · ' + esc(tm[0]) + (z.done[n] ? ' · ✓ ' + esc(z.done[n]) : '') + '</div><h3 style="margin:4px 0 0;font-family:var(--f-zh);font-size:24px">' + esc(l[0]) + '</h3><p style="margin:0 0 8px"><b>' + esc(l[1]) + '</b> · 字数 about ' + esc(l[6]) + '</p>' +
+      '<h4 style="margin:8px 0 2px">1. 读一读 · What to learn</h4>' + zhCard(esc(l[2]), esc(l[3])) +
+      '<h4 style="margin:8px 0 2px">2. 说一说 · Say it first</h4>' + zhCard('写以前，先说给妈妈听，或者录下来。', 'Before you write, tell it to Mum, or record it.') + recBox('zw:' + n, '说一说 · record yourself') +
+      '<h4 style="margin:8px 0 2px">3. 写一写 · Write</h4>' + zhCard(esc(l[4]), esc(l[5])) +
+      '<h4 style="margin:8px 0 2px">4. 改一改 · Check one thing</h4>' + zhCard('读一遍，改一个地方：错别字、标点，或者这一课学的。', 'Read it through and mend one thing: a wrong character, the punctuation, or this lesson’s skill.') +
+      (ui.zwSee && ui.zwSee !== zwNext() ? '<div class="btns"><button class="btn ghost small" data-act="zwsee" data-v="">‹ Back to this week’s lesson</button></div>' : '') + '</div>' +
+      zwPhotoCard('zcomp', '作文') +
+      (function () { var tk = loopTickFor('lang:zcomp', '作文写完了'), m = /data-act="loopdone" data-v="([^"]+)">(?!✓)/.exec(tk);
+        return '<div class="btns">' + (z.done[n] ? tk : '<button class="btn" data-act="zwdone" data-v="' + n + (m ? '|' + m[1] : '') + '">这一课做完了 · Lesson done</button>') + '</div>'; })() + mumMark(true);
+    return b;
+  }
   function zhCard(zh, en) { return '<p style="font-family:var(--f-zh);font-size:19px;margin:4px 0 4px">' + zh + '</p><p class="small muted" style="margin:0 0 6px">' + en + '</p>'; }
   function txList() {
     ZW = 'emma'; var z = ziState(), O = ziOrder(z.list), pick = [], seen = {};
-    function add(c) { if (seen[c] || pick.length >= 10) return; seen[c] = 1; var ws = ziWords(c).filter(function (w) { return w.length > 1 && w.split('').every(function (ch) { return ch === c || z.w[ch]; }); }); pick.push({ c: c, w: ws[0] || c }); }
-    for (var i = Math.max(0, z.wp - 10); i < z.wp; i++) if (z.w[O.w[i].c]) add(O.w[i].c);
-    ziDue(z.w, ziDay()).forEach(add);
+    function add(c, loose) { if (seen[c] || pick.length >= 10) return; seen[c] = 1; var ws = ziWords(c).map(function (x) { return x[0]; }).filter(function (w) { return w.length > 1 && (loose || w.split('').every(function (ch) { return ch === c || z.w[ch]; })); }); pick.push({ c: c, w: ws[0] || c }); }
+    for (var i = Math.max(0, z.wp - 10); i < z.wp; i++) if (O.w[i] && z.w[O.w[i].c]) add(O.w[i].c);
+    ziDue(z.w, ziDay()).forEach(function (c) { add(c); });
+    // Nothing learnt to write yet: take the next characters to write on her list, with their most common word.
+    if (!pick.length) { for (var j = z.wp; j < O.w.length && pick.length < 8; j++) add(O.w[j].c, true); pick.fresh = true; }
     return pick;
   }
   // 句子听写: passages she kept from her Chinese reading. Prepare (study the hard characters), listen phrase by phrase
@@ -2138,7 +2175,7 @@
       if (!R) { var q = txList(); R = ui.tx = { q: q, i: -1, wrong: {} }; }
       if (zm === 'ju') b += zdcHTML();
       else if (!R.q.length) b += '<div class="card">' + zhCard('先在识字里学几个会写的字，这里才会有听写。', 'Learn some characters to write in 识字 first; the dictation comes from them.') + '</div>';
-      else if (R.i < 0) b += '<div class="card"><div class="kicker">第一步 · 准备</div>' + zhCard('看一看每个词。看不准的字，闭上眼睛，在心里看清楚它，再写一次。', 'Study each word. For any you are unsure of, close your eyes and see it, then write it once.') +
+      else if (R.i < 0) b += '<div class="card"><div class="kicker">第一步 · 准备</div>' + (R.q.fresh ? '<p class="small" style="margin:0 0 6px">这些是识字里接下来要学写的字。先看清楚，再听写。These are the next characters to write on your 识字 list. Study them well first.</p>' : '') + zhCard('看一看每个词。看不准的字，闭上眼睛，在心里看清楚它，再写一次。', 'Study each word. For any you are unsure of, close your eyes and see it, then write it once.') +
         '<p style="font-family:var(--f-zh);font-size:24px;letter-spacing:2px;margin:8px 0">' + R.q.map(function (x) { return esc(x.w); }).join('　') + '</p><button class="btn" data-act="txgo" data-v="0">准备好了，开始听写</button></div>';
       else if (R.i < R.q.length) b += '<div class="card"><div class="kicker">第二步 · 听写 ' + (R.i + 1) + ' / ' + R.q.length + '</div>' + zhCard('听，然后写在本子上。', 'Listen, then write it in your book.') +
         '<div class="btns"><button class="btn ghost" data-act="txsay">🔊 再听一次</button><button class="btn" data-act="txgo" data-v="' + (R.i + 1) + '">下一个 ›</button></div></div>';
@@ -2146,22 +2183,12 @@
         '<div class="btns" style="flex-wrap:wrap">' + R.q.map(function (x, i) { return '<button class="btn small' + (R.wrong[i] ? '' : ' ghost') + '" data-act="txwrong" data-v="' + i + '" style="font-family:var(--f-zh);font-size:20px">' + (R.wrong[i] ? '✗ ' : '') + esc(x.w) + '</button>'; }).join('') + '</div>' +
         '<p class="small muted" style="margin:8px 0 0">写错的字会回到识字里，过几天再复习。</p></div>';
       b += '<div class="btns">' + loopTickFor('lang:ztx', '听写做完了') + '</div>' + mumMark(true);
-    } else if (kind === 'zci') {
-      t = '词语'; ZW = 'emma'; var z = ziState(), O = ziOrder(z.list), ws = [];
-      for (var i = Math.max(0, z.wp - 6); i < z.wp; i++) ziWords(O.w[i].c).slice(0, 2).forEach(function (w) { if (ws.indexOf(w) < 0) ws.push(w); });
-      var N = window.NEWS, nw = N ? newsWeeks() : []; if (nw.length) (nw[nw.length - 1].emma.words || []).slice(0, 4).forEach(function (x) { ws.push(x[0]); });
-      b = '<div class="card"><div class="kicker">这星期的词语</div><p style="font-family:var(--f-zh);font-size:22px;letter-spacing:1px;margin:6px 0">' + (ws.length ? ws.map(esc).join('　') : '（先学识字）') + '</p>' +
-        zhCard('选三个词。每个词说一个句子，再写下来。句子要说清楚：谁？做什么？为什么？', 'Choose three words. Say a sentence with each, then write it down.') + '</div>' +
-        '<div class="card">' + recBox('zci:' + today(), '说一说 · record your sentences') + '</div><div class="btns">' + loopTickFor('lang:zci', '词语做完了') + '</div>' + mumMark(true);
     } else if (kind === 'zcomp') {
-      var k2 = writeKind(); t = '作文';
-      b = k2 === 'letter' ? '<div class="card"><div class="kicker">这星期 · 写一封短信</div>' + zhCard('给一个真的人写短信或电邮：可以谢谢他，告诉他一件事，或者问他一个问题。先想好：写给谁？为什么写？他要知道什么？', 'Write a short real message in Chinese to a real person. Who, why, what must they know?') + '</div>'
-        : k2 === 'cm' ? '<div class="card"><div class="kicker">这星期 · 从读过的故事写</div>' + zhCard('选一个这星期读过的中文故事，把你最喜欢的一段写下来，好像你就在那里。', 'Choose a Chinese story from this week and write your favourite part, as if you were there.') + '</div>'
-        : '<div class="card"><div class="kicker">这星期 · 考试的样子</div>' + zhCard('写一篇至少100字的作文。可以用考卷上的一组图（看图作文），也可以写一个题目：一件让我难忘的事。写完想一想：这件事让我明白了什么？', 'At least 100 characters: a picture series from one of the printed papers, or the topic “一件让我难忘的事”. End with what it taught you. No timer yet.') + '</div>';
-      b += '<div class="btns">' + loopTickFor('lang:zcomp', '作文写完了') + '</div>' + mumMark(true);
+      t = '作文'; b = zwSheet();
     } else if (kind === 'zj') {
       t = '周记';
-      b = '<div class="card"><div class="kicker">一星期一次</div>' + zhCard('写这星期的一件事：发生了什么？你做了什么？你心里觉得怎么样？', 'Write about one thing from this week: what happened, what you did, how you felt.') + '</div><div class="btns">' + loopTickFor('lang:zj', '周记写完了') + '</div>' + mumMark(true);
+      b = '<div class="card"><div class="kicker">一星期一次</div>' + zhCard('写这星期的一件事：发生了什么？你做了什么？你心里觉得怎么样？', 'Write about one thing from this week: what happened, what you did, how you felt.') + '</div>' +
+        zwPhotoCard('zj', '周记') + '<div class="btns">' + loopTickFor('lang:zj', '周记写完了') + '</div>' + mumMark(true);
     }
     if (kind === 'egram' || kind === 'ewrite') b += '<div class="btns">' + loopTickFor('lang:' + kind, kind === 'egram' ? 'Grammar done' : 'Writing done') + '</div>';
     return { title: t, who: 'emma', body: b };
@@ -4619,6 +4646,7 @@
   document.addEventListener('change', function (e) {
     var el = e.target;
     if (el.getAttribute && el.getAttribute('data-calf')) { var cf = el.getAttribute('data-calf').split('|'), cc = calObj(), obj = cc[cf[0]][cf[1]]; if (obj) { obj[cf[2]] = el.value.trim(); if (cf[0] === 'off' && cf[2] === 's' && (!obj.e || obj.e < obj.s)) obj.e = obj.s; save(); setTimeout(function () { refreshSheet(); render(); }, 0); } return; }
+    if (el.id === 'zwphoto' && el.files && el.files[0]) { ui.zwKind = el.getAttribute('data-kind'); shrinkPhoto(el.files[0]).then(function (b) { ui.zwPhotoBlob = b; if (ui.zwPhotoUrl) URL.revokeObjectURL(ui.zwPhotoUrl); ui.zwPhotoUrl = URL.createObjectURL(b); refreshSheet(); }); return; }
     if (el.id === 'cwphoto' && el.files && el.files[0]) { var nt0 = document.getElementById('cwnote'); if (nt0 && ui.cwDraft) ui.cwDraft.note = nt0.value; shrinkPhoto(el.files[0]).then(function (b) { ui.cwPhotoBlob = b; if (ui.cwPhotoUrl) URL.revokeObjectURL(ui.cwPhotoUrl); ui.cwPhotoUrl = URL.createObjectURL(b); refreshSheet(); }); return; }
     if (el.matches('[data-act="scmplan"]')) { var pk2 = el.getAttribute('data-k'); ui.scmPlan[pk2] = el.value; refreshSheet(); }
     if (el.matches('[data-act="scmpack"]')) { ui.scmPack = el.value; refreshSheet(); }
@@ -4785,6 +4813,20 @@
       case 'tday': (function () { var d = cur(); if (!d) { toast('Start a school day first'); return; } var a = dList(d.w, v), k = a.lastIndexOf(d.n); if (k >= 0) removeAt(v, k); else addToday(v); render(); if (ui.sheet) refreshSheet(); })(); break;
       case 'txgo': if (ui.tx) { ui.tx.i = +v; save(); refreshSheet(); if (ui.tx.i < ui.tx.q.length) txSay(ui.tx.i); } break;
       case 'txsay': if (ui.tx) txSay(ui.tx.i); break;
+      case 'zwtab': ui.zwTab = v; ui.zwSee = null; refreshSheet(true); break;
+      case 'zwsee': ui.zwSee = v ? +v : null; ui.zwTab = 'now'; refreshSheet(true); break;
+      case 'zwdone': (function () {
+        var a = v.split('|'), z = zwState(); z.done[+a[0]] = today(); ui.zwSee = null; save(); toast('第' + a[0] + '课做完了！');
+        // also tick 作文 on today's list
+        if (a[1]) { var bt = document.createElement('button'); bt.setAttribute('data-act', 'loopdone'); bt.setAttribute('data-v', a[1]); app.appendChild(bt); bt.click(); bt.remove(); }
+        refreshSheet(true);
+      })(); break;
+      case 'zwsave': (function () {
+        var z = zwState(), k = String(Date.now()), e = { d: today(), kind: v }; if (v === 'zcomp') e.n = ui.zwSee || zwNext();
+        z.log[k] = e; var bl = ui.zwPhotoBlob; ui.zwPhotoBlob = null; if (ui.zwPhotoUrl) { URL.revokeObjectURL(ui.zwPhotoUrl); ui.zwPhotoUrl = null; }
+        if (bl) { e.ph = { t: Date.now() }; vput('cwph_zw_' + k, bl).then(function () { blobQueue('cwph_zw_' + k, ['zw', 'emma', 'log', k, 'ph']); save(); refreshSheet(); }); }
+        save(); toast('照片存好了 · Photo saved'); refreshSheet();
+      })(); break;
       case 'ztxmode': ui.ztxMode = v; ui.cwZi = null; refreshSheet(true); break;
       case 'zdctab': ui.zdcTab = v || null; refreshSheet(true); break;
       case 'zdczi': (function () { var t = el && el.textContent; ui.cwZi = ui.cwZi === t ? null : t; refreshSheet(); })(); break;
