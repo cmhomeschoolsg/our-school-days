@@ -10354,35 +10354,35 @@ window.CONTENT = {
 {
 "id": "lw_zhfables",
 "open": "book:zh",
-"label": "中国寓言",
+"label": "中国寓言 · Chinese Fables",
 "icon": "🐉",
 "mins": 15
 },
 {
 "id": "lw_xgw",
 "open": "book:xgw",
-"label": "小古文",
+"label": "小古文 · Short Classical Texts",
 "icon": "📜",
 "mins": 15
 },
 {
 "id": "lw_cy",
 "open": "book:cy",
-"label": "成语故事",
+"label": "成语故事 · Idiom Stories",
 "icon": "🏯",
 "mins": 15
 },
 {
 "id": "lw_jr",
 "open": "book:jr",
-"label": "节日故事",
+"label": "节日故事 · Festival Stories",
 "icon": "🏮",
 "mins": 15
 },
 {
 "id": "lw_ssj",
 "open": "book:ssj",
-"label": "搜神记",
+"label": "搜神记 · Tales of Spirits and Wonders",
 "icon": "🐍",
 "mins": 15
 },
@@ -10504,31 +10504,31 @@ window.CONTENT = {
 "items": [
 {
 "id": "le_zhf",
-"label": "中国寓言",
+"label": "中国寓言 · Chinese Fables",
 "icon": "🦊",
 "open": "book:zhE"
 },
 {
 "id": "le_xgw",
-"label": "小古文",
+"label": "小古文 · Short Classical Texts",
 "icon": "📜",
 "open": "book:xgwE"
 },
 {
 "id": "le_cy",
-"label": "成语故事",
+"label": "成语故事 · Idiom Stories",
 "icon": "🏮",
 "open": "book:cyE"
 },
 {
 "id": "le_jr",
-"label": "节日故事",
+"label": "节日故事 · Festival Stories",
 "icon": "🏮",
 "open": "book:jrE"
 },
 {
 "id": "le_ssj",
-"label": "搜神记",
+"label": "搜神记 · Tales of Spirits and Wonders",
 "icon": "🏮",
 "open": "book:ssjE"
 }
