@@ -213,8 +213,24 @@
     var done = 0, total = 0;
     dailyItems(key).forEach(function (it) { if (it.opt) return; total += 5; done += Math.min(5, dList(w, it.id).length); });
     var wd = weekDone(w);
-    C.lists[key].loops.forEach(function (lk) { C.loops[lk].items.forEach(function (li) { total++; if (wd[li.id]) done++; }); });
+    C.lists[key].loops.forEach(function (lk) { var p = loopPlan(C.loops[lk], wd, w); total += p.total; done += p.done; });
     return { done: done, total: total };
+  }
+  // A weekly list can hold more than a week's worth: items with rot:'x' share Lp.rotN.x places a week,
+  // and the ones suggested move along each week so every item gets its turn. Returns what still needs doing, in order.
+  function loopPlan(Lp, wd, w) {
+    var seen = {}, next = [], total = 0, done = 0;
+    Lp.items.forEach(function (li) {
+      var g = li.rot;
+      if (!g) { total++; if (wd[li.id]) done++; else next.push(li); return; }
+      if (seen[g]) return; seen[g] = 1;
+      var gi = Lp.items.filter(function (x) { return x.rot === g; });
+      var n = Math.min((Lp.rotN || {})[g] || gi.length, gi.length), dn = gi.filter(function (x) { return wd[x.id]; }).length;
+      total += n; done += Math.min(n, dn);
+      var off = (((w || 1) - 1) * n) % gi.length, ord = gi.slice(off).concat(gi.slice(0, off));
+      ord.filter(function (x) { return !wd[x.id]; }).slice(0, Math.max(0, n - dn)).forEach(function (x) { next.push(x); });
+    });
+    return { next: next, total: total, done: done };
   }
   function weekComplete(w) { return listsForProfile().every(function (k) { var st = weekStats(k, w); return st.done >= st.total; }); }
   function doneToday(id) { var d = cur(); return d ? dList(d.w, id).indexOf(d.n) >= 0 : false; }
@@ -452,12 +468,12 @@
     }
     function loopHTML(lk) {
       var Lp = C.loops[lk]; var wd = weekDone(w); var pn = notes[lk];
-      var done = Lp.items.filter(function (i) { return wd[i.id]; }).length;
+      var lpp = loopPlan(Lp, wd, w), done = lpp.done;
       var hint = [];
       if (pn) hint.push((Lp.items.length === pn.n * 5 ? pn.n + ' a day' : 'about ' + (pn.n === 1 ? 'one' : 'two') + ' a day') + (pn.note ? ', ' + pn.note : ''));
       if (Lp.note) hint.push(Lp.note);
       if (Lp.narration) hint.push('written so far: ' + Lp.items.filter(function (i) { return S.narrWritten[w + ':' + i.id]; }).length);
-      var h = '<section class="section" id="loop-' + lk + '"><h2>' + esc(Lp.name) + '<small>' + done + '/' + Lp.items.length + '</small></h2>' + (hint.length ? '<p class="small muted" style="margin:-4px 0 8px">' + esc(hint.join(' · ')) + '</p>' : '') + '<div class="rows">';
+      var h = '<section class="section" id="loop-' + lk + '"><h2>' + esc(Lp.name) + '<small>' + done + '/' + lpp.total + '</small></h2>' + (hint.length ? '<p class="small muted" style="margin:-4px 0 8px">' + esc(hint.join(' · ')) + '</p>' : '') + '<div class="rows">';
       var order = Lp.items.slice(); if (!readonly) order.sort(function (a, b) { var fa = !wd[a.id] && slipFlag(a.id, w, true) ? 1 : 0, fb = !wd[b.id] && slipFlag(b.id, w, true) ? 1 : 0; return fb - fa || Lp.items.indexOf(a) - Lp.items.indexOf(b); });
       order.forEach(function (li) { h += loopRowHTML(li, w, Lp, readonly); });
       return h + '</div></section>';
@@ -477,7 +493,7 @@
   // ---------- render: today + this week (the girls' page) ----------
   // Today: every job for today, in any order she likes; done ones drop to the bottom. This week: every job with a dot for each time done.
   // Jobs from a weekly list (narration, languages, maths...) show today's suggestion; tapping lets her choose another.
-  function loopNext(Lp, wd, n) { return Lp.items.filter(function (li) { return !wd[li.id]; }).slice(0, n); }
+  function loopNext(Lp, wd, n, w) { return loopPlan(Lp, wd, w).next.slice(0, n); }
   function planRows(key, w) {
     var L = C.lists[key], d = cur(), wd = weekDone(w), rows = [], seen = {}, all = [];
     L.sections.forEach(function (s) { s.items.forEach(function (it) { all.push({ it: it, mom: isMomName(s.name) }); }); });
@@ -488,13 +504,13 @@
         if (it.row) { if (seen[it.row]) return; seen[it.row] = 1; }
         var need = 0, got = 0, made = 0, total = 0, sug = [], doneT = [];
         grp.forEach(function (g) {
-          var Lp = C.loops[g.pick], items = Lp.items;
+          var Lp = C.loops[g.pick], items = Lp.items, lp = loopPlan(Lp, wd, w);
           var t = d && d.w === w ? items.filter(function (li) { return wd[li.id] === d.n; }) : [];
-          var left = items.filter(function (li) { return !wd[li.id]; }).length;
+          var left = lp.total - lp.done;
           need += Math.min(g.n, t.length + left); got += Math.min(g.n, t.length);
-          made += items.length - left; total += items.length;
+          made += lp.done; total += lp.total;
           doneT = doneT.concat(t.map(function (li) { return li.label; }));
-          if (t.length < g.n) sug = sug.concat(loopNext(Lp, wd, g.n - t.length).map(function (li) { return li.label; }));
+          if (t.length < g.n) sug = sug.concat(lp.next.slice(0, g.n - t.length).map(function (li) { return li.label; }));
         });
         rows.push({ it: it, mom: x.mom, pick: grp.map(function (g) { return g.pick; }).join(','), label: it.row === 'recite' ? 'Recitation' : it.label.replace(/ (Loop|·).*$/, ''),
           done: got >= need, cnt: (grp.reduce(function (t, g) { return t + g.n; }, 0) > 1 ? got + ' of ' + need + ' today' : ''),
@@ -543,8 +559,9 @@
     var body = '', names = [];
     keys.split(',').forEach(function (lk) {
       var Lp = C.loops[lk]; if (!Lp) return; var wd = weekDone(d.w); names.push(Lp.name.replace(/ (Loop|·).*$/, ''));
-      var left = Lp.items.filter(function (li) { return !wd[li.id]; }), done = Lp.items.filter(function (li) { return wd[li.id]; });
-      body += '<h3 style="margin:14px 0 6px">' + esc(Lp.name.replace(/ Loop\b/, '')) + ' <small class="muted">' + done.length + ' of ' + Lp.items.length + ' this week</small></h3>' +
+      var lp = loopPlan(Lp, wd, d.w), done = Lp.items.filter(function (li) { return wd[li.id]; });
+      var left = lp.next.concat(Lp.items.filter(function (li) { return !wd[li.id] && lp.next.indexOf(li) < 0; }));
+      body += '<h3 style="margin:14px 0 6px">' + esc(Lp.name.replace(/ Loop\b/, '')) + ' <small class="muted">' + lp.done + ' of ' + lp.total + ' this week</small></h3>' +
         '<p class="small muted" style="margin:0 0 8px">Choose any one. Tap its name to open it, tap ✓ when it is done.</p><div class="rows">' +
         left.concat(done).map(function (li) { return loopRowHTML(li, d.w, Lp, false); }).join('') + '</div>';
     });
@@ -1913,8 +1930,8 @@
   // ---------- whole books: Aesop, 中国寓言, Blue Fairy Book, Our Island Story, Elementary Geography ----------
   var BK = window.BOOKS || {};
   // Emma reads the same Chinese books herself, with her own place in each book.
-  ['zh', 'xgw', 'cy', 'jr', 'ssj'].forEach(function (k) { if (BK[k] && !BK[k + 'E']) BK[k + 'E'] = { label: BK[k].label, book: BK[k].book, unit: BK[k].unit, source: BK[k].source, items: BK[k].items }; });
-  var ZH_BOOK = /^(zh|xgw|cy|jr|ssj)/;
+  ['zh', 'xgw', 'cy', 'jr', 'ssj', 'sj', 'ss', 'qjs', 'gs', 'sh'].forEach(function (k) { if (BK[k] && !BK[k + 'E']) BK[k + 'E'] = { label: BK[k].label, book: BK[k].book, unit: BK[k].unit, source: BK[k].source, items: BK[k].items }; });
+  var ZH_BOOK = /^(zh|xgw|cy|jr|ssj|sj|ss|qjs|gs|sh)E?$/;
   var ZH_EN = ["A farmer in the state of Song had a tree stump in his field. A hare running past hit the stump, broke its neck and died. So the farmer put down his plough and waited by the stump, hoping to get another hare. He never got one, and all Song laughed at him. Han Feizi says that ruling today's people with the old kings' ways is the same kind of thing as waiting by the stump.", "A man of Song worried that his young rice plants were growing too slowly, so he pulled each one up a little. He came home worn out and said, \"I am so tired today! I helped the plants grow.\" His son ran to look, and the plants had all withered. Mencius says that few people do not try to hurry their plants: some give up and do not even weed them, and some pull them up, which does no good and does them harm.", "A man of Chu was crossing the river when his sword fell from the boat into the water. He quickly cut a mark on the side of the boat and said, \"This is where my sword fell.\" When the boat stopped, he jumped into the water at the mark to look for it. The boat had moved, but the sword had not.", "When the house of Fan fell, a man found a great bell and wanted to carry it off, but it was too big. He smashed it with a hammer, and it rang out. Afraid that others would hear and take it, he covered his own ears.", "A man of Chu who sold shields and spears boasted that his shield was so strong nothing could pierce it, and that his spear was so sharp it could pierce anything. Someone asked, \"What if your spear struck your shield?\" He had no answer.", "A man of Zheng measured his foot at home to buy shoes, then left the measurement on his seat. At the market he found he had forgotten it and went home to fetch it. By the time he came back the market had closed. Someone asked why he did not just try the shoes on. He said he trusted the measurement more than his own feet.", "A man in Chu gave his servants a jug of wine. They agreed that whoever drew a snake on the ground first would drink it. The first to finish held the jug in his left hand and began adding feet to his snake with his right. Before he was done, another man finished, took the jug and said, \"Snakes have no feet! How can you give it feet?\" and drank the wine.", "A tiger caught a fox. The fox said Heaven had made him leader of all the animals, and told the tiger to walk behind him and see. Every animal that saw them ran away. The tiger did not know they were afraid of him, and thought they were afraid of the fox.", "A clam opened its shell in the sun and a snipe pecked at it, so the clam shut on the bird's beak. The snipe said, \"If it doesn't rain today or tomorrow, there will be a dead clam.\" The clam said, \"If I don't let you go today or tomorrow, there will be a dead snipe.\" Neither would let go, and a fisherman came by and caught them both.", "King Xuan of Qi liked to hear the yu played by three hundred musicians together. Mr. Nanguo asked to play for him and was paid like the others. When the king died, the next king liked to hear them play one at a time, and Mr. Nanguo ran away.", "A man of Chu went to Zheng to sell a pearl. He made a box for it of precious wood, perfumed it and decorated it with jewels and jade. A man of Zheng bought the box and gave back the pearl. The man of Chu was good at selling boxes, but not at selling pearls.", "Lord Ye loved dragons and had them painted and carved all over his house. A real dragon heard of it and came down, putting its head in at the window and its tail into the hall. Lord Ye ran away in terror. He did not really love dragons, only things that looked like dragons.", "A man lost his axe and suspected his neighbour's son. The way the boy walked, his face, his words and everything he did looked like a thief's. Later the man found the axe while digging in the valley. When he saw the boy again, nothing he did looked like a thief's at all.", "A young man from Shouling went to Handan to learn the way people walked there. He did not learn it, forgot his own way of walking too, and had to crawl home.", "An old man of Song loved his monkeys, but food ran short. He said, \"I'll give you three acorns in the morning and four in the evening.\" The monkeys stood up in anger. Then he said, \"Four in the morning and three in the evening.\" The monkeys lay down, pleased. Nothing had really changed, yet they were angry and then happy.", "A man was driving north, though he wanted to go to Chu in the south. He said his horse was good, he had plenty of money and his driver was skilled. \"The better these are,\" he was told, \"the farther you will be from Chu.\"", "Geng Lei told the King of Wei he could bring down a bird just by pulling his bowstring. A wild goose flew over from the east, he plucked the string, and it fell. He explained that it flew slowly and cried sadly, because an old wound hurt and it had long been away from its flock. At the sound of the string it flew up in fright, the wound opened, and it fell.", "A man of Qi worried that the sky would fall and the earth would sink, so much that he could not eat or sleep. Another man went to explain that the sky is only gathered air, the sun, moon and stars are only shining things in it, and the earth is only heaped-up soil. Both men were relieved and very happy.", "Zengzi's wife was going to market and their son cried to go with her. She told him to go home and she would kill the pig for him when she came back. When she returned, Zengzi went to catch the pig. She said she had only been joking. Zengzi said a parent must not joke like that with a child: if a mother deceives her child, the child learns to deceive and stops trusting her. So he killed the pig and cooked it for the boy.", "Yi Qiu was the best go player in the land. He taught two pupils. One gave it his whole attention and listened only to Yi Qiu. The other listened too, but kept thinking that a swan was coming and of taking his bow to shoot it. He did not learn as well as the first. Was it because he was less clever? No, it was not.", "An old man near the border lost his horse, which ran off to the Hu people. When people came to comfort him, his father said, \"Who says this is not good luck?\" Months later the horse came back with a fine Hu horse. When people congratulated him, the father said, \"Who says this is not bad luck?\" His son loved riding, fell and broke his leg. People came to comfort him, and the father said, \"Who says this is not good luck?\" A year later the Hu invaded, the strong young men all went to fight, and nine in ten of the border people died. Because the son was lame, father and son were both spared.", "Confucius met two boys arguing about the sun. One said it is nearer at sunrise, because it looks as big as a carriage cover then and as small as a plate at noon. The other said it is nearer at noon, because sunrise feels cool and noon feels as hot as putting your hand in hot water. Confucius could not say who was right, and the boys laughed, \"Who says you know so much?\"", "A frog in a shallow well boasted to a great turtle from the Eastern Sea how happy he was in his little well, and invited him in. The turtle could not even get one leg in. He told the frog that the sea was so wide and deep that years of floods or droughts never changed it. The frog was astonished and did not know what to say.", "There had never been a donkey in Qian until someone brought one by boat and left it at the foot of a hill. A tiger thought the big animal was some kind of god and watched it from the woods. When it brayed, the tiger fled in fear. Slowly it got used to the donkey and came closer and closer, until the donkey lost its temper and kicked it. The tiger was pleased: \"So that is all it can do!\" It leapt on the donkey and ate it. Liu Zongyuan ends by saying that if the donkey had not shown how little it could do, the tiger would never have dared to eat it.", "Old Yugong, nearly ninety, lived facing two great mountains that blocked the way. He set out with his family to dig them away, carrying the earth and stones to the sea. A neighbour's young boy came skipping to help. A wise old man laughed at him, but Yugong said that his sons and grandsons would go on digging for ever, while the mountains would never grow taller. The gods heard, Heaven was moved by his determination, and the mountains were carried away."];
   var PICKED = { blue: true };          // books read as chosen stories in ~10-minute parts, not in order
   var PART_WORDS = 1300;                // parts of at most ~10 minutes reading aloud at ~130 words a minute
@@ -2016,7 +2033,7 @@
     var pyOff = !pyOn('story');
     var en = f.en || (/^zh/.test(key) ? ZH_EN[i] : '');
     var ZE = (window.ZHEN || {})[key.replace(/E$/, '') + ':' + f.title] || {};
-    var body = '<div class="card"><div class="kicker">' + esc(B.label) + ' · 第 ' + (i + 1) + ' 篇，共 ' + B.items.length + ' 篇 · ' + esc(f.src) + (r ? ' · ✓ 读过了' : '') + '</div>' +
+    var body = '<div class="card"><div class="kicker">' + esc(B.label) + ' · 第 ' + (i + 1) + ' ' + (B.unit || '篇') + '，共 ' + B.items.length + ' ' + (B.unit || '篇') + ' · ' + esc(f.src) + (r ? ' · ✓ 读过了' : '') + '</div>' +
       '<div class="zh-line' + (pyOff ? ' nopy' : '') + '" style="margin:6px 0 2px"><div class="py">' + esc(f.py) + '</div><div class="hz" style="font-size:32px;font-weight:700">' + esc(f.title) + '</div></div>' +
       (ZE.t ? '<p style="margin:2px 0 4px;font-size:18px"><b>' + esc(ZE.t) + '</b></p>' : '') +
       (ZE.tw && ZE.tw.length ? '<p class="zh-tw">' + ZE.tw.map(function (w) { return '<span><b>' + esc(w[0]) + '</b> <i>' + esc(w[1]) + '</i> ' + esc(w[2]) + '</span>'; }).join('') + '</p>' : '') +
@@ -2291,9 +2308,16 @@
     ['故事里哪一个词语最让你印象深刻？它是什么意思？', ['换个问法：故事里有没有一个新学的词？', '想一想：这个词在故事的哪一句里？前后说了什么？', '可以这样开头：我印象最深的词语是“……”，意思是……']],
     ['故事中发生了什么事？事情的结果怎样？请用自己的话说一说。', ['换个问法：故事开始的时候发生了什么？最后呢？', '想一想：先……，接着……，最后……', '可以这样开头：故事说的是……。最后，……']],
   ];
+  var PQ = [   // for poems
+    ['这首诗写了哪些景物？请用自己的话说一说。', ['换个问法：诗里有什么？天上、地上、水里各有什么？', '想一想：每一句写的是什么？', '可以这样开头：这首诗写了……，还写了……']],
+    ['读了这首诗，你的眼前出现了怎样的画面？', ['换个问法：如果把这首诗画成一幅画，画上有什么？', '想一想：有什么颜色？有什么声音？', '可以这样开头：我好像看到……，还听到……']],
+    ['诗人写这首诗的时候，心情怎样？你从哪一句看出来？', ['换个问法：诗人是高兴、难过，还是想念谁？', '想一想：哪一个词最能看出他的心情？', '可以这样开头：诗人的心情很……，因为诗里说“……”。']],
+    ['你最喜欢哪一句？为什么？', ['换个问法：哪一句读起来最美？', '想一想：这一句写了什么？为什么让你喜欢？', '可以这样开头：我最喜欢“……”这一句，因为……']],
+  ];
   function zhStoryQs(key, i) {
-    var h = '<div class="card"><div class="kicker">读后想一想 · PSLE 理解问答</div><p class="small muted" style="margin:0 0 8px">Answer aloud, or write in your book. The hints wait until you need them.</p>';
-    [ZQ[i % ZQ.length], ZQ[(i + 2) % ZQ.length]].forEach(function (q, k) { var kk = 'zq:' + key + ':' + i + ':' + k; h += '<p style="font-family:var(--f-zh);font-size:19px;margin:8px 0 6px">' + esc(q[0]) + '</p>' + recBox(kk, '说一说') + heldHints(kk, q[1]); });
+    var poem = /^(qjs|gs)/.test(key), Q = poem ? PQ : ZQ;
+    var h = '<div class="card"><div class="kicker">' + (poem ? '读后想一想' : '读后想一想 · PSLE 理解问答') + '</div><p class="small muted" style="margin:0 0 8px">Answer aloud, or write in your book. The hints wait until you need them.</p>';
+    [Q[i % Q.length], Q[(i + 2) % Q.length]].forEach(function (q, k) { var kk = 'zq:' + key + ':' + i + ':' + k; h += '<p style="font-family:var(--f-zh);font-size:19px;margin:8px 0 6px">' + esc(q[0]) + '</p>' + recBox(kk, '说一说') + heldHints(kk, q[1]); });
     return h + '</div>';
   }
   // ---------- My books: books Mum adds (txt, epub, pdf), read in the app ----------
