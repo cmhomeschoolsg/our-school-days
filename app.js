@@ -2900,7 +2900,7 @@
     var z = ziState(), O = ziOrder(z.list), L = Z.lists[z.list], sel = ui.zi.sel, wset = {}; if (sel) ziNeed(sel);
     O.w.forEach(function (x) { wset[x.c] = 1; });
     var h = '<p class="small muted" style="margin:0 0 8px">' + esc(L ? L.name : '') + '. Tap a character to hear it and tick it off.</p>' +
-      '<div class="zi-legend"><span><b class="zi-b k-new">读</b> To learn to read</span><span><b class="zi-b k-wnew">写</b> To learn to read and write</span><span><b class="zi-b k-half">写</b> Can read it, <b>still to learn to write</b></span><span><b class="zi-b k-done">字</b> Done</span></div>' +
+      '<div class="zi-legend"><span><b class="zi-b k-new">读</b> To learn to read</span><span><b class="zi-b k-rdone">读</b> Can read it</span><span><b class="zi-b k-wnew">写</b> To learn to read and write</span><span><b class="zi-b k-half">写</b> Can read it, still to learn to write</span><span><b class="zi-b k-wdone">写</b> Can read and write it</span></div>' +
       '<div class="seg" role="group" style="margin:0 0 8px">' + [['', 'All'], ['w', 'Still to write'], ['l', 'Not done yet']].map(function (o) { return '<button data-act="zi-wonly" data-v="' + o[0] + '" aria-pressed="' + ((ui.zi.wonly || '') === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
     var bar = '';
     if (sel) {
@@ -2917,8 +2917,9 @@
       h += '<div class="card"><div class="kicker">' + esc(s) + ' · read ' + nr + '/' + rs.length + ' · write ' + nw + '/' + Object.keys(ws).length + '</div>' +
         '<div class="btns" style="margin:4px 0 6px"><button class="btn ghost small" data-act="zi-tickall" data-v="r:' + esc(s) + ':1">Can read all of ' + esc(s) + '</button><button class="btn ghost small" data-act="zi-tickall" data-v="w:' + esc(s) + ':1">Can write all</button><button class="btn ghost small" data-act="zi-tickall" data-v="r:' + esc(s) + ':0">Untick all</button></div><div class="zi-book">' +
         rs.filter(function (x) { var f = ui.zi.wonly; return !f || (f === 'w' ? ws[x.c] && !z.w[x.c] : (ws[x.c] ? !z.w[x.c] : !z.r[x.c])); }).map(function (x) {
-          // green: done · amber with ✎: can read it, still to learn to write · orange outline: to read and write, not started · plain: to read only, not started
-          var k = ws[x.c] ? (z.w[x.c] ? 'k-done' : z.r[x.c] ? 'k-half' : 'k-wnew') : (z.r[x.c] ? 'k-done' : 'k-new');
+          // Mum's colours: blue fill = still to learn to read; white fill = can read; red outline = must learn to write it too;
+          // green = can read and write it.
+          var k = ws[x.c] ? (z.w[x.c] ? 'k-wdone' : z.r[x.c] ? 'k-half' : 'k-wnew') : (z.r[x.c] ? 'k-rdone' : 'k-new');
           return '<button class="zi-b ' + k + (sel === x.c ? ' sel' : '') + '" data-act="zi-pick" data-v="' + esc(x.c) + '">' + esc(x.c) + '</button>'; }).join('') + '</div></div>';
     });
     var tr = ziKnownCount(z.r, O.r), tw = ziKnownCount(z.w, O.w);
