@@ -2847,7 +2847,12 @@
   }
   function ziToday() {
     var z = ziState(), R = ui.zi && ui.zi.run;
+    if (z.run && z.run.date !== today()) { delete z.run; save(); }
     if (!z.placed && !Object.keys(z.r).length && !ui.ziNoPlace) return '<div class="card"><h3>Before you start</h3><p style="margin:0 0 10px">If you can already read and write some characters, a quick check finds where to begin, so you don\'t learn them again.</p><div class="btns"><button class="btn" data-act="zi-view" data-v="place">Do the check</button><button class="btn ghost" data-act="zi-noplace">Start from the beginning</button></div></div>';
+    if (!R && z.run) {
+      var Rs = z.run;
+      return '<div class="card"><p style="margin:0 0 10px">You stopped at card <b>' + (Rs.i + 1) + ' of ' + Rs.q.length + '</b> today. Carry on from there?</p><div class="btns"><button class="btn" data-act="zi-resume">Carry on</button></div></div>';
+    }
     if (!R) {
       var day = ziDay(), dr = ziDue(z.r, day).length, dw = ziDue(z.w, day).length, O = ziOrder(z.list);
       var done = z.log[today()];
@@ -2863,7 +2868,7 @@
   function ziEnd(R) {
     var z = ziState(), t = today(), g = z.log[t] || (z.log[t] = { n: 0, rev: 0 });
     if (!R.logged) {
-      R.logged = true; g.n += R.nNew + R.nWrite; g.rev += R.got + R.miss;
+      R.logged = true; delete z.run; g.n += R.nNew + R.nWrite; g.rev += R.got + R.miss;
       var d = cur(); if (d && !doneToday(ZI_TICK)) addToday(ZI_TICK); else save();
     }
     return '<div class="card rd-done"><h3>Well done!</h3><p>' + (R.nNew ? R.nNew + ' new characters to read' : 'No new characters') + (R.nWrite ? ', ' + R.nWrite + ' new to write' : '') + '. ' + (R.skipped ? R.skipped + ' you already knew, ticked off. ' : '') + (R.got + R.miss ? R.got + ' of ' + (R.got + R.miss) + ' remembered.' : '') + '</p>' +
@@ -3212,7 +3217,8 @@
       case 'zi-sayen': hzSayEn(v); return;
       case 'zi-play': var pv = v.split(':'); hzLoad(pv[0], function () { hzPlay(document.getElementById('hzbox'), pv[0], { label: document.getElementById('hzlab'), speed: ziSpeed(), size: 200 }); }); return;
       case 'zi-noplace': ui.ziNoPlace = true; refreshSheet(); return;
-      case 'zi-start': if (!cur()) { toast('Start a school day first'); return; } ui.zi.run = ziBuild(); hzPrefetch(ui.zi.run.q.map(function (x) { return x.c; })); if (ziVoicePref() !== 'ios') ui.zi.run.q.forEach(function (x) { ziClips(x.c).forEach(function (u) { if (typeof u === 'string') { try { fetch(u); } catch (e) {} } }); }); save(); refreshSheet(true); return;
+      case 'zi-resume': ui.zi.run = z.run; hzPrefetch(z.run.q.map(function (x) { return x.c; })); refreshSheet(true); return;
+      case 'zi-start': if (!cur()) { toast('Start a school day first'); return; } ui.zi.run = ziBuild(); ui.zi.run.date = today(); z.run = ui.zi.run; hzPrefetch(ui.zi.run.q.map(function (x) { return x.c; })); if (ziVoicePref() !== 'ios') ui.zi.run.q.forEach(function (x) { ziClips(x.c).forEach(function (u) { if (typeof u === 'string') { try { fetch(u); } catch (e) {} } }); }); save(); refreshSheet(true); return;
       case 'zi-close': hzStop(); ui.zi.run = null; refreshSheet(true); return;
       case 'zi-show': R.shown = true; var it = R.q[R.i]; if (it.k === 'rr') ziSpeakChar(it.c); refreshSheet(); return;
       case 'zi-next': hzStop();
@@ -3240,7 +3246,7 @@
       case 'zi-set': var p = v.split(':'); z[p[0]] = Math.max(0, Math.min(30, (z[p[0]] || 0) + (+p[1]))); save(); refreshSheet(); return;
       case 'zi-reset':
         if (ui.zi.reset !== v) { ui.zi.reset = v; refreshSheet(); return; }
-        ui.zi.reset = false; ui.zi.run = null;
+        ui.zi.reset = false; ui.zi.run = null; delete z.run;
         if (v === 'all') S.zi[ZW] = {}; else if (v === 'r') { z.r = {}; z.w = {}; z.rp = 0; z.wp = 0; z.placed = false; } else { z.w = {}; z.wp = 0; }
         ziState(); save(); toast(v === 'w' ? 'Writing progress cleared' : v === 'r' ? 'Reading and writing progress cleared' : '识字 progress cleared'); refreshSheet(); return;
       case 'zi-known':
