@@ -1725,8 +1725,7 @@ window.CONTENT = {
 "r": "Exodus 11:1-10; Exodus 12:29-30"
 }
 ],
-"at": "Enumerate some of the other plagues.",
-"q": undefined
+"at": "Enumerate some of the other plagues."
 }
 ]
 },
@@ -2408,8 +2407,7 @@ window.CONTENT = {
 "r": "Numbers 20:1"
 }
 ],
-"at": "You remember her first appearance?",
-"q": undefined
+"at": "You remember her first appearance?"
 },
 {
 "at": "Questions for Lesson XXII",
@@ -10147,25 +10145,28 @@ window.CONTENT = {
 ]
 },
 "L_emath": {
-"name": "Weekly Math Loop",
+"name": "Maths · one lesson a day",
 "items": [
 {
 "id": "lm_ar1",
 "label": "Arithmetic",
 "icon": "➕",
-"mins": 30
+"mins": 30,
+"open": "num:emma"
 },
 {
 "id": "lm_ar2",
 "label": "Arithmetic",
 "icon": "➕",
-"mins": 30
+"mins": 30,
+"open": "num:emma"
 },
 {
 "id": "lm_ar3",
 "label": "Arithmetic",
 "icon": "➕",
-"mins": 30
+"mins": 30,
+"open": "num:emma"
 },
 {
 "id": "lm_geom",
@@ -10317,27 +10318,8 @@ window.CONTENT = {
 ]
 },
 "L_emom": {
-"name": "Emma Weekly with Mom Loop",
+"name": "Weekly jobs",
 "items": [
-{
-"id": "le_cdc1",
-"label": "Chinese Dictation Check",
-"icon": "字",
-"mins": 10
-},
-{
-"id": "le_cdc2",
-"label": "Chinese Dictation Check",
-"icon": "字",
-"mins": 10
-},
-{
-"id": "le_dc",
-"label": "Dictation Check",
-"icon": "📝",
-"mins": 10,
-"open": "dict:emma"
-},
 {
 "id": "le_mapq",
 "label": "Geography Map Quiz",
@@ -10518,28 +10500,37 @@ window.CONTENT = {
 ]
 },
 "L_ezhstory": {
-"name": "Chinese Stories Loop",
+"name": "中文故事 · one story a day",
 "items": [
 {
+"id": "le_zhf",
+"label": "中国寓言",
+"icon": "🦊",
+"open": "book:zhE"
+},
+{
+"id": "le_xgw",
+"label": "小古文",
+"icon": "📜",
+"open": "book:xgwE"
+},
+{
 "id": "le_cy",
-"open": "book:cyE",
-"label": "成语故事 · read a story yourself",
-"icon": "🏯",
-"mins": 10
+"label": "成语故事",
+"icon": "🏮",
+"open": "book:cyE"
 },
 {
 "id": "le_jr",
-"open": "book:jrE",
-"label": "节日故事 · read a story yourself",
+"label": "节日故事",
 "icon": "🏮",
-"mins": 10
+"open": "book:jrE"
 },
 {
 "id": "le_ssj",
-"open": "book:ssjE",
-"label": "搜神记 · read a story yourself",
-"icon": "🐍",
-"mins": 10
+"label": "搜神记",
+"icon": "🏮",
+"open": "book:ssjE"
 }
 ]
 },
@@ -10610,6 +10601,70 @@ window.CONTENT = {
 "label": "耶稣爱我歌",
 "icon": "🗣️",
 "open": "reciteone:emily:zh:rz_m2"
+}
+]
+},
+"L_eeng": {
+"name": "English · one a day",
+"items": [
+{
+"id": "ll_dp1",
+"label": "Dictation",
+"icon": "✍️",
+"open": "dict:emma"
+},
+{
+"id": "ll_dp2",
+"label": "Dictation",
+"icon": "✍️",
+"open": "dict:emma"
+},
+{
+"id": "ll_gr1",
+"label": "Grammar",
+"icon": "🔤",
+"open": "lang:egram"
+},
+{
+"id": "ll_comp",
+"label": "Writing",
+"icon": "📝",
+"open": "lang:ewrite"
+}
+]
+},
+"L_ezh": {
+"name": "华文 · one a day",
+"items": [
+{
+"id": "ll_cdp1",
+"label": "听写",
+"icon": "✍️",
+"open": "lang:ztx"
+},
+{
+"id": "ll_cdp2",
+"label": "听写",
+"icon": "✍️",
+"open": "lang:ztx"
+},
+{
+"id": "ll_cci",
+"label": "词语",
+"icon": "字",
+"open": "lang:zci"
+},
+{
+"id": "ll_ccomp",
+"label": "作文",
+"icon": "📝",
+"open": "lang:zcomp"
+},
+{
+"id": "ll_cj",
+"label": "周记",
+"icon": "📔",
+"open": "lang:zj"
 }
 ]
 }
@@ -10717,7 +10772,7 @@ window.CONTENT = {
 "who": "emma",
 "sections": [
 {
-"name": "Emma Daily Independent",
+"name": "Emma Daily",
 "items": [
 {
 "id": "e_poetry",
@@ -10732,21 +10787,8 @@ window.CONTENT = {
 "n": 1,
 "label": "Recitation Loop",
 "icon": "🗣️",
-"mins": 5
-},
-{
-"id": "e_copy",
-"label": "Copywork",
-"icon": "✒️",
-"mins": 10,
-"open": "copy:emma"
-},
-{
-"id": "e_reading",
-"label": "Reading lessons",
-"icon": "📖",
-"mins": 15,
-"open": "rd:emma"
+"mins": 5,
+"row": "recite"
 },
 {
 "id": "e_p_crecite",
@@ -10754,13 +10796,15 @@ window.CONTENT = {
 "n": 1,
 "label": "Chinese Recitation Loop",
 "icon": "🗣️",
-"mins": 5
+"mins": 5,
+"row": "recite"
 },
 {
-"id": "e_ccopy",
-"label": "Chinese copywork",
-"icon": "字",
-"mins": 10
+"id": "e_copy",
+"label": "Handwriting · two perfect lines",
+"icon": "✒️",
+"mins": 5,
+"open": "copy:emma"
 },
 {
 "id": "e_zi",
@@ -10770,62 +10814,43 @@ window.CONTENT = {
 "open": "zi:emma"
 },
 {
-"id": "e_zhfables",
-"label": "中国寓言 · read a fable yourself",
-"icon": "🦊",
-"mins": 10,
-"open": "book:zhE"
-},
-{
-"id": "e_xgw",
-"label": "小古文 · read a story yourself",
-"icon": "📜",
-"mins": 10,
-"open": "book:xgwE"
-},
-{
 "id": "e_zhstory",
 "pick": "L_ezhstory",
 "n": 1,
-"label": "成语 · 节日 · 搜神记 · read a story yourself",
-"icon": "🏮",
+"label": "中文故事 · read a story yourself",
+"icon": "📜",
 "mins": 10
-},
-{
-"id": "e_cjournal",
-"label": "Chinese journalling",
-"icon": "📔",
-"mins": 15,
-"note": "afternoon"
-},
-{
-"id": "e_math",
-"label": "Math textbook",
-"icon": "🔢",
-"mins": 15,
-"open": "num:emma"
-},
-{
-"id": "e_mathtr",
-"label": "Maths practice",
-"icon": "🧮",
-"mins": 15,
-"open": "math:emma"
 },
 {
 "id": "e_p_math",
 "pick": "L_emath",
 "n": 1,
-"label": "Math Loop",
-"icon": "➗",
+"label": "Maths lesson",
+"icon": "🔢",
 "mins": 30
 },
 {
-"id": "e_p_lang",
-"pick": "L_elang",
-"n": 2,
-"label": "Language Loop · two a day",
-"icon": "🔤"
+"id": "e_mathtr",
+"label": "Mental maths",
+"icon": "🧮",
+"mins": 10,
+"open": "math:emma"
+},
+{
+"id": "e_p_eng",
+"pick": "L_eeng",
+"n": 1,
+"label": "English",
+"icon": "🔤",
+"mins": 15
+},
+{
+"id": "e_p_zh",
+"icon": "字",
+"label": "华文",
+"pick": "L_ezh",
+"n": 1,
+"mins": 15
 },
 {
 "id": "e_p_narr",
@@ -10833,6 +10858,41 @@ window.CONTENT = {
 "n": 2,
 "label": "Narration Loop · two a day",
 "icon": "💬"
+},
+{
+"id": "e_aloud",
+"icon": "🔊",
+"label": "Read aloud",
+"open": "aloud:emma",
+"mins": 10
+},
+{
+"id": "e_creading",
+"label": "Chinese Reading Lesson",
+"icon": "📕",
+"mins": 20
+},
+{
+"id": "e_clit",
+"label": "Chinese Literature",
+"icon": "📗",
+"mins": 20
+},
+{
+"id": "e_p_mom",
+"pick": "L_emom",
+"n": 1,
+"label": "Weekly jobs",
+"icon": "🗓️"
+},
+{
+"id": "e_reading",
+"label": "Reading lessons",
+"icon": "📖",
+"mins": 15,
+"open": "rd:emma",
+"opt": true,
+"note": "optional"
 },
 {
 "id": "e_piano",
@@ -10856,30 +10916,6 @@ window.CONTENT = {
 "note": "宝莲灯 · no narration"
 }
 ]
-},
-{
-"name": "Emma Daily with Mom",
-"items": [
-{
-"id": "e_creading",
-"label": "Chinese Reading Lesson",
-"icon": "📕",
-"mins": 20
-},
-{
-"id": "e_clit",
-"label": "Chinese Literature",
-"icon": "📗",
-"mins": 20
-},
-{
-"id": "e_p_mom",
-"pick": "L_emom",
-"n": 1,
-"label": "Weekly with Mom Loop",
-"icon": "🤲"
-}
-]
 }
 ],
 "loops": [
@@ -10887,7 +10923,8 @@ window.CONTENT = {
 "L_ecrecite",
 "L_ezhstory",
 "L_emath",
-"L_elang",
+"L_eeng",
+"L_ezh",
 "L_enarr",
 "L_emom"
 ]
@@ -10944,7 +10981,8 @@ window.CONTENT = {
 "n": 1,
 "label": "Recitation Loop",
 "icon": "🗣️",
-"mins": 10
+"mins": 10,
+"row": "recite"
 },
 {
 "id": "m_poetry",
@@ -10992,7 +11030,8 @@ window.CONTENT = {
 "n": 1,
 "label": "Chinese Recitation Loop",
 "icon": "🗣️",
-"mins": 10
+"mins": 10,
+"row": "recite"
 },
 {
 "id": "m_evening",
@@ -13566,7 +13605,13 @@ window.CONTENT = {
 "src": "Amy K. Smith, Needlework for Student Teachers (1897), archive.org krl00008885. Chapter II, Steps I–III (drills)."
 },
 {
-"img": [{"src": "img/needle/fig03.png", "alt": "Fig. 3: hemming on canvas", "cap": "Fig. 3: hemming on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig03.png",
+"alt": "Fig. 3: hemming on canvas",
+"cap": "Fig. 3: hemming on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Hemming: a practice strip (black cotton)",
 "forWho": "Emily · step 2",
 "need": "A strip of soft cotton fabric about 18 × 5 cm (the Code used 18 × 2 inches), coloured thread",
@@ -13596,7 +13641,18 @@ window.CONTENT = {
 "src": "Amy K. Smith, Needlework for Student Teachers (1897), archive.org krl00008885. Chapter III, VIII (Joins in cotton). Schedule III (Needlework) of the Education Code, printed in the appendix of Amy K. Smith, Needlework for Student Teachers (1897)."
 },
 {
-"img": [{"src": "img/needle/fig05.png", "alt": "Fig. 5: seaming (sewing) on canvas", "cap": "Fig. 5: seaming (sewing) on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig06.png", "alt": "Fig. 6: a join in seaming", "cap": "Fig. 6: a join in seaming. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig05.png",
+"alt": "Fig. 5: seaming (sewing) on canvas",
+"cap": "Fig. 5: seaming (sewing) on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig06.png",
+"alt": "Fig. 6: a join in seaming",
+"cap": "Fig. 6: a join in seaming. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Seaming (top-sewing)",
 "forWho": "Emily · step 4",
 "need": "Two strips of fabric with the raw edges turned in and tacked together",
@@ -13612,7 +13668,23 @@ window.CONTENT = {
 "src": "Amy K. Smith, Needlework for Student Teachers (1897), archive.org krl00008885. Chapter IV (Sewing), I–VI."
 },
 {
-"img": [{"src": "img/needle/fig07a.png", "alt": "Fig. 7A: the first piece, single fold", "cap": "Fig. 7A: the first piece, single fold. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig07b.png", "alt": "Fig. 7B: the second piece, double fold", "cap": "Fig. 7B: the second piece, double fold. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig08.png", "alt": "Fig. 8: seam complete, with the fell", "cap": "Fig. 8: seam complete, with the fell. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig07a.png",
+"alt": "Fig. 7A: the first piece, single fold",
+"cap": "Fig. 7A: the first piece, single fold. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig07b.png",
+"alt": "Fig. 7B: the second piece, double fold",
+"cap": "Fig. 7B: the second piece, double fold. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig08.png",
+"alt": "Fig. 8: seam complete, with the fell",
+"cap": "Fig. 8: seam complete, with the fell. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Seam and fell",
 "forWho": "Emily · step 5",
 "steps": [
@@ -13663,7 +13735,13 @@ window.CONTENT = {
 "who": "emma",
 "lessons": [
 {
-"img": [{"src": "img/needle/fig08.png", "alt": "Fig. 8: seam complete, with the fell", "cap": "Fig. 8: seam complete, with the fell. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig08.png",
+"alt": "Fig. 8: seam complete, with the fell",
+"cap": "Fig. 8: seam complete, with the fell. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Quick review: hem, seam and fell",
 "forWho": "Emma · step 1",
 "steps": [
@@ -13676,7 +13754,13 @@ window.CONTENT = {
 "src": "Schedule III (Needlework) of the Education Code, printed in the appendix of Amy K. Smith, Needlework for Student Teachers (1897). Standards II–III."
 },
 {
-"img": [{"src": "img/needle/fig09.png", "alt": "Fig. 9: stitching on canvas", "cap": "Fig. 9: stitching on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig09.png",
+"alt": "Fig. 9: stitching on canvas",
+"cap": "Fig. 9: stitching on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Stitching (back-stitch) on a band",
 "forWho": "Emma · step 2",
 "steps": [
@@ -13691,7 +13775,18 @@ window.CONTENT = {
 "src": "Amy K. Smith, Needlework for Student Teachers (1897), archive.org krl00008885. Chapter V (Stitching)."
 },
 {
-"img": [{"src": "img/needle/fig17.png", "alt": "Fig. 17: herring-bone on canvas", "cap": "Fig. 17: herring-bone on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig18.png", "alt": "Fig. 18: herring-bone over the raw edge of flannel", "cap": "Fig. 18: herring-bone over the raw edge of flannel. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig17.png",
+"alt": "Fig. 17: herring-bone on canvas",
+"cap": "Fig. 17: herring-bone on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig18.png",
+"alt": "Fig. 18: herring-bone over the raw edge of flannel",
+"cap": "Fig. 18: herring-bone over the raw edge of flannel. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Herring-bone on canvas, then on flannel",
 "forWho": "Emma · step 3",
 "need": "Single-thread canvas, then a piece of flannel or felt",
@@ -13708,7 +13803,13 @@ window.CONTENT = {
 "src": "Amy K. Smith, Needlework for Student Teachers (1897), archive.org krl00008885. Chapter VII (Herring-boning)."
 },
 {
-"img": [{"src": "img/needle/fig100.png", "alt": "Fig. 100: darns on canvas", "cap": "Fig. 100: darns on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig100.png",
+"alt": "Fig. 100: darns on canvas",
+"cap": "Fig. 100: darns on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Darning: first on canvas",
 "forWho": "Emma · step 4",
 "steps": [
@@ -13723,7 +13824,28 @@ window.CONTENT = {
 "src": "Amy K. Smith, Needlework for Student Teachers (1897), archive.org krl00008885. Chapter XXXI (First principles of darning on canvas). PNEU Programme 96, Form II, Work."
 },
 {
-"img": [{"src": "img/needle/fig21.png", "alt": "Fig. 21: gathering stitch on canvas", "cap": "Fig. 21: gathering stitch on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig22.png", "alt": "Fig. 22: gathering in progress", "cap": "Fig. 22: gathering in progress. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig24.png", "alt": "Fig. 24: setting-in stitch on canvas", "cap": "Fig. 24: setting-in stitch on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig25.png", "alt": "Figs. 25A and 25B: setting gathers into the band", "cap": "Figs. 25A and 25B: setting gathers into the band. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig21.png",
+"alt": "Fig. 21: gathering stitch on canvas",
+"cap": "Fig. 21: gathering stitch on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig22.png",
+"alt": "Fig. 22: gathering in progress",
+"cap": "Fig. 22: gathering in progress. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig24.png",
+"alt": "Fig. 24: setting-in stitch on canvas",
+"cap": "Fig. 24: setting-in stitch on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig25.png",
+"alt": "Figs. 25A and 25B: setting gathers into the band",
+"cap": "Figs. 25A and 25B: setting gathers into the band. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Gathering and setting into a band",
 "forWho": "Emma · step 5",
 "steps": [
@@ -13738,7 +13860,18 @@ window.CONTENT = {
 "src": "Amy K. Smith, Needlework for Student Teachers (1897), archive.org krl00008885. Chapter IX (Gathering), I–IV. Schedule III (Needlework) of the Education Code, printed in the appendix of Amy K. Smith, Needlework for Student Teachers (1897). Standard IV."
 },
 {
-"img": [{"src": "img/needle/fig26-27.png", "alt": "Figs. 26 and 27: the button-hole stitch on canvas", "cap": "Figs. 26 and 27: the button-hole stitch on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."}, {"src": "img/needle/fig29.png", "alt": "Fig. 29: button-hole complete", "cap": "Fig. 29: button-hole complete. Amy K. Smith, Needlework for Student Teachers (1897)."}],
+"img": [
+{
+"src": "img/needle/fig26-27.png",
+"alt": "Figs. 26 and 27: the button-hole stitch on canvas",
+"cap": "Figs. 26 and 27: the button-hole stitch on canvas. Amy K. Smith, Needlework for Student Teachers (1897)."
+},
+{
+"src": "img/needle/fig29.png",
+"alt": "Fig. 29: button-hole complete",
+"cap": "Fig. 29: button-hole complete. Amy K. Smith, Needlework for Student Teachers (1897)."
+}
+],
 "title": "Buttonholes and buttons",
 "forWho": "Emma · step 6",
 "steps": [
