@@ -1,0 +1,84 @@
+# 世说新语 · story specs (see make3.py). Markers in simplified characters.
+TITLE_PY.update({'周处除三害': 'zhōu chǔ chú sān hài'})
+OV2 = {
+'华歆王朗': [('华歆', 'huà xīn'), ('歆辄', 'xīn zhé'), ('歆曰', 'xīn yuē'), ('难之', 'nán zhī'), ('舍所', 'shě suǒ'), ('为此', 'wèi cǐ'), ('宁可', 'nìng kě'), ('华王', 'huà wáng'), ('相弃', 'xiāng qì'), ('自托', 'zì tuō')],
+'荀巨伯': [('相视', 'xiāng shì'), ('子令', 'zǐ lìng'), ('败义', 'bài yì'), ('独止', 'dú zhǐ'), ('委之', 'wěi zhī'), ('班军', 'bān jūn'), ('并获全', 'bìng huò quán'), ('一郡', 'yí jùn')],
+'周处除三害': [('终为忠臣','zhōng wéi zhōng chén'), ('周处', 'zhōu chǔ'), ('处即', 'chǔ jí'), ('处与之', 'chǔ yǔ zhī'), ('处尤剧', 'chǔ yóu jù'), ('说处', 'shuì chǔ'), ('处遂', 'chǔ suì'), ('处杀', 'chǔ shā'), ('为乡里', 'wéi xiāng lǐ'), ('为人情', 'wéi rén qíng'), ('三横', 'sān hèng'), ('邅迹', 'zhān jì'), ('义兴', 'yì xīng'), ('冀', 'jì'), ('蹉跎', 'cuō tuó'), ('令名', 'lìng míng'), ('朝闻', 'zhāo wén'), ('相庆', 'xiāng qìng'), ('数十里', 'shù shí lǐ'), ('更相', 'gēng xiāng'), ('或浮或没', 'huò fú huò mò'), ('谓为', 'wèi wéi')],
+'王蓝田性急': [('鸡子', 'jī zǐ'), ('箸', 'zhù'), ('屐齿', 'jī chǐ'), ('蹍', 'niǎn'), ('瞋', 'chēn'), ('内口中', 'nà kǒu zhōng'), ('啮', 'niè'), ('王右军', 'wáng yòu jūn'), ('安期', 'ān qī'), ('一豪', 'yì háo'), ('仍下地', 'réng xià dì')],
+'床头捉刀人': [('魏武将见','wèi wǔ jiāng jiàn'), ('魏武', 'wèi wǔ'), ('匈奴', 'xiōng nú'), ('崔季珪', 'cuī jì guī'), ('间谍', 'jiàn dié'), ('雅望', 'yǎ wàng'), ('使答', 'shǐ dá'), ('使崔', 'shǐ cuī'), ('奴使', 'nú shǐ'), ('此使', 'cǐ shǐ'), ('不足雄', 'bù zú xióng')],
+'七步诗': [('便为诗','biàn wéi shī'), ('东阿王', 'dōng ē wáng'), ('行大法', 'xíng dà fǎ'), ('应声', 'yìng shēng'), ('漉', 'lù'), ('菽', 'shū'), ('萁', 'qí'), ('然', 'rán'), ('相煎', 'xiāng jiān'), ('为汁', 'wéi zhī'), ('作羹', 'zuò gēng')],
+'雪夜访戴': [('王子猷', 'wáng zǐ yóu'), ('山阴', 'shān yīn'), ('眠觉', 'mián jué'), ('仿偟', 'páng huáng'), ('左思', 'zuǒ sī'), ('招隐', 'zhāo yǐn'), ('戴安道', 'dài ān dào'), ('剡', 'shàn'), ('经宿', 'jīng xiǔ'), ('造门', 'zào mén'), ('乘兴', 'chéng xìng'), ('兴尽', 'xìng jìn'), ('命酌', 'mìng zhuó')],
+'人琴俱亡': [('王子猷', 'wáng zǐ yóu'), ('子敬', 'zǐ jìng'), ('病笃', 'bìng dǔ'), ('丧矣', 'sàng yǐ'), ('奔丧', 'bēn sāng'), ('语时', 'yǔ shí'), ('了不', 'liǎo bù'), ('索舆', 'suǒ yú'), ('不调', 'bù tiáo'), ('恸绝', 'tòng jué'), ('都不', 'dōu bù'), ('素好', 'sù hào')],
+'谢安下棋': [('谢公', 'xiè gōng'), ('谢玄', 'xiè xuán'), ('俄而', 'é ér'), ('淮上', 'huái shàng'), ('徐向局', 'xú xiàng jú'), ('小儿辈', 'xiǎo ér bèi'), ('利害', 'lì hài')],
+'二王避火': [('王子猷', 'wáng zǐ yóu'), ('子敬', 'zǐ jìng'), ('遽走', 'jù zǒu'), ('不惶', 'bù huáng'), ('屐', 'jī'), ('恬然', 'tián rán'), ('扶凭', 'fú píng'), ('神宇', 'shén yǔ'), ('俱坐', 'jù zuò')],
+'覆巢之下': [('孔融', 'kǒng róng'), ('被收', 'bèi shōu'), ('中外', 'zhōng wài'), ('惶怖', 'huáng bù'), ('琢钉戏', 'zhuó dīng xì'), ('遽容', 'jù róng'), ('大人', 'dà rén'), ('覆巢', 'fù cháo'), ('寻亦', 'xún yì'), ('收至', 'shōu zhì'), ('二儿可得全不', 'èr ér kě dé quán fǒu')],
+'绝妙好辞': [('魏武', 'wèi wǔ'), ('曹娥', 'cáo é'), ('杨修', 'yáng xiū'), ('修从', 'xiū cóng'), ('黄绢', 'huáng juàn'), ('齑臼', 'jī jiù'), ('解不', 'jiě fǒu'), ('辤', 'cí'), ('觉三十里', 'jué sān shí lǐ'), ('外孙', 'wài sūn'), ('于字为', 'yú zì wéi'), ('别记', 'bié jì')],
+}
+
+st(t='华歆王朗', src='《世说新语·德行》', page='世說新語/德行', a='华歆、王朗', b='世以此定华王之优劣。',
+   bai='华歆和王朗一起坐船逃难，有一个人想搭他们的船，华歆就感到很为难。王朗说：“好在船上还宽敞，为什么不可以呢？”后来强盗追上来了，王朗想丢下那个搭船的人。华歆说：“我当初之所以犹豫，正是因为考虑到这种情况。既然已经答应了他的请求，怎么可以因为情况危急就丢下他呢？”于是仍旧像当初那样带着他、救助他。世上的人就根据这件事来判定华歆和王朗的高下。',
+   notes=[('俱', '一起'), ('避难', '逃难'), ('依附', '搭船，跟着走'), ('辄', '就'), ('难之', '感到为难'), ('幸', '好在'), ('尚', '还'), ('舍', '丢下'), ('所携人', '带着的人'), ('本所以疑', '当初之所以犹豫'), ('纳', '接受'), ('自托', '托付自己'), ('宁可', '怎么可以'), ('拯', '救助'), ('优劣', '好坏，高下')],
+   en='Hua Xin and Wang Lang were fleeing danger together by boat. A man asked to come with them, and Hua Xin was not happy about it. Wang Lang said, "There is still plenty of room. Why not?" Later the bandits came after them, and Wang Lang wanted to leave the man behind. Hua Xin said, "This is just why I was unsure at the start. But now that we have taken him in and he has trusted himself to us, how can we throw him off because things are dangerous?" So they kept him with them and helped him as before. From this, people judged which of the two was the better man.')
+
+st(t='荀巨伯', src='《世说新语·德行》', page='世說新語/德行', a='荀巨伯远看友人疾', b='一郡并获全。',
+   bai='荀巨伯从远方来探望生病的朋友，正好碰上胡人的军队攻打这座城。朋友对荀巨伯说：“我现在快要死了，你可以走了！”荀巨伯说：“我从远方来看你，你却叫我走；丢掉道义来保全自己的性命，难道是我荀巨伯会做的事吗？”\n胡人的军队进了城，对荀巨伯说：“大军一到，整座城的人都跑光了。你是什么人，竟敢一个人留下来？”荀巨伯说：“朋友生了病，我不忍心丢下他，宁愿用我的性命来换朋友的性命。”\n胡人们互相说：“我们这些不讲道义的人，却进了讲道义的地方！”于是把军队撤了回去，整座城都因此保全了下来。',
+   notes=[('远', '从远方'), ('疾', '病'), ('值', '正好碰上'), ('胡', '古时对北方民族的称呼'), ('郡', '这里指郡城'), ('语', '告诉'), ('子', '你'), ('相视', '来看你'), ('败义', '丢掉道义'), ('止', '留下'), ('委', '丢下'), ('宁', '宁愿'), ('班军', '撤回军队'), ('并', '都'), ('获全', '得到保全')],
+   en='Xun Jubo came a long way to visit a sick friend, just as a foreign army attacked the town. His friend said, "I am going to die. You should go!" Xun Jubo said, "I came all this way to see you, and you tell me to leave? To throw away what is right to save my own life? That is not what Xun Jubo does." The soldiers came in and said to him, "Our army has come and the whole town has fled. Who are you, to dare to stay here alone?" Xun Jubo said, "My friend is ill and I cannot bear to leave him. I would rather give my life for his." The soldiers said to each other, "We have no sense of right, and we have come into a land of people who do." They led their army away, and the whole town was saved.')
+
+st(t='周处除三害', src='《世说新语·自新》', page='世說新語/自新', a='周处年少时', b='终为忠臣孝子。',
+   bai='周处年轻的时候，凶狠强横，爱逞意气，被家乡的人看作祸害。另外，义兴的河里有蛟龙，山上有跛脚的老虎，都祸害百姓。义兴人把它们叫作“三害”，而周处是其中最厉害的一个。有人劝周处去杀老虎、斩蛟龙，其实是希望“三害”只剩下一个。\n周处立刻上山刺死了老虎，又下河去斩蛟龙。蛟龙有时浮上水面，有时沉下水底，漂游了几十里，周处一直跟它搏斗。经过了三天三夜，乡里的人都以为周处已经死了，大家互相庆贺。周处终于杀死了蛟龙，从水里出来。他听说乡里的人互相庆贺，才知道自己被大家当作祸害，于是有了改过自新的念头。\n他就到吴郡去找陆机、陆云两兄弟。陆机不在，正好见到了陆云。周处把自己的情况都告诉了他，并且说：“我想改正自己的错误，可是年纪已经大了，白白耽误了时光，恐怕最后什么也做不成了！”陆云说：“古人看重‘早上明白了道理，就算晚上死去也值得’，何况你的前途还大有希望呢。况且一个人怕的是不立下志向，又何必担心好名声不能传扬出去呢？”\n周处从此改过自新，努力上进，最终成为一个忠臣孝子。',
+   notes=[('凶强', '凶狠强横'), ('侠气', '爱逞意气'), ('患', '祸害'), ('蛟', '传说中像龙一样的水中动物'), ('邅迹虎', '跛脚的老虎'), ('暴犯', '祸害'), ('横', '祸害'), ('尤剧', '最厉害'), ('说', '劝说'), ('冀', '希望'), ('俱', '一起'), ('更相庆', '互相庆贺'), ('自改', '改过自新'), ('二陆', '陆机和陆云两兄弟'), ('平原', '指陆机，他做过平原内史'), ('清河', '指陆云，他做过清河内史'), ('具', '全部'), ('蹉跎', '白白耽误时光'), ('朝闻夕死', '早上明白了道理，晚上死去也值得'), ('令名', '好名声'), ('彰', '显扬'), ('改励', '改正错误，努力上进')],
+   en='When Zhou Chu was young he was fierce and wild, and the people of his home district thought him a menace. In the river at Yixing there was also a water dragon, and in the hills a lame tiger, and both did great harm. People called them "the three menaces," and Zhou Chu was the worst. Someone urged him to kill the tiger and the dragon, really hoping that only one menace would be left. Zhou Chu went straight up and killed the tiger, then went into the water after the dragon. The dragon rose and sank and swam for miles, and Zhou Chu stayed with it. After three days and three nights the people thought he was dead and were congratulating one another. But he killed the dragon and came out. When he heard them celebrating, he understood for the first time how much people hated him, and he wanted to change. He went to find the brothers Lu Ji and Lu Yun. Lu Ji was out, but he met Lu Yun and told him everything. "I want to change," he said, "but I have wasted too many years. I will never make anything of myself." Lu Yun said, "The ancients said it is worth learning the truth in the morning even if you die that evening. And you still have a future. What matters is to set your heart on something. Why worry whether your good name will be known?" Zhou Chu changed his ways, worked hard, and in the end became a loyal servant of his country and a good son.')
+
+st(t='王蓝田性急', src='《世说新语·忿狷》', page='世說新語/忿狷', a='王蓝田性急', b='况蓝田邪？」',
+   bai='王蓝田性子很急。有一次他吃鸡蛋，用筷子去戳，没有戳到，就大发脾气，拿起鸡蛋扔到地上。鸡蛋在地上滚个不停，他又下地用木鞋的鞋齿去踩，又没有踩到，气得要命，又从地上把鸡蛋捡起来放进嘴里，咬破了就吐掉。\n王羲之听说了这件事，大笑着说：“就算是他的父亲王安期有这样的性子，也没有一点儿可取的地方，何况是王蓝田呢？”',
+   notes=[('王蓝田', '王述，他被封为蓝田侯'), ('鸡子', '鸡蛋'), ('箸', '筷子'), ('掷', '扔'), ('仍', '又，接着'), ('屐齿', '木鞋底下的齿'), ('蹍', '踩'), ('瞋', '生气，发怒'), ('内', '同“纳”，放进'), ('啮', '咬'), ('王右军', '王羲之，做过右军将军'), ('安期', '王蓝田的父亲王承，字安期'), ('豪', '同“毫”，一点儿'), ('论', '称道，可取')],
+   en='Wang Lantian had a very quick temper. Once, eating an egg, he tried to stab it with his chopsticks and missed. In a rage he threw it on the floor. The egg kept spinning, so he got down and tried to stamp on it with the teeth of his wooden clog, and missed again. Now furious, he picked it up off the floor, put it in his mouth, bit it to pieces and spat it out. Wang Xizhi heard of this and laughed: "Even if his father had a temper like that, there would be nothing good to say about him. How much less about Lantian!"')
+
+st(t='床头捉刀人', src='《世说新语·容止》', page='世說新語/容止', a='魏武将见匈奴使', b='追杀此使。',
+   bai='曹操要接见匈奴的使者，自己认为相貌丑陋，不能在远方的国家面前显出威风，就让崔季珪代替自己，他自己拿着刀站在坐榻旁边。\n接见完毕，曹操派人去暗中打听，问使者说：“魏王怎么样？”匈奴使者回答说：“魏王的风度很高雅，可是坐榻旁边那个拿刀的人，才是真正的英雄啊。”曹操听说以后，派人追去杀了这个使者。',
+   notes=[('魏武', '魏武帝，就是曹操'), ('匈奴', '古代北方的民族'), ('使', '使者'), ('形陋', '相貌丑陋'), ('雄', '显出威风'), ('远国', '远方的国家'), ('崔季珪', '崔琰，相貌出众'), ('捉', '拿着'), ('床', '坐榻'), ('间谍', '暗中打听消息的人'), ('雅望', '高雅的风度'), ('非常', '不同寻常')],
+   en='Cao Cao was going to receive an envoy from the Xiongnu. He thought he was too plain-looking to impress a faraway country, so he had Cui Jigui sit in his place, while he himself stood beside the seat holding a sword. Afterwards he sent a man to ask the envoy secretly, "What did you think of the King of Wei?" The envoy said, "The King of Wei has a fine and noble look. But the man holding the sword by his seat, he is the real hero." When Cao Cao heard this, he sent men after the envoy to kill him.')
+
+st(t='七步诗', src='《世说新语·文学》', page='世說新語/文學', a='文帝尝令东阿王', b='帝深有惭色。',
+   bai='魏文帝曹丕曾经命令东阿王曹植在走七步路的时间里作出一首诗，作不出来就要处以重刑。曹植随即就作了一首诗：“煮豆子来做豆羹，把豆子滤出来做成汁。豆秸在锅底下燃烧，豆子在锅里哭泣。我们本来是从同一条根上长出来的，你煎熬我为什么这样急呢？”文帝听了，脸上露出很惭愧的神色。',
+   notes=[('文帝', '魏文帝曹丕'), ('东阿王', '曹植，曹丕的弟弟，被封为东阿王'), ('行大法', '处以重刑'), ('应声', '随即，马上'), ('持', '用来'), ('羹', '浓汤'), ('漉', '过滤'), ('菽', '豆子'), ('萁', '豆秸，豆子的茎'), ('然', '同“燃”，燃烧'), ('釜', '锅'), ('煎', '煎熬，比喻逼迫'), ('惭色', '惭愧的神色')],
+   en='Emperor Wen of Wei (Cao Pi) once ordered his younger brother, the Prince of Dong\'e (Cao Zhi), to make a poem in the time it took to walk seven steps, or be severely punished. Straight away Cao Zhi said: "They boil the beans to make a soup, / and strain the beans to make a broth. / The bean stalks burn beneath the pot, / the beans inside the pot weep. / We grew up from the same root. / Why are you in such a hurry to cook me?" The emperor looked deeply ashamed.')
+
+st(t='雪夜访戴', src='《世说新语·任诞》', page='世說新語/任誕', a='王子猷居山阴', b='何必见戴？」',
+   bai='王子猷住在山阴。有一天夜里下了大雪，他一觉醒来，打开房门，叫人拿酒来喝。他向四面望去，一片洁白，于是起身徘徊，吟诵左思的《招隐诗》。忽然他想起了戴安道。当时戴安道住在剡县，王子猷就连夜坐着小船去找他。船走了一整夜才到，可是到了戴家门口，他没有进去，就转身回去了。\n有人问他是什么缘故，王子猷说：“我本来是乘着一时的兴致去的，兴致没有了就回来，何必一定要见到戴安道呢？”',
+   notes=[('王子猷', '王徽之，王羲之的儿子'), ('山阴', '地名，在今浙江绍兴'), ('眠觉', '睡醒'), ('酌酒', '倒酒'), ('皎然', '洁白明亮的样子'), ('仿偟', '同“彷徨”，徘徊'), ('戴安道', '戴逵，有名的隐士和画家'), ('剡', '剡县，在今浙江'), ('就', '去找'), ('经宿', '过了一夜'), ('造门', '到了门口'), ('兴', '兴致')],
+   en='Wang Ziyou lived at Shanyin. One night there was heavy snow. He woke up, opened his door and called for wine. All around everything shone white. He got up and wandered about, reciting a poem by Zuo Si. Suddenly he thought of his friend Dai Andao, who lived at Shan. At once he set off by night in a small boat to visit him. The journey took all night, but when he reached Dai\'s gate he did not go in. He turned round and went home. Someone asked him why. He said, "I went because I felt like it. When the feeling was gone, I came back. Why should I have to see Dai?"')
+
+st(t='人琴俱亡', src='《世说新语·伤逝》', page='世說新語/傷逝', a='王子猷、子敬俱病笃', b='月余亦卒。',
+   bai='王子猷和王子敬两兄弟都病得很重，子敬先去世了。子猷问身边的人：“为什么一点儿也听不到子敬的消息？这是已经去世了吧！”他说话的时候一点儿也不悲伤。他就叫人备好轿子去奔丧，一路上也没有哭。\n子敬一向喜欢弹琴，子猷就径直走进去坐在灵床上，拿过子敬的琴来弹，可是琴弦怎么也调不好。他把琴扔在地上说：“子敬啊子敬，你的人和你的琴都不在了！”说完就伤心得昏了过去，很久才醒过来。过了一个多月，子猷也去世了。',
+   notes=[('子猷、子敬', '王徽之和王献之，王羲之的两个儿子'), ('病笃', '病得很重'), ('都', '完全，一点儿也'), ('丧', '去世'), ('了不', '一点儿也不'), ('舆', '轿子'), ('奔丧', '去参加丧事'), ('素', '一向'), ('径', '径直'), ('灵床', '停放死者的床'), ('调', '调好音'), ('恸绝', '伤心得昏过去'), ('良久', '很久'), ('卒', '去世')],
+   en='Wang Ziyou and his younger brother Wang Zijing were both very ill, and Zijing died first. Ziyou asked the people around him, "Why have I heard nothing about Zijing? He must be dead!" As he spoke he showed no grief. He called for a carriage and went to the funeral, and did not weep. Zijing had always loved the qin. Ziyou went straight in, sat on the bed where his brother lay, took up his qin and played. But the strings would not come into tune. He threw it on the floor and said, "Zijing, Zijing! You and your qin are both gone." Then he collapsed in grief and lay a long time. A month later Ziyou died too.')
+
+st(t='谢安下棋', src='《世说新语·雅量》', page='世說新語/雅量', a='谢公与人围棋', b='不异于常。',
+   ctx='东晋的时候，前秦的苻坚带着大军南下，谢安派侄子谢玄在淝水迎战。这一仗就是有名的淝水之战。',
+   bai='谢安正在和客人下围棋，忽然谢玄从淮河前线派人送来的信到了。谢安看完了信，一句话也不说，慢慢地转向棋盘，接着下棋。客人问他前线的战事怎么样，谢安回答说：“孩子们已经把敌人打得大败了。”他说话的神情和举动，和平常没有什么两样。',
+   notes=[('谢公', '谢安，东晋的宰相'), ('围棋', '下围棋'), ('俄而', '不一会儿'), ('谢玄', '谢安的侄子，前线的将领'), ('淮上', '淮河一带，指前线'), ('信', '送信的人，这里指信'), ('竟', '完'), ('徐', '慢慢地'), ('局', '棋盘'), ('利害', '胜败'), ('小儿辈', '孩子们'), ('意色', '神情'), ('举止', '动作')],
+   en='Xie An was playing weiqi with a guest when a letter came from his nephew Xie Xuan at the front on the Huai River. He read it, said nothing, and slowly turned back to the board. The guest asked how things stood at the front. Xie An said, "The boys have beaten the enemy badly." His face and manner were no different from usual.')
+
+st(t='二王避火', src='《世说新语·雅量》', page='世說新語/雅量', a='王子猷、子敬曾', b='世以此定二王神宇。',
+   bai='王子猷和王子敬兄弟俩曾经一起坐在一个房间里，屋顶上忽然着了火。子猷急忙逃开，连木鞋都来不及穿；子敬却神色平静，慢慢地叫来身边的仆人，扶着他走出去，和平常没有什么两样。世上的人就根据这件事来判定两兄弟气度的高下。',
+   notes=[('俱', '一起'), ('上', '屋顶上'), ('遽', '急忙'), ('走', '跑'), ('不惶', '来不及'), ('屐', '木鞋'), ('恬然', '平静的样子'), ('徐', '慢慢地'), ('左右', '身边的仆人'), ('扶凭', '扶着，靠着'), ('神宇', '气度')],
+   en='Wang Ziyou and Wang Zijing were once sitting together in a room when fire suddenly broke out in the roof. Ziyou ran out at once, without even stopping for his clogs. Zijing stayed calm. He quietly called his servants and walked out leaning on them, no different from any other day. From this, people judged which brother had the greater spirit.')
+
+st(t='覆巢之下', src='《世说新语·言语》', page='世說新語/言語', a='孔融被收', b='寻亦收至。',
+   fixes=[('复巢', '覆巢')], fix='“覆巢”的“覆”是“翻倒”的意思，网页上写作“復”，这里改正。',
+   ctx='孔融就是小时候让梨的那个孔融。他长大后做了官，因为得罪了曹操，被抓了起来。',
+   bai='孔融被抓走了，家里家外的人都非常惊慌害怕。当时孔融的两个儿子，大的九岁，小的八岁。两个孩子照旧在玩琢钉的游戏，一点儿也没有慌张的样子。孔融对来抓他的差官说：“希望罪责只由我一个人承担，两个孩子能不能保全呢？”孩子慢慢地走上前说：“父亲，您难道见过打翻了的鸟窝下面，还有完好的鸟蛋吗？”不久，来抓两个孩子的人也到了。',
+   notes=[('收', '逮捕'), ('中外', '家里家外的人'), ('惶怖', '惊慌害怕'), ('故', '照旧'), ('琢钉戏', '小孩的一种游戏'), ('了无', '一点儿也没有'), ('遽容', '慌张的样子'), ('冀', '希望'), ('全', '保全'), ('全不', '能保全吗？不，同“否”'), ('大人', '对父亲的称呼'), ('覆', '翻倒'), ('巢', '鸟窝'), ('寻', '不久')],
+   en='Kong Rong was arrested, and everyone in the household and outside it was terrified. His two sons were nine and eight years old. They went on with their game of pegs as before, without the least sign of fear. Kong Rong said to the officer, "I hope the punishment can stop with me. Could my two boys be spared?" One of the boys stepped calmly forward and said, "Father, have you ever seen an overturned nest with unbroken eggs still under it?" Soon after, men came to take the boys too.')
+
+st(t='绝妙好辞', src='《世说新语·捷悟》', page='世說新語/捷悟', a='魏武尝过曹娥碑下', b='乃觉三十里。」',
+   ctx='曹娥是东汉时的一个孝女，人们为她立了一块碑。这块碑背面的八个字是一个字谜。',
+   bai='曹操曾经从曹娥碑下经过，杨修跟着他。他们看见碑的背面题着“黄绢幼妇，外孙齑臼”八个字。曹操问杨修：“你明白这是什么意思吗？”杨修回答说：“明白。”曹操说：“你先别说出来，等我想一想。”\n走了三十里路，曹操才说：“我已经想出来了。”他叫杨修把自己想到的另外写下来。杨修写道：“黄绢，是有颜色的丝，合起来是个‘绝’字。幼妇，是少女，合起来是个‘妙’字。外孙，是女儿的儿子，合起来是个‘好’字。齑臼，是用来盛辛辣东西的器具，‘受’和‘辛’合起来是个‘辤’字。这八个字说的就是‘绝妙好辞’。”曹操也把自己想到的写了下来，和杨修的一样，于是感叹说：“我的才能比不上你，相差了三十里。”',
+   notes=[('魏武', '曹操'), ('杨修', '曹操手下很聪明的官员'), ('黄绢', '黄色的丝绸'), ('幼妇', '年轻的女子'), ('齑臼', '捣姜蒜等辛辣东西的器具'), ('解不', '明白吗？不，同“否”'), ('卿', '你'), ('别记', '另外写下来'), ('色丝', '有颜色的丝，“色”和“丝”合成“绝”'), ('少女', '“少”和“女”合成“妙”'), ('女子', '“女”和“子”合成“好”'), ('受辛', '接受辛辣的东西，“受”和“辛”合成“辤”'), ('辤', '同“辞”，文辞'), ('乃觉', '才发觉，这里是相差的意思')],
+   en='Cao Cao once passed the stone tablet of Cao E, with Yang Xiu following him. On the back were carved eight characters: "yellow silk, young woman, daughter\'s son, mortar for spices." Cao Cao asked, "Do you understand it?" "Yes." "Don\'t tell me yet. Let me think." After thirty li Cao Cao said, "I have it," and told Yang Xiu to write down his answer separately. Yang Xiu wrote: "Yellow silk is coloured silk: colour and silk make the character jue. A young woman is a young girl: young and girl make miao. A daughter\'s son: girl and son make hao. A mortar receives spicy things: receive and spicy make ci. So it says jue miao hao ci, \'wonderfully fine words\'." Cao Cao had written the same. He sighed, "My wits are thirty li behind yours."')
+
+OVB['雪夜访戴'] = [('一觉醒来', 'yí jiào xǐng lái')]
+OVB['二王避火'] = [('着了火', 'zháo le huǒ')]
+OVB['人琴俱亡'] = [('调不好', 'tiáo bù hǎo')]

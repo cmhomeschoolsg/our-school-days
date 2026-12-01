@@ -10370,35 +10370,56 @@ window.CONTENT = {
 "open": "book:zh",
 "label": "中国寓言 · Chinese Fables",
 "icon": "🐉",
-"mins": 15
+"mins": 15,
+"rot": "zh"
 },
 {
 "id": "lw_xgw",
 "open": "book:xgw",
 "label": "小古文 · Short Classical Texts",
 "icon": "📜",
-"mins": 15
+"mins": 15,
+"rot": "zh"
 },
 {
 "id": "lw_cy",
 "open": "book:cy",
 "label": "成语故事 · Idiom Stories",
 "icon": "🏯",
-"mins": 15
+"mins": 15,
+"rot": "zh"
 },
 {
 "id": "lw_jr",
 "open": "book:jr",
 "label": "节日故事 · Festival Stories",
 "icon": "🏮",
-"mins": 15
+"mins": 15,
+"rot": "zh"
 },
 {
 "id": "lw_ssj",
 "open": "book:ssj",
 "label": "搜神记 · Tales of Spirits and Wonders",
 "icon": "🐍",
-"mins": 15
+"mins": 15,
+"rot": "zh"
+},
+{
+"id": "lw_gs",
+"open": "book:gs",
+"label": "古诗 · Chinese Poems",
+"icon": "🌙",
+"mins": 10,
+"rot": "zh"
+},
+{
+"id": "lw_sh",
+"open": "book:sh",
+"label": "神话故事 · Chinese Myths",
+"icon": "🐲",
+"mins": 15,
+"rot": "zh"
 },
 {
 "id": "lw_tales",
@@ -10441,7 +10462,10 @@ window.CONTENT = {
 "mins": 15,
 "note": "no narration"
 }
-]
+],
+"rotN": {
+"zh": 5
+}
 },
 "L_erecite": {
 "name": "Weekly Recitation Loop",
@@ -10514,39 +10538,68 @@ window.CONTENT = {
 ]
 },
 "L_ezhstory": {
-"name": "中文故事 · one story a day",
+"name": "中文故事 · one a day, taking turns",
 "items": [
 {
 "id": "le_zhf",
 "label": "中国寓言 · Chinese Fables",
 "icon": "🦊",
-"open": "book:zhE"
+"open": "book:zhE",
+"rot": "zh"
 },
 {
 "id": "le_xgw",
 "label": "小古文 · Short Classical Texts",
 "icon": "📜",
-"open": "book:xgwE"
+"open": "book:xgwE",
+"rot": "zh"
 },
 {
 "id": "le_cy",
 "label": "成语故事 · Idiom Stories",
 "icon": "🏮",
-"open": "book:cyE"
+"open": "book:cyE",
+"rot": "zh"
 },
 {
 "id": "le_jr",
 "label": "节日故事 · Festival Stories",
 "icon": "🏮",
-"open": "book:jrE"
+"open": "book:jrE",
+"rot": "zh"
 },
 {
 "id": "le_ssj",
 "label": "搜神记 · Tales of Spirits and Wonders",
 "icon": "🏮",
-"open": "book:ssjE"
+"open": "book:ssjE",
+"rot": "zh"
+},
+{
+"id": "le_sj",
+"label": "史记故事 · Stories from the Shiji",
+"icon": "📜",
+"open": "book:sjE",
+"rot": "zh"
+},
+{
+"id": "le_ss",
+"label": "世说新语 · Tales of the Wei and Jin",
+"icon": "🖌️",
+"open": "book:ssE",
+"rot": "zh"
+},
+{
+"id": "le_qjs",
+"label": "千家诗 · Poems",
+"icon": "🌸",
+"open": "book:qjsE",
+"rot": "zh"
 }
-]
+],
+"rotN": {
+"zh": 5
+}
 },
 "L_mrecite": {
 "name": "Weekly Recitation with Mom Loop",
