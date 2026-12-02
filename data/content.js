@@ -10354,6 +10354,14 @@ window.CONTENT = {
 "label": "Writing",
 "icon": "📝",
 "open": "lang:ewrite"
+},
+{
+"id": "ll_eoral",
+"label": "English oral · every other week",
+"icon": "🎤",
+"mins": 20,
+"open": "eoral:emma",
+"every": 2
 }
 ]
 },
