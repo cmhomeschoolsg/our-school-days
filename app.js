@@ -25,6 +25,24 @@
     Object.keys(S.weeks || {}).forEach(function (w) { var D = S.weeks[w]; [['le_cdc1', 'll_cdp1'], ['le_cdc2', 'll_cdp2'], ['le_dc', 'll_dp2']].forEach(function (p) { if (D[p[0]] && !D[p[1]]) D[p[1]] = D[p[0]]; }); });
     S.planV2 = 1;
   }
+  // Dec 2026: no Together list. Its ticks are copied to both girls' own copies of those jobs; the two evening readings become one row.
+  if (!S.mig3) {
+    var cpD = function (W, from, to) { var a = W[from]; if (!a || !a.length) return; var b = W[to] || (W[to] = []); a.forEach(function (n) { if (b.indexOf(n) < 0 && b.length < 5) b.push(n); }); };
+    Object.keys(S.wk || {}).forEach(function (w) {
+      var W = S.wk[w];
+      ['stretch', 'verse', 'bible'].forEach(function (k) { cpD(W, 't_' + k, 'e_' + k); cpD(W, 't_' + k, 'm_' + k); });
+      cpD(W, 'e_cevening', 'e_evening'); cpD(W, 'm_cevening', 'm_evening');
+    });
+    Object.keys(S.weeks || {}).forEach(function (w) {
+      var D = S.weeks[w];
+      Object.keys(D).forEach(function (id) {
+        if (/^(lr|ls|lc|lk)_/.test(id)) ['e', 'm'].forEach(function (p) { if (!D[p + id]) D[p + id] = D[id]; });
+        if (/^lrd_/.test(id) && !D['m' + id]) D['m' + id] = D[id];
+      });
+    });
+    if (S.profile === 'together') S.profile = 'all';
+    S.mig3 = 1;
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} if (window.SDsync) window.SDsync.changed(); }
 
   var ui = { tab: null, sheet: null, sheetArg: null, timer: null, bibleLang: 'three', weekView: null, verseManage: false, showVerse: {} };
@@ -38,7 +56,7 @@
   function toast(msg) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 1800); }
   function whoOf(listKey) { return C.lists[listKey].who; }
 
-  function listsForProfile() { return { emma: ['emma'], emily: ['emily'], together: ['together'], all: ['emma', 'emily', 'together'] }[S.profile] || ['emma']; }
+  function listsForProfile() { return { emma: ['emma'], emily: ['emily'], all: ['emma', 'emily'] }[S.profile] || ['emma']; }
 
   function startDay() {
     var last = cur();
@@ -281,7 +299,7 @@
       '<footer class="brand">' + esc(C.meta.brand) + '</footer>';
   }
   function profileButtons() {
-    return [['emma', 'Emma', "Emma's list"], ['emily', 'Emily', "Emily's list"], ['together', 'Together', 'The Together list, on a shared iPad'], ['all', 'Everything', 'All three lists, for Mum\'s phone or iPad']].map(function (o) {
+    return [['emma', 'Emma', "Emma's list"], ['emily', 'Emily', "Emily's list"], ['all', 'Everything', 'Both lists, for Mum\'s phone or iPad']].map(function (o) {
       var c = o[0] === 'all' ? 'ink' : o[0];
       return '<button data-act="setprofile" data-v="' + o[0] + '" style="border-color:var(--' + c + ')' + (S.profile === o[0] ? ';border-width:3px' : '') + '"><b style="color:var(--' + c + ')">' + o[1] + (S.profile === o[0] ? ' ✓' : '') + '</b><span class="muted">' + o[2] + '</span></button>';
     }).join('');
@@ -496,7 +514,7 @@
   function loopNext(Lp, wd, n, w) { return loopPlan(Lp, wd, w).next.slice(0, n); }
   function planRows(key, w) {
     var L = C.lists[key], d = cur(), wd = weekDone(w), rows = [], seen = {}, all = [];
-    L.sections.forEach(function (s) { s.items.forEach(function (it) { all.push({ it: it, mom: isMomName(s.name) }); }); });
+    L.sections.forEach(function (s) { s.items.forEach(function (it) { all.push({ it: it, mom: isMomName(s.name), sec: s.name }); }); });
     all.forEach(function (x) {
       var it = x.it;
       if (it.pick) {
@@ -512,12 +530,12 @@
           doneT = doneT.concat(t.map(function (li) { return li.label; }));
           if (t.length < g.n) sug = sug.concat(lp.next.slice(0, g.n - t.length).map(function (li) { return li.label; }));
         });
-        rows.push({ it: it, mom: x.mom, pick: grp.map(function (g) { return g.pick; }).join(','), label: it.row === 'recite' ? 'Recitation' : it.label.replace(/ (Loop|·).*$/, ''),
+        rows.push({ it: it, mom: x.mom, sec: x.sec, pick: grp.map(function (g) { return g.pick; }).join(','), label: it.row === 'recite' ? 'Recitation' : it.label.replace(/ (Loop|·).*$/, ''),
           done: got >= need, cnt: (grp.reduce(function (t, g) { return t + g.n; }, 0) > 1 ? got + ' of ' + need + ' today' : ''),
           sub: got >= need ? (doneT.length ? '✓ ' + doneT.join(' · ') : 'all done this week') : 'Today: ' + sug.join(' · '), made: made, total: total });
       } else {
         var a = dList(w, it.id);
-        rows.push({ it: it, mom: x.mom, label: it.label, done: doneToday(it.id) || a.length >= 5, sub: peekFor(it) || it.note || '', made: Math.min(5, a.length), total: 5 });
+        rows.push({ it: it, mom: x.mom, sec: x.sec, label: it.label, done: doneToday(it.id) || a.length >= 5, sub: peekFor(it) || it.note || '', made: Math.min(5, a.length), total: 5 });
       }
     });
     return rows;
@@ -553,15 +571,22 @@
       '<div class="plan-bar"><i style="width:' + (st.total ? Math.round(100 * st.done / st.total) : 0) + '%"></i></div>' +
       '<div class="plan-days">' + [1, 2, 3, 4, 5].map(function (k) { var x = days[k - 1]; var on = x && d && x.n === d.n; var t = (x ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][isoD(x.date).getDay()] : 'Day ' + k) + (x && !on ? ' ✓' : '');
         return x ? '<button class="' + (on ? 'on' : 'past') + '" data-act="sheet" data-v="dayed:' + key + ':' + x.n + '" aria-label="See and change ' + t + '">' + t + '</button>' : '<span>' + t + '</span>'; }).join('') + '</div></div>';
-    html += '<section class="section"><h2>Today<small>' + doneN + ' of ' + main.length + ' done</small></h2><p class="small muted" style="margin:-4px 0 8px">Pick any job, in any order. Tap a job to open it.</p><div class="rows">';
-    var order = rows.filter(function (r) { return !r.done; }).concat(rows.filter(function (r) { return r.done; }));
+    html += '<section class="section"><h2>Today<small>' + doneN + ' of ' + main.length + ' done</small></h2>';
+    var secs = []; rows.forEach(function (r) { if (secs.indexOf(r.sec) < 0) secs.push(r.sec); });
+    secs.forEach(function (sn) {
+    var sr = rows.filter(function (r) { return r.sec === sn; });
+    if (secs.length > 1) html += '<h3 class="plan-sec">' + esc(sn) + '<small>' + sr.filter(function (r) { return r.done && !r.it.opt; }).length + ' of ' + sr.filter(function (r) { return !r.it.opt; }).length + '</small></h3>';
+    html += '<div class="rows">';
+    var order = sr.filter(function (r) { return !r.done; }).concat(sr.filter(function (r) { return r.done; }));
     order.forEach(function (r) {
       var tags = []; if (r.it.opt) tags.push('optional'); if (r.mom) tags.push('with Mum'); if (r.cnt) tags.push(r.cnt);
       var check = r.pick ? '<button class="check" ' + planAct(r) + ' aria-label="Choose: ' + esc(r.label) + '">✓</button>' : '<button class="check" data-act="tday" data-v="' + r.it.id + '" aria-pressed="' + r.done + '" aria-label="Done: ' + esc(r.label) + '">✓</button>';
       html += '<div class="row' + (r.done ? ' done' : '') + (r.it.opt ? ' opt' : '') + '">' + check + '<span class="emoji" aria-hidden="true">' + esc(r.it.icon || '') + '</span>' +
         '<button class="lbl" ' + planAct(r) + '><b>' + esc(r.label) + ' <span class="open-hint" aria-hidden="true">›</span></b>' + (r.sub ? '<span class="peek">' + esc(r.sub) + '</span>' : '') + (tags.length ? '<span class="meta">' + esc(tags.join(' · ')) + '</span>' : '') + '</button></div>';
     });
-    html += '</div></section>';
+    html += '</div>';
+    });
+    html += '</section>';
     html += '<section class="section"><h2>This week<small>a filled dot is done</small></h2><div class="rows">';
     rows.forEach(function (r) {
       var dots = ''; for (var k = 0; k < r.total; k++) dots += '<i class="' + (k < r.made ? 'f' : '') + '"></i>';
@@ -5209,14 +5234,14 @@
       case 'lisplay': (function () { var D = window.LISTEN, st = S.listen || (S.listen = { i: 0, done: {} }), i = ui.liView != null ? ui.liView : st.i % D.items.length, r = (ui.li = ui.li || {})[i] || (ui.li[i] = { plays: 0, ans: {} }); if (r.plays >= 2) return; r.plays++; ziTTS(D.items[i].x.replace(/\n/g, '。')); refreshSheet(); })(); break;
       case 'lisans': (function () { var D = window.LISTEN, st = S.listen || (S.listen = { i: 0, done: {} }), i = ui.liView != null ? ui.liView : st.i % D.items.length, p = v.split('|'), r = (ui.li = ui.li || {})[i] || (ui.li[i] = { plays: 0, ans: {} }); r.ans[+p[0]] = +p[1]; refreshSheet(); })(); break;
       case 'lisgo': ui.liView = +v; refreshSheet(1); break;
-      case 'lisdone': (function () { var D = window.LISTEN, st = S.listen || (S.listen = { i: 0, done: {} }), k = +v, d = cur(); if (st.done[k]) delete st.done[k]; else { st.done[k] = today(); if (k >= st.i % D.items.length) st.i = k + 1; ui.liView = null; if (d) { var wd = weekDone(d.w); C.loops.L_emom.items.forEach(function (li) { if (li.open === 'listen:emma' && !wd[li.id]) wd[li.id] = d.n; }); } toast('听力 done'); } save(); refreshSheet(1); render(); })(); break;
+      case 'lisdone': (function () { var D = window.LISTEN, st = S.listen || (S.listen = { i: 0, done: {} }), k = +v, d = cur(); if (st.done[k]) delete st.done[k]; else { st.done[k] = today(); if (k >= st.i % D.items.length) st.i = k + 1; ui.liView = null; if (d) { var wd = weekDone(d.w); Object.keys(C.loops).forEach(function (lk) { C.loops[lk].items.forEach(function (li) { if (li.open === 'listen:emma' && !wd[li.id]) wd[li.id] = d.n; }); }); } toast('听力 done'); } save(); refreshSheet(1); render(); })(); break;
       case 'ubmark': (function () { var p = v.split('|'), id = (ui.sheet || '').split(':')[1], b = ubState().books[id]; if (!b) return; b.mark = { c: +p[0], p: +p[1] }; ui.ubScroll = null; save(); toast('📍 Place marked'); refreshSheet(); })(); break;
       case 'ubch': ui.ubCh = +v; refreshSheet(1); break;
       case 'ubdone': (function () { var p = v.split('|'), b = ubState().books[p[0]], c = +p[1], B = UBC[p[0]]; if (!b || !B) return; b.read = b.read || {}; b.read[c] = today(); if (c + 1 < B.chapters.length) { b.mark = { c: c + 1, p: 0 }; ui.ubCh = c + 1; } ubTick(b.item); save(); render(); refreshSheet(1); toast('Chapter done'); })(); break;
       case 'ubdel': (function () { var u = ubState(), b = u.books[v]; if (!b || !confirm('Remove “' + b.t + '” from the app? Her place in it is lost.')) return; delete u.books[v]; delete UBC[v]; vdel(ubKey(v)); if (window.SDsync && SDsync.signedIn && SDsync.signedIn()) SDsync.blobDel(ubKey(v), b.n || 1); save(); ubApply(); refreshSheet(); render(); })(); break;
       case 'litab': ui.liTab = v; refreshSheet(1); break;
       case 'lrgo': ui.lrView = +v; refreshSheet(1); break;
-      case 'lrdone': (function () { var st = S.listen || (S.listen = { i: 0, done: {} }), d = cur(); st.real = st.real || {}; if (st.real[v]) delete st.real[v]; else { st.real[v] = today(); ui.lrView = null; if (d) { var wd = weekDone(d.w); C.loops.L_emom.items.forEach(function (li) { if (li.open === 'listen:emma' && !wd[li.id]) wd[li.id] = d.n; }); } toast('听力 done'); } save(); refreshSheet(1); render(); })(); break;
+      case 'lrdone': (function () { var st = S.listen || (S.listen = { i: 0, done: {} }), d = cur(); st.real = st.real || {}; if (st.real[v]) delete st.real[v]; else { st.real[v] = today(); ui.lrView = null; if (d) { var wd = weekDone(d.w); Object.keys(C.loops).forEach(function (lk) { C.loops[lk].items.forEach(function (li) { if (li.open === 'listen:emma' && !wd[li.id]) wd[li.id] = d.n; }); }); } toast('听力 done'); } save(); refreshSheet(1); render(); })(); break;
       case 'fullview': ui.full = !ui.full; render(); window.scrollTo(0, 0); break;
       case 'loopdone':
         var cd2 = cur(); if (!cd2) { toast('Start a school day first'); return; }
