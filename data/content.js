@@ -10052,10 +10052,10 @@ window.CONTENT = {
 "items": [
 {
 "id": "ln_greek",
-"label": "Greek Mythology · The Age of Fable",
+"label": "Greek Mythology · Asgard to Athens",
 "icon": "🏛️",
 "mins": 30,
-"open": "book:fableE"
+"open": "book:a2aE"
 },
 {
 "id": "ln_sss",
@@ -10087,16 +10087,16 @@ window.CONTENT = {
 },
 {
 "id": "ln_geomap",
-"label": "Geography · A Child’s Geography of the World, then the map",
+"label": "Geography Reader + Map Quiz",
 "icon": "🗺️",
-"mins": 20,
-"open": "book:hillyerE"
+"mins": 20
 },
 {
 "id": "ln_gengeo",
-"label": "General Geography",
+"label": "General Geography · A Child’s Geography of the World, then the map",
 "icon": "🌏",
-"mins": 20
+"mins": 20,
+"open": "book:hillyerE"
 },
 {
 "id": "ln_sghist",
@@ -10114,9 +10114,10 @@ window.CONTENT = {
 },
 {
 "id": "ln_anc",
-"label": "Ancient History",
+"label": "Ancient History · The Book of the Ancient World",
 "icon": "🏺",
-"mins": 30
+"mins": 30,
+"open": "book:millsE"
 },
 {
 "id": "ln_shak",

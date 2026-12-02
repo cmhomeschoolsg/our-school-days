@@ -2050,7 +2050,7 @@
       return body + narrBtn('book:' + key + ':p' + (pg || 0), B.label + ' · ' + B.book + (pg ? ' · to page ' + pg : '')) + '<p class="small muted">' + esc(B.source) + '</p>';
     }
     var i = bookIndex(key), it = B.items[i], r = readMap(key)[i];
-    body = '<div class="card"><div class="kicker">' + esc(B.book) + ' · ' + esc(B.author) + ' · ' + esc(B.unit) + ' ' + (i + 1) + ' of ' + B.items.length + (r ? ' · ✓ read' : '') + '</div><h3>' + esc(it.title) + '</h3><p style="margin:0">Read this ' + esc(B.unit) + ' in your own book.</p></div>';
+    body = '<div class="card"><div class="kicker">' + esc(B.book) + ' · ' + esc(B.author) + ' · ' + esc(B.unit) + ' ' + (i + 1) + ' of ' + B.items.length + (r ? ' · ✓ read' : '') + '</div><h3>' + esc(it.title) + '</h3><p style="margin:0">Read this ' + esc(B.unit) + ' in your own book.</p>' + (B.url ? '<div class="btns" style="margin-top:8px"><a class="btn ghost small" href="' + esc(B.url) + '" target="_blank" rel="noopener">Open it online</a></div>' : '') + '</div>';
     return body + narrBtn('book:' + key + ':' + i, B.label + ' · ' + it.title) + bookNav(key, B, i) + '<p class="small muted">' + esc(B.source) + '</p>';
   }
   function englishBookBody(key) {
