@@ -605,7 +605,7 @@
       var lp = loopPlan(Lp, wd, d.w), done = Lp.items.filter(function (li) { return wd[li.id]; });
       var left = lp.next.concat(Lp.items.filter(function (li) { return !wd[li.id] && lp.next.indexOf(li) < 0; }));
       body += '<h3 style="margin:14px 0 6px">' + esc(Lp.name.replace(/ Loop\b/, '')) + ' <small class="muted">' + lp.done + ' of ' + lp.total + ' this week</small></h3>' +
-        '<p class="small muted" style="margin:0 0 8px">Choose any one. Tap its name to open it, tap ✓ when it is done.</p><div class="rows">' +
+        '<p class="small muted" style="margin:0 0 8px">Choose one.</p><div class="rows">' +
         left.concat(done).map(function (li) { return loopRowHTML(li, d.w, Lp, false); }).join('') + '</div>';
     });
     return { title: names.join(' · '), body: body };
@@ -976,7 +976,7 @@
     var m = bmkGet() || {}; var bits = [];
     if (m.v) bits.push('Bible at verse <b>' + esc(m.v) + '</b>');
     if (m.s != null) bits.push('Smyth’s notes at paragraph <b>' + (m.s + 1) + '</b>');
-    if (!bits.length) return '<span class="muted">📍 Tap the verse or the paragraph of Smyth’s notes where you stop, and the app will mark your place for next time.</span>';
+    if (!bits.length) return '<span class="muted">📍 Tap where you stop, to mark your place.</span>';
     return '<span>📍 Last time you stopped: ' + bits.join(' · ') + '</span><button class="btn small" data-act="bmkgo">Go to my place</button><button class="btn ghost small" data-act="bmkclear">Clear</button>';
   }
   function bibleSheet(tickId) {
@@ -1146,7 +1146,7 @@
       }
     } else if (tab === 'today') {
       var P = L[0];
-      if (!P) body += '<div class="card"><h3>No passage yet</h3><p style="margin:0">Open one of your readings (a fable, a tale, a poem, a chapter) and tap <b>✒️ Keep a passage</b> under it. Choose a sentence or two that you love, and add it to ' + name + '’s copywork.</p></div>';
+      if (!P) body += '<div class="card"><h3>No passage yet</h3><p style="margin:0">Open one of your readings (a fable, a tale, a poem, a chapter) and tap <b>✒️ Keep a passage</b> under it. Choose a sentence or two that you love.</p></div>';
       else {
         var dr = ui.cwDraft && ui.cwDraft.id === P.id && ui.cwDraft.who === who ? ui.cwDraft : (ui.cwDraft = { id: P.id, who: who, chk: {}, best: null, care: null });
         var marks = {}; if (dr.best) marks[dr.best.toLowerCase()] = 'best'; if (dr.care) marks[dr.care.toLowerCase()] = 'care';
@@ -1174,7 +1174,7 @@
       }).join('') + '</ul>' : '<p class="empty">Nothing yet.</p>';
     }
     if (tickId) body += '<div class="btns">' + tickButton(tickId, 'Copywork done', 'I did my copywork') + '</div>';
-    body += '<p class="small muted">Charlotte Mason, Home Education, Part V: copying from a book, done slowly and beautifully; the child keeps the verses she loves best.</p>';
+    body += '<p class="small muted">“Slow and beautiful work.” Charlotte Mason, Home Education, p. 238.</p>';
     return { title: (zh ? '中文抄写 · ' : 'Copywork · ') + name, who: who0, body: body };
   }
   var cwPhUrl = {};
@@ -1360,9 +1360,9 @@
   }
   function narrSheet(id, label) {
     var T = (S.narrT && S.narrT[id]) || {}, keys = Object.keys(T).sort().reverse();
-    var body = '<p class="small muted" style="margin:0">Tell back all you can of the reading, in your own words. Record it, write it down, or both.</p>' +
+    var body = '<p class="small muted" style="margin:0">Tell back all you can, in your own words.</p><p class="small muted" style="margin:4px 0 0">“Narrating is an art, like poetry-making or painting.” Charlotte Mason, Home Education, p. 231.</p>' +
       '<div class="card"><div class="kicker">🎙 Record your narration</div>' + recBox('narr:' + id, 'Record your narration') + '</div>' +
-      '<div class="card"><div class="kicker">✍️ Written copy</div><p class="small muted" style="margin:0 0 6px">Tap the box, then tap 🎤 on the iPad keyboard and narrate: the iPad types what you say. Or type it. Mum can tidy it afterwards.</p>' +
+      '<div class="card"><div class="kicker">✍️ Written copy</div><p class="small muted" style="margin:0 0 6px">Tap the box, then 🎤 on the keyboard, and say it. Or type it.</p>' +
       '<textarea id="narrtxt" data-id="' + esc(id) + '" rows="7" style="width:100%;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc)" placeholder="Your narration…">' + esc(ui.narrDraft && ui.narrDraft.id === id ? ui.narrDraft.t : '') + '</textarea>' +
       '<div class="btns"><button class="btn small" data-act="narrsave" data-v="' + esc(id) + '">Save the written copy</button></div></div>';
     if (keys.length) body += '<div class="card"><div class="kicker">Written narrations · ' + keys.length + '</div><ul class="list">' + keys.map(function (k) {
@@ -1533,7 +1533,7 @@
     var r = reciteList(who, lang).filter(function (x) { return x.id === id; })[0];
     if (!r) return { title: 'Recitation', who: who, body: '<p class="muted">This piece is no longer in the list.</p>' };
     var st = S.recite[r.id] || {}; var zh = lang === 'zh';
-    var body = '<p class="small muted" style="margin:0">' + (zh ? '今天背这一首。' : '') + 'Say it once, carefully. Tap "Practised" when you have, and give it a star once you can say it all by heart.</p>' +
+    var body = '<p class="small muted" style="margin:0">' + (zh ? '今天背这一首。' : '') + 'Say it once, carefully. When you can say it all by heart, give it a star.</p>' +
       '<div class="card"><h3 style="margin:0">' + (st.known ? '⭐ ' : '') + esc(r.title) + '</h3>' + (r.by ? '<span class="small muted">' + esc(r.by) + '</span>' : '') +
       '<div class="small muted">Practised ' + (st.count || 0) + ' time' + ((st.count || 0) === 1 ? '' : 's') + '</div>' + reciteText(r, who) + (r.ref ? '' : '<div class="btns" style="margin-top:6px">' + cwBtn('rec:' + who + ':' + lang + ':' + r.id, zh) + '</div>') +
       '<div class="btns" style="margin-top:10px"><button class="btn small" data-act="recitepractise" data-v="' + r.id + '">Practised ✓</button><button class="btn ghost small" data-act="reciteknown" data-v="' + r.id + '">' + (st.known ? 'Remove star' : 'I know it by heart ⭐') + '</button></div>' +
@@ -2233,7 +2233,7 @@
     } else if (kind === 'ewrite') {
       var k = writeKind(); t = 'Writing';
       b = k === 'letter' ? '<div class="card"><div class="kicker">This week · a real letter or email</div><p style="margin:4px 0 6px">Write to a real person: a thank-you note, news for a grandparent, a question for your piano teacher, or a letter to someone in a book you are reading.</p><p style="margin:0">Before you start, answer three things: <b>Who</b> is it for? <b>Why</b> am I writing? <b>What</b> must they know?</p></div>'
-        : k === 'cm' ? '<div class="card"><div class="kicker">This week · from your reading</div><p style="margin:4px 0 6px">Choose the scene you liked best from this week’s books. Write it as a story, as if you were there. Or tell it in verse.</p><p class="small muted" style="margin:0">This is a written narration, Charlotte Mason’s way. Take your time; no word count.</p></div>'
+        : k === 'cm' ? '<div class="card"><div class="kicker">This week · from your reading</div><p style="margin:4px 0 6px">Choose the scene you liked best from this week’s books. Write it as a story, as if you were there. Or tell it in verse.</p><p class="small muted" style="margin:0">A written narration. Take your time.</p></div>'
         : '<div class="card"><div class="kicker">This week · exam shape</div><p style="margin:4px 0 6px">Write a story of <b>at least 150 words</b> on one topic. Use something from your own life or from a book.</p><ul style="margin:0;padding-left:20px"><li>A celebration</li><li>A kind act</li><li>A surprise</li><li>A mistake I learnt from</li></ul><p class="small muted" style="margin:8px 0 0">In the PSLE, the topic comes with three pictures and your story must use at least one of them. No timer yet.</p></div>';
       b += mumMark(false);
     } else if (kind === 'ztx') {
@@ -2638,7 +2638,7 @@
   function scmToday() {
     var B = scmBox(), d = new Date(), dm = d.getDate();
     return [
-      { key: 'daily', title: 'Daily', note: 'The new verse. Read it aloud together.', entries: B.slots.daily ? [B.slots.daily] : [] },
+      { key: 'daily', title: 'Daily', note: 'The new verse. Read it aloud.', entries: B.slots.daily ? [B.slots.daily] : [] },
       { key: dm % 2 ? 'odd' : 'even', title: dm % 2 ? 'Odd' : 'Even', note: 'Today is the ' + ordDay(dm) + '.', entries: B.slots[dm % 2 ? 'odd' : 'even'] ? [B.slots[dm % 2 ? 'odd' : 'even']] : [] },
       { key: 'wd' + d.getDay(), title: WD[d.getDay()], note: '', entries: B.slots['wd' + d.getDay()] ? [B.slots['wd' + d.getDay()]] : [] },
       { key: 'n' + dm, title: 'The ' + ordDay(dm), note: '', entries: B.nums[String(dm)] || [] },
@@ -3075,7 +3075,7 @@
     return '<div class="seg" role="group" aria-label="Reading">' + [['today', 'Today'], ['words', 'Words'], ['poems', 'Poems'], ['record', 'Record'], ['how', 'How']].map(function (o) { return '<button data-act="rd-view" data-v="' + o[0] + '" aria-pressed="' + (view === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
   function rdToday(p0) {
-    if (RDW === 'emily' && !rdKnownCount() && !ui.rdNoPlace) return '<div class="card"><h3>Before the first lesson</h3><p style="margin:0 0 10px">If you can already read some words, a quick placement check saves you learning them again.</p><div class="btns"><button class="btn" data-act="rd-view" data-v="place">Do the placement check</button><button class="btn ghost" data-act="rd-noplace">Start lessons from the beginning</button></div></div>';
+    if (RDW === 'emily' && !rdKnownCount() && !ui.rdNoPlace) return '<div class="card"><h3>Before the first lesson</h3><p style="margin:0 0 10px">Know some words already? A quick check finds where to begin.</p><div class="btns"><button class="btn" data-act="rd-view" data-v="place">Do the placement check</button><button class="btn ghost" data-act="rd-noplace">Start lessons from the beginning</button></div></div>';
     var keep = ui.rd && ui.rd.date === today() && (ui.rd.pid === p0.id || ui.rd.kind === 'poem');
     if (!keep) rdStart(rdSuggest(p0));
     var p = rdLP();
@@ -3346,7 +3346,7 @@
   function ziToday() {
     var z = ziState(), R = ui.zi && ui.zi.run;
     if (z.run && z.run.date !== today()) { delete z.run; save(); }
-    if (!z.placed && !Object.keys(z.r).length && !ui.ziNoPlace) return '<div class="card"><h3>Before you start</h3><p style="margin:0 0 10px">If you can already read and write some characters, a quick check finds where to begin, so you don\'t learn them again.</p><div class="btns"><button class="btn" data-act="zi-view" data-v="place">Do the check</button><button class="btn ghost" data-act="zi-noplace">Start from the beginning</button></div></div>';
+    if (!z.placed && !Object.keys(z.r).length && !ui.ziNoPlace) return '<div class="card"><h3>Before you start</h3><p style="margin:0 0 10px">Know some characters already? A quick check finds where to begin.</p><div class="btns"><button class="btn" data-act="zi-view" data-v="place">Do the check</button><button class="btn ghost" data-act="zi-noplace">Start from the beginning</button></div></div>';
     if (!R && z.run) {
       var Rs = z.run;
       return '<div class="card"><p style="margin:0 0 10px">You stopped at card <b>' + (Rs.i + 1) + ' of ' + Rs.q.length + '</b> today. Carry on from there?</p><div class="btns"><button class="btn" data-act="zi-resume">Carry on</button></div></div>';
