@@ -247,11 +247,42 @@ def a2a_lessons():
     _log('blocks in ch I-XIV', tot, 'used', used, '(+ split paragraphs)')
     for l in lessons: _log(l['title'], len(l['blocks']), '|', (l['blocks'][0].get('p') or l['blocks'][0].get('sub') or l['blocks'][0].get('verse'))[:50])
 
+    # Leave out only what Asgard to Athens leaves out for content (its "[omission for content]" notes);
+    # passages it shortens only for length stay in full.
+    def txt(b): return b.get('p') or b.get('verse') or b.get('sub') or ''
+    def setx(b, t):
+        k = 'p' if 'p' in b else 'verse' if 'verse' in b else 'sub'; b[k] = t
+    def cut(n, after, before=None, before_sub=None):
+        bl = lessons[n - 1]['blocks']
+        i = next(k for k, b in enumerate(bl) if after in txt(b))
+        t = txt(bl[i]); a = t.index(after) + len(after)
+        if before_sub:
+            j = next(k for k, b in enumerate(bl) if k > i and b.get('sub') == before_sub); tail = bl[j:]
+        elif before and before in t[a:]:
+            r = t[t.index(before, a):]; tb = dict(bl[i]); setx(tb, r[:1].upper() + r[1:]); tail = [tb] + bl[i + 1:]
+        elif before:
+            j = next(k for k, b in enumerate(bl) if k > i and before in txt(b))
+            tb = dict(bl[j]); tt = txt(tb); setx(tb, tt[tt.index(before):]); tail = [tb] + bl[j + 1:]
+        else:
+            tail = []
+        head = dict(bl[i]); setx(head, t[:a])
+        lessons[n - 1]['blocks'] = bl[:i] + [head, {'dir': 'A part is left out here'}] + tail
+        _log('cut', n, after[-30:], '->', (before or before_sub or 'end'))
+    cut(15, 'He dashed forward he knew not whither.', 'the Libyan desert was dried up')
+    cut(20, 'terror to mariners.')
+    cut(21, 'received its name.')
+    cut(22, 'prodigious strength!', 'Having given him this warning')
+    bl = lessons[21]['blocks']; h = next(k for k, b in enumerate(bl) if b.get('sub') == 'Apollo and Hyacinthus')
+    lessons[21]['blocks'] = bl[:h] + [{'dir': 'A part is left out here'}]
+    cut(24, 'to his grandchildren.', 'Milton')
+    cut(25, 'feast your eyes on the spectacle.', 'The mournful funeral passed')
+    cut(33, 'made her breathe again.')
+    cut(34, 'The air around with beauty;', before_sub='The Apollo Belvedere')
     return lessons
 
 books = {
     'a2aE': {'label': 'Greek Mythology', 'book': 'Asgard to Athens · Year Five: The Age of Fable', 'author': 'Thomas Bulfinch', 'unit': 'lesson', 'who': 'emma',
-             'source': 'Bulfinch’s own words, complete and unabridged (The Age of Fable, 1855, Project Gutenberg eBook #4925), divided into the 34 Year Five lessons of AmblesideOnline’s Asgard to Athens. Asgard to Athens leaves out some passages, among them Dryope and Apollo and Hyacinthus; here nothing is left out. AmblesideOnline’s own introductions and questions are not included.',
+             'source': 'Bulfinch’s own words, complete and unabridged (The Age of Fable, 1855, Project Gutenberg eBook #4925), divided into the 34 Year Five lessons of AmblesideOnline’s Asgard to Athens. Passages Asgard to Athens leaves out for content are left out here too, marked [A part is left out here]; passages it shortens only for length are here in full. AmblesideOnline’s own introductions and questions are not included.',
              'items': a2a_lessons()},
     'millsE': own('Ancient History', 'The Book of the Ancient World', 'Dorothy Mills', ['Chapter %d: %s' % (i + 1, t) for i, t in enumerate(MILLS)],
                   'Read from your own copy. Chapter list from the Memoria Press edition’s contents page; other editions may divide the chapters a little differently.'),
