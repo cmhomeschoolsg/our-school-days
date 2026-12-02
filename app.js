@@ -239,6 +239,7 @@
   function loopPlan(Lp, wd, w) {
     var seen = {}, next = [], total = 0, done = 0;
     Lp.items.forEach(function (li) {
+      if (li.every && ((w || 1) % li.every) && !wd[li.id]) return;   // only on every 2nd week (unless already done)
       var g = li.rot;
       if (!g) { total++; if (wd[li.id]) done++; else next.push(li); return; }
       if (seen[g]) return; seen[g] = 1;
@@ -772,6 +773,7 @@
       case 'ub': return ubSheet(parts[1]);
       case 'loop': return loopPickSheet(parts[1]);
       case 'dayed': return dayEdSheet(parts[1], +parts[2]);
+      case 'eoral': return eoralSheet(parts[1] || 'emma');
       case 'aloud': return aloudSheet(parts[1], tickId);
       case 'lang': return langSheet(parts[1]);
       case 'pick': return pickSheet(arg.pick, arg.list);
@@ -2309,6 +2311,44 @@
       '<p style="margin:8px 0 0"><b>Guides worth watching once together:</b></p><ul style="margin:4px 0 0;padding-left:20px">' + O.guides.map(function (g) { return '<li><a href="https://www.youtube.com/watch?v=' + esc(g[0]) + '" target="_blank" rel="noopener">' + esc(g[1]) + '</a> · ' + esc(g[2]) + ' · ' + esc(g[3]) + '</li>'; }).join('') + '</ul>' +
       '<p style="margin:8px 0 0"><b>More reading passages:</b> <a href="' + esc(O.more[1]) + '" target="_blank" rel="noopener">' + esc(O.more[0]) + '</a>.</p></details>';
     return { title: '口试练习', who: who, body: b };
+  }
+  // ---------- English oral (data/oral_en.js): PSLE format from 2025, every other week ----------
+  function eoState() { var o = S.eoral || (S.eoral = { i: 0, done: {} }); if (!o.done) o.done = {}; return o; }
+  function enHints(key, hints) {   // the same held-back hints as the Chinese oral, in English
+    var H = newsH(key), tries = recList(key).length, h = '';
+    if (H.h) h += '<ol class="small" style="margin:8px 0 0;padding-left:20px">' + hints.slice(0, H.h).map(function (x) { return '<li style="margin-bottom:4px">' + esc(x) + '</li>'; }).join('') + '</ol>';
+    if (H.h < hints.length) {
+      if (!H.h) h += '<div class="btns"><button class="btn ghost small" data-act="newshint" data-v="' + esc(key) + '">I’m not sure</button></div>';
+      else if (tries > H.a || H.t) h += '<div class="btns"><button class="btn ghost small" data-act="newshint" data-v="' + esc(key) + '">Still not sure</button></div>';
+      else h += '<p class="small muted" style="margin:6px 0 0">Try it once with this help first.</p><div class="btns"><button class="btn ghost small" data-act="newstry" data-v="' + esc(key) + '">I tried</button></div>';
+    }
+    return h;
+  }
+  function eoClock() {
+    var el = document.getElementById('eocd'); if (!el) return;
+    var left = Math.max(0, Math.round(((ui.eoEnd || 0) - Date.now()) / 1000));
+    el.textContent = ui.eoEnd ? (left ? Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2) : 'Time’s up. Read it aloud.') : '5:00';
+  }
+  setInterval(eoClock, 1000);
+  function eoralSheet(who) {
+    var O = window.ORAL_EN; if (!O) return { title: 'English oral', who: who, body: '<p class="empty">Not loaded.</p>' };
+    var st = eoState(), n = O.sets.length, i = Math.max(0, Math.min(n - 1, ui.eoView != null ? ui.eoView : st.i % n)), c = O.sets[i], id = 'eo' + (i + 1), p = c.photo;
+    var b = '<div class="card"><div class="kicker">English oral · ' + (i + 1) + ' of ' + n + (st.done[id] ? ' · ✓ done' : '') + '</div><h3 style="margin:4px 0 0">' + esc(c.title) + '</h3></div>';
+    b += '<div class="card"><div class="kicker">1 · Get ready · 5 minutes</div><p style="margin:2px 0 8px">Read the passage silently and look at the photo, as in the exam.</p>' +
+      '<div class="btns"><button class="btn" data-act="eostart">' + (ui.eoEnd ? 'Start again' : 'Start 5 minutes') + '</button><span id="eocd" style="font-size:22px;font-weight:800;font-variant-numeric:tabular-nums"></span></div></div>';
+    b += '<div class="card"><div class="kicker">2 · Read aloud</div><p style="margin:2px 0 8px;font-style:italic">' + esc(c.sit) + '</p>' +
+      c.text.split('\n').map(function (x) { return '<p style="font-size:19px;line-height:1.7;margin:0 0 10px">' + esc(x) + '</p>'; }).join('') + recBox('eoral:read:' + id, 'Record my reading') + '</div>';
+    b += '<div class="card"><div class="kicker">3 · Talk about the photo</div><img src="' + esc(p.src) + '" alt="' + esc(c.what) + '" loading="lazy" style="width:100%;border-radius:12px;display:block;margin:6px 0 4px">' +
+      '<p class="small muted" style="margin:0 0 6px">Photo: <a href="' + esc(p.page) + '" target="_blank" rel="noopener">' + esc(p.by) + '</a>, ' + (p.licurl ? '<a href="' + esc(p.licurl) + '" target="_blank" rel="noopener">' + esc(p.lic) + '</a>' : esc(p.lic)) + ', Wikimedia Commons.</p></div>';
+    c.qs.forEach(function (q, k) {
+      var key = 'eoral:' + id + ':' + k;
+      b += '<div class="card"><div class="kicker">Question ' + (k + 1) + '</div><p style="font-size:19px;margin:4px 0 8px">' + esc(q.q) + '</p>' + recBox(key, 'Record my answer') + enHints(key, q.h) + '</div>';
+    });
+    b += '<div class="btns">' + (st.done[id] ? '<button class="btn ghost" data-act="eodone" data-v="' + i + '">✓ Done (tap to undo)</button>' : '<button class="btn" data-act="eodone" data-v="' + i + '">Done</button>') + '</div>';
+    b += '<div class="nav" style="margin-top:10px"><button class="btn ghost small" data-act="eogo" data-v="' + (i - 1) + '"' + (i ? '' : ' disabled') + '>‹ Back</button><span class="small muted">' + (i + 1) + ' / ' + n + '</span><button class="btn ghost small" data-act="eogo" data-v="' + (i + 1) + '"' + (i < n - 1 ? '' : ' disabled') + '>Next ›</button></div>';
+    b += '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">' + esc(O.note) + '</p><p style="margin:8px 0 0"><b>The photo shows:</b> ' + esc(c.what) + '</p>' +
+      '<p style="margin:8px 0 0">The questions follow SEAB’s 2025 specimen: first about the photo, then about her own life, then a bigger idea. The photo needs internet the first time.</p></details>';
+    return { title: 'English oral', who: who, body: b };
   }
   // ---------- 听力: listening practice (data/listen.js) ----------
   function listenRealHTML(D) {   // real recordings first: human voices, like the exam
@@ -5217,6 +5257,17 @@
           g.done[L.n] = today(); if (k >= g.i) g.i = Math.min(G.lessons.length - 1, k + 1); ui.gramView = null;
           if (d) { var wd = weekDone(d.w); C.loops.L_eeng && C.loops.L_eeng.items.forEach(function (li) { if (li.open === 'lang:egram' && !wd[li.id]) wd[li.id] = d.n; }); }
           toast('Lesson ' + L.n + ' done');
+        }
+        save(); refreshSheet(1); render();
+      })(); break;
+      case 'eostart': ui.eoEnd = Date.now() + 300000; eoClock(); refreshSheet(); break;
+      case 'eogo': ui.eoView = +v; ui.eoEnd = null; refreshSheet(1); break;
+      case 'eodone': (function () {
+        var O = window.ORAL_EN, st = eoState(), k = +v, id = 'eo' + (k + 1), d = cur();
+        if (st.done[id]) delete st.done[id]; else {
+          st.done[id] = today(); if (k >= st.i % O.sets.length) st.i = k + 1; ui.eoView = null; ui.eoEnd = null;
+          if (d) { var wd = weekDone(d.w); Object.keys(C.loops).forEach(function (lk) { C.loops[lk].items.forEach(function (li) { if (li.open === 'eoral:emma' && !wd[li.id]) wd[li.id] = d.n; }); }); }
+          toast('English oral done');
         }
         save(); refreshSheet(1); render();
       })(); break;
