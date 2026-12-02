@@ -10314,6 +10314,12 @@ window.CONTENT = {
 "label": "Shakespeare",
 "icon": "🎭",
 "mins": 30
+},
+{
+"id": "le_civ",
+"label": "Citizenship",
+"icon": "🏛️",
+"mins": 30
 }
 ]
 },
@@ -10325,12 +10331,6 @@ window.CONTENT = {
 "label": "Geography Map Quiz",
 "icon": "🗺️",
 "mins": 10
-},
-{
-"id": "le_civ",
-"label": "Citizenship",
-"icon": "🏛️",
-"mins": 30
 },
 {
 "id": "le_oral",
@@ -10345,13 +10345,6 @@ window.CONTENT = {
 "label": "听力 · listening",
 "icon": "👂",
 "mins": 15
-},
-{
-"id": "le_news",
-"open": "news:emma",
-"label": "时事 · this week's news",
-"icon": "📰",
-"mins": 20
 }
 ]
 },
@@ -10726,6 +10719,13 @@ window.CONTENT = {
 "label": "周记",
 "icon": "📔",
 "open": "lang:zj"
+},
+{
+"id": "le_news",
+"open": "news:emma",
+"label": "时事 · this week's news",
+"icon": "📰",
+"mins": 20
 }
 ]
 }

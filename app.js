@@ -526,6 +526,23 @@
     if (r.pick) return 'data-act="sheet" data-v="loop:' + r.pick + '"';
     return r.it.open ? 'data-act="sheet" data-v="' + r.it.open + '" data-tick="' + r.it.id + '"' : 'data-act="tday" data-v="' + r.it.id + '"';
   }
+  // A past day (or today): every job, ticked if it was done that day. Mum can tick or untick what was forgotten.
+  function dayEdSheet(key, n) {
+    var L = C.lists[key], x = S.days.filter(function (y) { return y.n === n; })[0];
+    if (!L || !x) return { title: 'Day', body: '<p class="muted">That day is not in the record.</p>' };
+    var w = x.w, wd = weekDone(w), dn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][isoD(x.date).getDay()];
+    var row = function (on, act, v, label, sub) { return '<div class="row' + (on ? ' done' : '') + '"><button class="check" data-act="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + on + '" aria-label="' + esc(label) + '">✓</button><span class="lbl"><b>' + esc(label) + '</b>' + (sub ? '<span class="peek">' + esc(sub) + '</span>' : '') + '</span></div>'; };
+    var body = '<p class="small muted" style="margin:0 0 10px">Tap ✓ to tick a job that was done but not ticked, or to take a tick off.</p><div class="rows">';
+    L.sections.forEach(function (s) { s.items.forEach(function (it) { if (it.pick) return; body += row(dList(w, it.id).indexOf(n) >= 0, 'dtog', w + ':' + n + ':' + it.id, it.label, it.opt ? 'optional' : ''); }); });
+    body += '</div>';
+    L.loops.forEach(function (lk) {
+      var Lp = C.loops[lk]; body += '<h3 style="margin:14px 0 6px">' + esc(Lp.name.replace(/ Loop\b/, '')) + '</h3><div class="rows">';
+      Lp.items.forEach(function (li) { var on = wd[li.id] === n, other = wd[li.id] && !on ? S.days.filter(function (y) { return y.n === wd[li.id]; })[0] : null;
+        body += row(on, 'ltog', w + ':' + n + ':' + li.id, li.label, other ? 'done on ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][isoD(other.date).getDay()] + ' · tap to move it here' : ''); });
+      body += '</div>';
+    });
+    return { title: dn + ' · ' + esc(L.name), body: body };
+  }
   function planHTML(key, w) {
     var L = C.lists[key], d = cur(), rows = planRows(key, w), st = weekStats(key, w);
     var main = rows.filter(function (r) { return !r.it.opt; }), doneN = main.filter(function (r) { return r.done; }).length;
@@ -534,7 +551,8 @@
     if (weekComplete(w) && d && d.w === w) html += '<div class="banner"><p><b>Everything for Week ' + w + ' is done!</b> Start the next week whenever you are ready.</p><button class="btn" data-act="startday">Start Week ' + (w + 1) + '</button></div>';
     html += '<div class="card plan-wk"><div class="plan-wk-top"><b>This week</b><span>' + st.done + ' of ' + st.total + ' done · ' + (st.total - st.done) + ' left</span></div>' +
       '<div class="plan-bar"><i style="width:' + (st.total ? Math.round(100 * st.done / st.total) : 0) + '%"></i></div>' +
-      '<div class="plan-days">' + [1, 2, 3, 4, 5].map(function (k) { var x = days[k - 1]; var on = x && d && x.n === d.n; return '<span class="' + (on ? 'on' : x ? 'past' : '') + '">' + (x ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][isoD(x.date).getDay()] : 'Day ' + k) + (x && !on ? ' ✓' : '') + '</span>'; }).join('') + '</div></div>';
+      '<div class="plan-days">' + [1, 2, 3, 4, 5].map(function (k) { var x = days[k - 1]; var on = x && d && x.n === d.n; var t = (x ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][isoD(x.date).getDay()] : 'Day ' + k) + (x && !on ? ' ✓' : '');
+        return x ? '<button class="' + (on ? 'on' : 'past') + '" data-act="sheet" data-v="dayed:' + key + ':' + x.n + '" aria-label="See and change ' + t + '">' + t + '</button>' : '<span>' + t + '</span>'; }).join('') + '</div></div>';
     html += '<section class="section"><h2>Today<small>' + doneN + ' of ' + main.length + ' done</small></h2><p class="small muted" style="margin:-4px 0 8px">Pick any job, in any order. Tap a job to open it.</p><div class="rows">';
     var order = rows.filter(function (r) { return !r.done; }).concat(rows.filter(function (r) { return r.done; }));
     order.forEach(function (r) {
@@ -728,6 +746,7 @@
       case 'listen': return listenSheet(parts[1]);
       case 'ub': return ubSheet(parts[1]);
       case 'loop': return loopPickSheet(parts[1]);
+      case 'dayed': return dayEdSheet(parts[1], +parts[2]);
       case 'aloud': return aloudSheet(parts[1], tickId);
       case 'lang': return langSheet(parts[1]);
       case 'pick': return pickSheet(arg.pick, arg.list);
@@ -2301,13 +2320,17 @@
     return { title: '听力', who: who, body: b };
   }
   // ---------- 读后想一想: PSLE-style comprehension questions after a Chinese story ----------
+  // First, tell the story back (narration). Then one more question. Not every story has a lesson in it,
+  // so "what does it teach us" is asked only of fables and idiom stories.
+  var ZN = ['用自己的话，把这个故事讲一遍。', ['换个问法：故事开始的时候发生了什么？后来呢？最后呢？', '想一想：故事里有谁？在什么地方？', '可以这样开头：从前，……']];
   var ZQ = [
-    ['故事中的主角是一个怎样的人？请从故事中找一个例子来说明。', ['换个问法：你会用哪个词来形容他（她）？', '想一想：他（她）做了什么事，让你这样想？', '可以这样开头：故事中的……是一个……的人。例如，……']],
-    ['这个故事告诉我们什么道理？', ['换个问法：读完这个故事，你明白了什么？', '想一想：故事的结局怎样？为什么会这样？', '可以这样开头：这个故事告诉我们，……']],
-    ['如果你是故事中的主角，你会怎么做？为什么？', ['换个问法：遇到同样的事，你会和他（她）做得一样吗？', '想一想：这样做会有什么结果？', '可以这样开头：如果我是……，我会……，因为……']],
-    ['故事里哪一个词语最让你印象深刻？它是什么意思？', ['换个问法：故事里有没有一个新学的词？', '想一想：这个词在故事的哪一句里？前后说了什么？', '可以这样开头：我印象最深的词语是“……”，意思是……']],
-    ['故事中发生了什么事？事情的结果怎样？请用自己的话说一说。', ['换个问法：故事开始的时候发生了什么？最后呢？', '想一想：先……，接着……，最后……', '可以这样开头：故事说的是……。最后，……']],
+    ['故事里的人做了什么？你觉得他（她）是一个怎样的人？从哪里看出来？', ['换个问法：你会用哪个词来说他（她）？', '想一想：他（她）做了什么事，让你这样想？', '可以这样开头：……是一个……的人，因为他（她）……']],
+    ['故事里哪个地方最让你吃惊，或者最有意思？为什么？', ['换个问法：读到哪里，你最想知道后来怎样了？', '想一想：那个地方发生了什么？', '可以这样开头：最让我吃惊的是……，因为……']],
+    ['如果你在故事里，你会怎么做？为什么？', ['换个问法：遇到同样的事，你会和他（她）做得一样吗？', '想一想：这样做会怎样？', '可以这样开头：如果我是……，我会……，因为……']],
+    ['故事里有没有一个新学的词语？它在哪一句里？是什么意思？', ['换个问法：有没有一个词，你以前没见过？', '想一想：这个词前后说了什么？', '可以这样开头：我新学的词语是“……”，意思是……']],
+    ['故事里哪一个画面你看得最清楚？把它说出来，也可以画下来。', ['换个问法：闭上眼睛，你看到了什么？', '想一想：那里有谁？是什么样子？在做什么？', '可以这样开头：我看到……']],
   ];
+  var ZM = ['这个故事告诉我们什么道理？', ['换个问法：读完这个故事，你明白了什么？', '想一想：故事的结局怎样？为什么会这样？', '可以这样开头：这个故事告诉我们，……']];
   var PQ = [   // for poems
     ['这首诗写了哪些景物？请用自己的话说一说。', ['换个问法：诗里有什么？天上、地上、水里各有什么？', '想一想：每一句写的是什么？', '可以这样开头：这首诗写了……，还写了……']],
     ['读了这首诗，你的眼前出现了怎样的画面？', ['换个问法：如果把这首诗画成一幅画，画上有什么？', '想一想：有什么颜色？有什么声音？', '可以这样开头：我好像看到……，还听到……']],
@@ -2315,9 +2338,10 @@
     ['你最喜欢哪一句？为什么？', ['换个问法：哪一句读起来最美？', '想一想：这一句写了什么？为什么让你喜欢？', '可以这样开头：我最喜欢“……”这一句，因为……']],
   ];
   function zhStoryQs(key, i) {
-    var poem = /^(qjs|gs)/.test(key), Q = poem ? PQ : ZQ;
-    var h = '<div class="card"><div class="kicker">' + (poem ? '读后想一想' : '读后想一想 · PSLE 理解问答') + '</div><p class="small muted" style="margin:0 0 8px">Answer aloud, or write in your book. The hints wait until you need them.</p>';
-    [Q[i % Q.length], Q[(i + 2) % Q.length]].forEach(function (q, k) { var kk = 'zq:' + key + ':' + i + ':' + k; h += '<p style="font-family:var(--f-zh);font-size:19px;margin:8px 0 6px">' + esc(q[0]) + '</p>' + recBox(kk, '说一说') + heldHints(kk, q[1]); });
+    var poem = /^(qjs|gs)/.test(key), moral = /^(zh|cy)/.test(key);
+    var two = poem ? [PQ[i % PQ.length], PQ[(i + 2) % PQ.length]] : [ZN, moral && i % 2 ? ZM : ZQ[i % ZQ.length]];
+    var h = '<div class="card"><div class="kicker">读后想一想</div><p class="small muted" style="margin:0 0 8px">' + (poem ? '先把诗读给自己听，再说一说。' : '先讲故事，再回答。') + ' Say it aloud, or write it in your book.</p>';
+    two.forEach(function (q, k) { var kk = 'zq:' + key + ':' + i + ':' + k; h += '<p style="font-family:var(--f-zh);font-size:19px;margin:8px 0 6px">' + esc(q[0]) + '</p>' + recBox(kk, '说一说') + heldHints(kk, q[1]); });
     return h + '</div>';
   }
   // ---------- My books: books Mum adds (txt, epub, pdf), read in the app ----------
@@ -5119,6 +5143,8 @@
         if (ba[bk]) removeAt(v, bk); else addToday(v);
         render(); break;
       case 'addday': if (!cur()) { toast('Start a school day first'); return; } addToday(v); render(); break;
+      case 'dtog': (function () { var p = v.split(':'), w = +p[0], n = +p[1], id = p.slice(2).join(':'), a = wkd(w)[id] || (wkd(w)[id] = []), k = a.indexOf(n); if (k >= 0) a.splice(k, 1); else if (a.length >= 5) { toast('Already 5 this week'); return; } else a.push(n); save(); refreshSheet(); render(); })(); break;
+      case 'ltog': (function () { var p = v.split(':'), w = +p[0], n = +p[1], id = p.slice(2).join(':'), wd = weekDone(w); if (wd[id] === n) { delete wd[id]; delete S.narrWritten[w + ':' + id]; } else wd[id] = n; save(); refreshSheet(); render(); })(); break;
       case 'tday': (function () { var d = cur(); if (!d) { toast('Start a school day first'); return; } var a = dList(d.w, v), k = a.lastIndexOf(d.n); if (k >= 0) removeAt(v, k); else addToday(v); render(); if (ui.sheet) refreshSheet(); })(); break;
       case 'txgo': if (ui.tx) { ui.tx.i = +v; save(); refreshSheet(); if (ui.tx.i < ui.tx.q.length) txSay(ui.tx.i); } break;
       case 'txsay': if (ui.tx) txSay(ui.tx.i); break;
