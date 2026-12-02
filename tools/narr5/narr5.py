@@ -34,6 +34,8 @@ def prose_blocks(lines, drop_illus=False):
         if all(re.match(r'^\s{3,}\S', l) for l in ch) and len(ch) >= 1 and not (len(ch) == 1 and txt.isupper()):
             ind = min(len(l) - len(l.lstrip()) for l in ch)
             blocks.append({'verse': clean('\n'.join(l[ind:] for l in ch))})
+        elif txt.startswith('--') or txt.startswith('—'):
+            blocks.append({'by': clean(txt)})
         elif len(ch) <= 2 and txt.upper() == txt and re.search('[A-Z]', txt) and len(txt) < 90:
             blocks.append({'sub': clean(roman_title(txt) if txt.isupper() else txt)})
         else:
@@ -183,8 +185,74 @@ A2A = ['Introductory Chapter (First Part)', 'Introductory Chapter (Second Part)'
 MILLS = ["The Land of Egypt", "Earliest Egypt", "Egyptian Buildings", "Egyptian Books and Writing", "Life in Town and Country", "Children in Ancient Egypt", "The Pharaoh", "The Egyptian Gods and Heaven", "The Land of Mesopotamia", "The Story of Assyria", "Cuneiform Writing", "The Story of Babylonia", "Life in Ancient Babylon", "The Gods of Ancient Babylon", "The Land of Palestine", "The Bible", "The Patriarchs", "Moses and the Exodus from Egypt", "The Making of the Hebrew Nation", "The United Kingdom of Israel", "The Divided Kingdom", "The Hebrew Prophets", "From the Captivity to the Destruction of Jerusalem", "The Land of the Hittites", "The Hittite People and Their Cities", "The Hittites and Their Neighbors", "The People of Ancient Persia", "The Story of the Behistun Rock", "The Story of Cyrus", "The Great Kings of Persia", "The Land and People of Phoenicia", "Phoenician Cities and Industries", "Phoenician Sailors and Traders", "Phoenician Colonies", "What We Owe to Phoenicia"]
 BUCKLEY = ["The Shepherd's Purse", "The Work Done by Leaves", "The Story of a Turnip", "How a Seed Grows", "Making New Seeds", "How Insects Help", "Seed-Boxes Which We Eat as Vegetables", "The Cabbage Plant", "How Plants Defend Themselves", "Wild Flowers and Garden Flowers", "The Rose Family and its Fruits", "The Dead-Nettle and the Pea-Flower", "Climbing Plants", "How Plants Store Food", "Underground Vegetables", "How Seeds Travel"]
 
+def _log(*a): print(*a, file=sys.stderr)
+
+def a2a_lessons():
+    F = fable()
+
+    def norm(t): return re.sub(r'[^a-z ]', '', re.sub(r'\s+', ' ', t.replace('—', ' ').lower()))
+    STARTS = [(1,"The religions of ancient Greece and Rome are"),(2,"The Dawn, the Sun, and the Moon were"),(3,"Jupiter was king of gods and men"),
+     (4,"Before earth and sea and heaven were created"),(5,"Woman was not yet made"),(6,"Jupiter, seeing this state of things, burned with"),
+     (7,"The slime with which the earth was covered"),(8,"Pyramus was the handsomest youth"),(9,"Cephalus was a beautiful youth"),
+     (10,"Juno one day perceived it suddenly grow dark"),(11,"Thus in two instances we have seen Juno's"),(12,"Some thought the goddess"),
+     (13,"Phaeton was the son of Apollo"),(14,"So, having resisted as long as he could"),(15,"The clouds begin to smoke"),
+     (16,"Bacchus, on a certain occasion, found his old schoolmaster"),(17,"On a certain hill in Phrygia stands"),
+     (18,"When Jupiter and his brothers had defeated the"),(19,"Ceres continued her search for her daughter"),(20,"Glaucus was a fisherman"),
+     (21,"Pygmalion saw so much to blame in women"),(22,"Venus, playing one day with her boy Cupid"),(23,"Ceyx was king of Thessaly"),
+     (24,"The goddess, at length, could not bear"),(25,"The Hamadryads were Wood-nymphs"),(26,"A certain king and queen had three daughters"),
+     (27,"Psyche resisted these persuasions"),(28,"Jupiter, under the disguise of a bull"),(29,"The Myrmidons were the soldiers of Achilles"),
+     (30,"Minos, king of Crete, made war upon Megara"),(31,"Clytie was a water-nymph"),(32,"Minerva, the goddess of wisdom, was the daughter"),
+     (33,"The fate of Arachne was noised abroad")]
+    # flatten chapters I-XIV, remembering where each block came from
+    flat = []
+    for ci, it in enumerate(F['items'][:14]):
+        for b in it['blocks']: flat.append(b)
+    pos = {}
+    for n, s in STARTS:
+        key = norm(s)
+        hits = [i for i, b in enumerate(flat) if norm(b.get('p') or b.get('verse') or b.get('sub') or '').find(key) >= 0]
+        if not hits: _log('MISSING', n, s); continue
+        i = hits[0]; t = flat[i].get('p') or ''
+        k = norm(t).find(key)
+        if k > 0:  # the lesson starts inside this paragraph: split it at that sentence
+            raw = t; words = s.split()[0]
+            j = raw.find(s[:15]) if raw.find(s[:15]) >= 0 else None
+            _log('SPLIT inside paragraph', n, repr(raw[:80]), j)
+            if j is not None:
+                flat[i:i+1] = [{'p': raw[:j].strip()}, {'p': raw[j:].strip()}]; i += 1
+                for kk in pos: 
+                    if pos[kk] >= i: pos[kk] += 1
+        pos[n] = i
+    order = sorted(pos.items(), key=lambda x: x[1])
+    assert [n for n, _ in order] == sorted(pos), order
+    lessons = []
+    for idx, (n, i) in enumerate(order):
+        j = order[idx + 1][1] if idx + 1 < len(order) else len(flat)
+        bl = flat[i:j]
+        # a sub-heading that opens the next lesson belongs to the next lesson
+        while bl and 'sub' in bl[-1] and idx + 1 < len(order): bl = bl[:-1]; 
+        lessons.append({'title': 'Lesson %d: %s' % (n, A2A[n - 1]), 'blocks': bl})
+    # move trailing sub headings: if next lesson's start was preceded by a sub, prepend it
+    for idx in range(1, len(lessons)):
+        i = order[idx][1]
+        if i > 0 and 'sub' in flat[i - 1] and flat[i - 1] not in lessons[idx]['blocks']:
+            lessons[idx]['blocks'].insert(0, flat[i - 1])
+    # Lesson 34: the section on statues in chapter XXXV, whole
+    ch35 = next(it for it in F['items'] if it['title'].startswith('Chapter XXXV:'))
+    bl = ch35['blocks']; a = next(i for i, b in enumerate(bl) if norm(b.get('p', '')).startswith(norm('To adequately represent')))
+    z = next(i for i, b in enumerate(bl) if i > a and b.get('sub') == 'The Poets of Mythology')
+    _log('statues section', a, z, [b.get('sub') for b in bl if 'sub' in b])
+    lessons.append({'title': 'Lesson 34: ' + A2A[33], 'blocks': ([bl[a - 1]] if a and 'sub' in bl[a - 1] else []) + bl[a:z]})
+    tot = sum(len(it['blocks']) for it in F['items'][:14]); used = sum(len(l['blocks']) for l in lessons[:33])
+    _log('blocks in ch I-XIV', tot, 'used', used, '(+ split paragraphs)')
+    for l in lessons: _log(l['title'], len(l['blocks']), '|', (l['blocks'][0].get('p') or l['blocks'][0].get('sub') or l['blocks'][0].get('verse'))[:50])
+
+    return lessons
+
 books = {
-    'a2aE': dict(own('Greek Mythology', 'Asgard to Athens · Year Five: The Age of Fable', 'Thomas Bulfinch, AmblesideOnline edition', ['Lesson %d: %s' % (i + 1, t) for i, t in enumerate(A2A)], 'Read the lesson in Asgard to Athens: your own copy, or the free AmblesideOnline page (needs internet). Lesson list from AmblesideOnline’s contents for Year Five.'), unit='lesson', url='https://amblesideonline.org/asgard-to-athens'),
+    'a2aE': {'label': 'Greek Mythology', 'book': 'Asgard to Athens · Year Five: The Age of Fable', 'author': 'Thomas Bulfinch', 'unit': 'lesson', 'who': 'emma',
+             'source': 'Bulfinch’s own words, complete and unabridged (The Age of Fable, 1855, Project Gutenberg eBook #4925), divided into the 34 Year Five lessons of AmblesideOnline’s Asgard to Athens. Asgard to Athens leaves out some passages, among them Dryope and Apollo and Hyacinthus; here nothing is left out. AmblesideOnline’s own introductions and questions are not included.',
+             'items': a2a_lessons()},
     'millsE': own('Ancient History', 'The Book of the Ancient World', 'Dorothy Mills', ['Chapter %d: %s' % (i + 1, t) for i, t in enumerate(MILLS)],
                   'Read from your own copy. Chapter list from the Memoria Press edition’s contents page; other editions may divide the chapters a little differently.'),
     'sciE': science(),

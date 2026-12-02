@@ -10086,12 +10086,6 @@ window.CONTENT = {
 "open": "book:sciE"
 },
 {
-"id": "ln_geomap",
-"label": "Geography Reader + Map Quiz",
-"icon": "🗺️",
-"mins": 20
-},
-{
 "id": "ln_gengeo",
 "label": "General Geography · A Child’s Geography of the World, then the map",
 "icon": "🌏",
