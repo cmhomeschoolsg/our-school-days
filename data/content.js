@@ -10052,39 +10052,45 @@ window.CONTENT = {
 "items": [
 {
 "id": "ln_greek",
-"label": "Greek Mythology",
+"label": "Greek Mythology · The Age of Fable",
 "icon": "🏛️",
-"mins": 30
+"mins": 30,
+"open": "book:fableE"
 },
 {
 "id": "ln_sss",
-"label": "Science Special Study",
+"label": "Science Special Study · The First Book of Electricity",
 "icon": "🔬",
-"mins": 30
+"mins": 30,
+"open": "book:epsteinE"
 },
 {
 "id": "ln_snl",
-"label": "Science Nature Lore",
+"label": "Nature Lore · Plant Life in Field and Garden",
 "icon": "🌱",
-"mins": 20
+"mins": 20,
+"open": "book:buckleyE"
 },
 {
 "id": "ln_sg1",
-"label": "Science Guide",
+"label": "Science · The Story-Book of Science",
 "icon": "🧪",
-"mins": 20
+"mins": 20,
+"open": "book:sciE"
 },
 {
 "id": "ln_sg2",
-"label": "Science Guide",
+"label": "Science · The Story-Book of Science",
 "icon": "🧪",
-"mins": 20
+"mins": 20,
+"open": "book:sciE"
 },
 {
 "id": "ln_geomap",
-"label": "Geography Reader + Map Quiz",
+"label": "Geography · A Child’s Geography of the World, then the map",
 "icon": "🗺️",
-"mins": 20
+"mins": 20,
+"open": "book:hillyerE"
 },
 {
 "id": "ln_gengeo",
@@ -10094,15 +10100,17 @@ window.CONTENT = {
 },
 {
 "id": "ln_sghist",
-"label": "Singapore History",
+"label": "Singapore History · The Genealogy of Kings",
 "icon": "🦁",
-"mins": 30
+"mins": 30,
+"open": "book:sejarahE"
 },
 {
 "id": "ln_brit",
-"label": "British History",
+"label": "British History · Our Island Story",
 "icon": "👑",
-"mins": 20
+"mins": 20,
+"open": "book:islandE"
 },
 {
 "id": "ln_anc",
@@ -10112,15 +10120,17 @@ window.CONTENT = {
 },
 {
 "id": "ln_shak",
-"label": "Shakespeare",
+"label": "Shakespeare · The Merchant of Venice",
 "icon": "🎭",
-"mins": 30
+"mins": 30,
+"open": "book:merchantE"
 },
 {
 "id": "le_civ",
-"label": "Citizenship",
+"label": "Citizenship · Plutarch’s Life of Publicola",
 "icon": "🏛️",
-"mins": 30
+"mins": 30,
+"open": "book:publicolaE"
 }
 ]
 },
@@ -11074,6 +11084,13 @@ window.CONTENT = {
 "n": 1,
 "label": "Malay / Object lesson / Physical geography",
 "icon": "🌋"
+},
+{
+"id": "e_free",
+"label": "Free reading",
+"icon": "📚",
+"opt": true,
+"note": "King Arthur · Oliver Twist · Kim · no narration"
 },
 {
 "id": "e_piano",
