@@ -2203,13 +2203,23 @@
     b += '<div class="card"><div class="kicker">第' + n + '课，共' + L.length + '课 · ' + esc(tm[0]) + (z.done[n] ? ' · ✓ ' + esc(z.done[n]) : '') + '</div><h3 style="margin:4px 0 0;font-family:var(--f-zh);font-size:24px">' + esc(l[0]) + '</h3><p style="margin:0 0 8px"><b>' + esc(l[1]) + '</b> · 字数 about ' + esc(l[6]) + '</p>' +
       '<h4 style="margin:8px 0 2px">1. 读一读 · What to learn</h4>' + zhCard(esc(l[2]), esc(l[3])) +
       '<h4 style="margin:8px 0 2px">2. 说一说 · Say it first</h4>' + zhCard('写以前，先说给妈妈听，或者录下来。', 'Before you write, tell it to Mum, or record it.') + recBox('zw:' + n, '说一说 · record yourself') +
-      '<h4 style="margin:8px 0 2px">3. 写一写 · Write</h4>' + zhCard(esc(l[4]), esc(l[5])) +
+      '<h4 style="margin:8px 0 2px">3. 写一写 · Write</h4>' + zhCard(esc(l[4]), esc(l[5])) + kantuHTML(n) +
       '<h4 style="margin:8px 0 2px">4. 改一改 · Check one thing</h4>' + zhCard('读一遍，改一个地方：错别字、标点，或者这一课学的。', 'Read it through and mend one thing: a wrong character, the punctuation, or this lesson’s skill.') +
       (ui.zwSee && ui.zwSee !== zwNext() ? '<div class="btns"><button class="btn ghost small" data-act="zwsee" data-v="">‹ Back to this week’s lesson</button></div>' : '') + '</div>' +
       zwPhotoCard('zcomp', '作文') +
       (function () { var tk = loopTickFor('lang:zcomp', '作文写完了'), m = /data-act="loopdone" data-v="([^"]+)">(?!✓)/.exec(tk);
         return '<div class="btns">' + (z.done[n] ? tk : '<button class="btn" data-act="zwdone" data-v="' + n + (m ? '|' + m[1] : '') + '">这一课做完了 · Lesson done</button>') + '</div>'; })() + mumMark(true);
     return b;
+  }
+  // 看图作文 pictures drawn for these lessons (data/kantu.js, img/kantu/). Lessons 11 and 12 use only the first four.
+  var KANTU_FOR = { 11: ['kite', 4], 12: ['kite', 4], 13: ['wallet', 6], 14: ['rain', 6], 18: ['cat', 6], 29: ['race', 6], 32: ['litter', 6] };
+  function kantuHTML(n) {
+    var K = window.KANTU, f = KANTU_FOR[n]; if (!K || !f || !K[f[0]]) return '';
+    var k = K[f[0]], m = f[1], h = '<div class="kantu">';
+    for (var i = 1; i <= m; i++) h += '<img src="img/kantu/' + f[0] + i + '.svg" alt="图' + i + '" loading="lazy">';
+    h += '</div>';
+    if (m > 4) h += '<p style="font-family:var(--f-zh);font-size:18px;margin:6px 0"><b>参考词语：</b>' + k.words.map(esc).join('　') + '</p>';
+    return h + '<details class="small"><summary style="cursor:pointer">For Mum: what the pictures show</summary><p style="margin:6px 0 0">' + esc(k.what) + ' Drawn by Claude for these lessons.</p></details>';
   }
   function zhCard(zh, en) { return '<p style="font-family:var(--f-zh);font-size:19px;margin:4px 0 4px">' + zh + '</p><p class="small muted" style="margin:0 0 6px">' + en + '</p>'; }
   function txList() {
