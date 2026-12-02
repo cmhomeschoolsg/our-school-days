@@ -9945,205 +9945,6 @@ window.CONTENT = {
 "src": "Verses in the King James Version (public domain). The verse list follows Simply Charlotte Mason’s Scripture Memory Verse Packs 1–12 and Scripture Memory System (simplycharlottemason.com/timesavers/memorysys). New Creation Church verses: the lists in Joseph Prince’s “God’s Promises” (josephprince.org/blog/gods-promises) and the 2026 Theme of the Year (newcreation.org.sg/theme-of-the-year-2026); verses already in the SCM packs are not repeated."
 },
 "loops": {
-"L_rhythm": {
-"name": "Weekly Rhythmic Loop",
-"items": [
-{
-"id": "lr_ex",
-"label": "Exercise",
-"icon": "🤸",
-"mins": 15,
-"open": "links:lr_ex"
-},
-{
-"id": "lr_dance",
-"label": "Dance",
-"icon": "💃",
-"mins": 15,
-"open": "dance"
-},
-{
-"id": "lr_solfa1",
-"label": "Solfa",
-"icon": "🎼",
-"mins": 15,
-"open": "solfa"
-},
-{
-"id": "lr_solfa2",
-"label": "Solfa",
-"icon": "🎼",
-"mins": 15,
-"open": "solfa"
-},
-{
-"id": "lr_tiktok",
-"label": "TikTok dance",
-"icon": "🕺",
-"mins": 15,
-"open": "tiktok"
-}
-]
-},
-"L_sing": {
-"name": "Weekly Singing Loop",
-"items": [
-{
-"id": "ls_folk",
-"label": "Folk song",
-"icon": "🎻",
-"mins": 5,
-"open": "song:folk"
-},
-{
-"id": "ls_hymn",
-"label": "Hymn",
-"icon": "🎶",
-"mins": 5,
-"open": "song:hymn"
-},
-{
-"id": "ls_minge",
-"label": "民歌",
-"icon": "🏮",
-"mins": 5,
-"open": "song:minge"
-},
-{
-"id": "ls_sg",
-"label": "Singapore folk",
-"icon": "🌺",
-"mins": 5,
-"open": "song:sgfolk"
-},
-{
-"id": "ls_modern",
-"label": "Modern song",
-"icon": "🎤",
-"mins": 5,
-"open": "song:modern"
-}
-]
-},
-"L_read": {
-"name": "Weekly Readings Loop",
-"items": [
-{
-"id": "lrd_nature",
-"label": "Nature Lore",
-"icon": "🌿",
-"mins": 15,
-"open": "reading:nature"
-},
-{
-"id": "lrd_geo",
-"label": "Geography Reader",
-"icon": "🗺️",
-"mins": 15,
-"open": "reading:geo"
-}
-]
-},
-"L_creative": {
-"name": "Weekly Creative Loop",
-"items": [
-{
-"id": "lc_draw",
-"label": "Drawing",
-"icon": "✏️",
-"mins": 20,
-"open": "drawing"
-},
-{
-"id": "lc_brush1",
-"label": "Brush Drawing",
-"icon": "🖌️",
-"mins": 20,
-"open": "brush"
-},
-{
-"id": "lc_brush2",
-"label": "Brush Drawing",
-"icon": "🖌️",
-"mins": 20,
-"open": "brush"
-},
-{
-"id": "lc_needle",
-"label": "Needlework",
-"icon": "🧵",
-"mins": 20,
-"open": "needle"
-},
-{
-"id": "lc_craft",
-"label": "Term Craft: Clay modelling",
-"icon": "🏺",
-"mins": 30,
-"open": "clay"
-},
-{
-"id": "lc_sloyd",
-"label": "Sloyd: Paper folding",
-"icon": "📐",
-"mins": 20,
-"open": "sloyd"
-},
-{
-"id": "lc_service",
-"label": "Service: Christmas presents",
-"icon": "🎁",
-"mins": 30,
-"open": "service"
-},
-{
-"id": "lc_music",
-"label": "Composer study",
-"icon": "🎧",
-"mins": 10,
-"open": "music"
-},
-{
-"id": "lc_picture",
-"label": "Artist study",
-"icon": "🖼️",
-"mins": 10,
-"open": "picture"
-},
-{
-"id": "lc_century",
-"label": "Book of Centuries",
-"icon": "📜",
-"mins": 20,
-"open": "century"
-}
-]
-},
-"L_kmom": {
-"name": "Kids Weekly with Mom Loop",
-"items": [
-{
-"id": "lk_malay",
-"label": "Malay language",
-"icon": "🇲🇾",
-"mins": 10,
-"open": "ms"
-},
-{
-"id": "lk_object",
-"label": "Object Lesson",
-"icon": "🔍",
-"mins": 10
-},
-{
-"id": "lk_physgeo",
-"label": "Physical Geography",
-"icon": "🌋",
-"mins": 20,
-"note": "afternoon"
-}
-]
-},
 "L_emath": {
 "name": "Maths · one lesson a day",
 "items": [
@@ -10322,143 +10123,6 @@ window.CONTENT = {
 "mins": 30
 }
 ]
-},
-"L_emom": {
-"name": "Weekly jobs",
-"items": [
-{
-"id": "le_mapq",
-"label": "Geography Map Quiz",
-"icon": "🗺️",
-"mins": 10
-},
-{
-"id": "le_oral",
-"open": "oral:emma",
-"label": "口试练习 · oral practice",
-"icon": "🎤",
-"mins": 25
-},
-{
-"id": "le_listen",
-"open": "listen:emma",
-"label": "听力 · listening",
-"icon": "👂",
-"mins": 15
-}
-]
-},
-"L_emweekly": {
-"name": "Emily Weekly with Mom Loop",
-"items": [
-{
-"id": "lw_fables",
-"open": "book:aesop",
-"label": "Aesop's Fables",
-"icon": "🦊",
-"mins": 15
-},
-{
-"id": "lw_zhfables",
-"open": "book:zh",
-"label": "中国寓言 · Chinese Fables",
-"icon": "🐉",
-"mins": 15,
-"rot": "zh"
-},
-{
-"id": "lw_xgw",
-"open": "book:xgw",
-"label": "小古文 · Short Classical Texts",
-"icon": "📜",
-"mins": 15,
-"rot": "zh"
-},
-{
-"id": "lw_cy",
-"open": "book:cy",
-"label": "成语故事 · Idiom Stories",
-"icon": "🏯",
-"mins": 15,
-"rot": "zh"
-},
-{
-"id": "lw_jr",
-"open": "book:jr",
-"label": "节日故事 · Festival Stories",
-"icon": "🏮",
-"mins": 15,
-"rot": "zh"
-},
-{
-"id": "lw_ssj",
-"open": "book:ssj",
-"label": "搜神记 · Tales of Spirits and Wonders",
-"icon": "🐍",
-"mins": 15,
-"rot": "zh"
-},
-{
-"id": "lw_gs",
-"open": "book:gs",
-"label": "古诗 · Chinese Poems",
-"icon": "🌙",
-"mins": 10,
-"rot": "zh"
-},
-{
-"id": "lw_sh",
-"open": "book:sh",
-"label": "神话故事 · Chinese Myths",
-"icon": "🐲",
-"mins": 15,
-"rot": "zh"
-},
-{
-"id": "lw_tales",
-"open": "book:blue",
-"label": "Tales",
-"icon": "🏰",
-"mins": 15
-},
-{
-"id": "lw_sghist",
-"label": "Singapore History",
-"icon": "🦁",
-"mins": 15
-},
-{
-"id": "lw_brit",
-"open": "book:island",
-"label": "British History",
-"icon": "👑",
-"mins": 15
-},
-{
-"id": "lw_elgeo",
-"open": "book:elgeo",
-"label": "Elementary Geography",
-"icon": "🌏",
-"mins": 15
-},
-{
-"id": "lw_news",
-"open": "news:emily",
-"label": "时事 · news story",
-"icon": "📰",
-"mins": 10
-},
-{
-"id": "lw_sunday",
-"label": "Sunday Reading",
-"icon": "⛪",
-"mins": 15,
-"note": "no narration"
-}
-],
-"rotN": {
-"zh": 5
-}
 },
 "L_erecite": {
 "name": "Weekly Recitation Loop",
@@ -10694,7 +10358,7 @@ window.CONTENT = {
 ]
 },
 "L_ezh": {
-"name": "华文 · one a day",
+"name": "华文 · two a day",
 "items": [
 {
 "id": "ll_cdp1",
@@ -10726,122 +10390,570 @@ window.CONTENT = {
 "label": "时事 · this week's news",
 "icon": "📰",
 "mins": 20
+},
+{
+"id": "le_oral",
+"open": "oral:emma",
+"label": "口试练习 · oral practice",
+"icon": "🎤",
+"mins": 25
+},
+{
+"id": "le_listen",
+"open": "listen:emma",
+"label": "听力 · listening",
+"icon": "👂",
+"mins": 15
+}
+]
+},
+"L_erhythm": {
+"name": "Rhythm",
+"items": [
+{
+"id": "elr_ex",
+"label": "Exercise",
+"icon": "🤸",
+"mins": 15,
+"open": "links:lr_ex"
+},
+{
+"id": "elr_dance",
+"label": "Dance",
+"icon": "💃",
+"mins": 15,
+"open": "dance"
+},
+{
+"id": "elr_solfa1",
+"label": "Solfa",
+"icon": "🎼",
+"mins": 15,
+"open": "solfa"
+},
+{
+"id": "elr_solfa2",
+"label": "Solfa",
+"icon": "🎼",
+"mins": 15,
+"open": "solfa"
+},
+{
+"id": "elr_tiktok",
+"label": "TikTok dance",
+"icon": "🕺",
+"mins": 15,
+"open": "tiktok"
+}
+]
+},
+"L_esing": {
+"name": "Singing",
+"items": [
+{
+"id": "els_folk",
+"label": "Folk song",
+"icon": "🎻",
+"mins": 5,
+"open": "song:folk"
+},
+{
+"id": "els_hymn",
+"label": "Hymn",
+"icon": "🎶",
+"mins": 5,
+"open": "song:hymn"
+},
+{
+"id": "els_minge",
+"label": "民歌",
+"icon": "🏮",
+"mins": 5,
+"open": "song:minge"
+},
+{
+"id": "els_sg",
+"label": "Singapore folk",
+"icon": "🌺",
+"mins": 5,
+"open": "song:sgfolk"
+},
+{
+"id": "els_modern",
+"label": "Modern song",
+"icon": "🎤",
+"mins": 5,
+"open": "song:modern"
+}
+]
+},
+"L_ecreative": {
+"name": "Creative · two a day",
+"items": [
+{
+"id": "elc_draw",
+"label": "Drawing",
+"icon": "✏️",
+"mins": 20,
+"open": "drawing"
+},
+{
+"id": "elc_brush1",
+"label": "Brush Drawing",
+"icon": "🖌️",
+"mins": 20,
+"open": "brush"
+},
+{
+"id": "elc_brush2",
+"label": "Brush Drawing",
+"icon": "🖌️",
+"mins": 20,
+"open": "brush"
+},
+{
+"id": "elc_needle",
+"label": "Needlework",
+"icon": "🧵",
+"mins": 20,
+"open": "needle"
+},
+{
+"id": "elc_craft",
+"label": "Term Craft: Clay modelling",
+"icon": "🏺",
+"mins": 30,
+"open": "clay"
+},
+{
+"id": "elc_sloyd",
+"label": "Sloyd: Paper folding",
+"icon": "📐",
+"mins": 20,
+"open": "sloyd"
+},
+{
+"id": "elc_service",
+"label": "Service: Christmas presents",
+"icon": "🎁",
+"mins": 30,
+"open": "service"
+},
+{
+"id": "elc_music",
+"label": "Composer study",
+"icon": "🎧",
+"mins": 10,
+"open": "music"
+},
+{
+"id": "elc_picture",
+"label": "Artist study",
+"icon": "🖼️",
+"mins": 10,
+"open": "picture"
+},
+{
+"id": "elc_century",
+"label": "Book of Centuries",
+"icon": "📜",
+"mins": 20,
+"open": "century"
+}
+]
+},
+"L_eextra": {
+"name": "Malay, object lesson, physical geography · one a day",
+"items": [
+{
+"id": "elk_malay",
+"label": "Malay language",
+"icon": "🇲🇾",
+"mins": 10,
+"open": "ms"
+},
+{
+"id": "elk_object",
+"label": "Object Lesson",
+"icon": "🔍",
+"mins": 10
+},
+{
+"id": "elk_physgeo",
+"label": "Physical Geography",
+"icon": "🌋",
+"mins": 20
+}
+]
+},
+"L_mrhythm": {
+"name": "Rhythm",
+"items": [
+{
+"id": "mlr_ex",
+"label": "Exercise",
+"icon": "🤸",
+"mins": 15,
+"open": "links:lr_ex"
+},
+{
+"id": "mlr_dance",
+"label": "Dance",
+"icon": "💃",
+"mins": 15,
+"open": "dance"
+},
+{
+"id": "mlr_solfa1",
+"label": "Solfa",
+"icon": "🎼",
+"mins": 15,
+"open": "solfa"
+},
+{
+"id": "mlr_solfa2",
+"label": "Solfa",
+"icon": "🎼",
+"mins": 15,
+"open": "solfa"
+},
+{
+"id": "mlr_tiktok",
+"label": "TikTok dance",
+"icon": "🕺",
+"mins": 15,
+"open": "tiktok"
+}
+]
+},
+"L_msing": {
+"name": "Singing",
+"items": [
+{
+"id": "mls_folk",
+"label": "Folk song",
+"icon": "🎻",
+"mins": 5,
+"open": "song:folk"
+},
+{
+"id": "mls_hymn",
+"label": "Hymn",
+"icon": "🎶",
+"mins": 5,
+"open": "song:hymn"
+},
+{
+"id": "mls_minge",
+"label": "民歌",
+"icon": "🏮",
+"mins": 5,
+"open": "song:minge"
+},
+{
+"id": "mls_sg",
+"label": "Singapore folk",
+"icon": "🌺",
+"mins": 5,
+"open": "song:sgfolk"
+},
+{
+"id": "mls_modern",
+"label": "Modern song",
+"icon": "🎤",
+"mins": 5,
+"open": "song:modern"
+}
+]
+},
+"L_mcreative": {
+"name": "Creative · two a day",
+"items": [
+{
+"id": "mlc_draw",
+"label": "Drawing",
+"icon": "✏️",
+"mins": 20,
+"open": "drawing"
+},
+{
+"id": "mlc_brush1",
+"label": "Brush Drawing",
+"icon": "🖌️",
+"mins": 20,
+"open": "brush"
+},
+{
+"id": "mlc_brush2",
+"label": "Brush Drawing",
+"icon": "🖌️",
+"mins": 20,
+"open": "brush"
+},
+{
+"id": "mlc_needle",
+"label": "Needlework",
+"icon": "🧵",
+"mins": 20,
+"open": "needle"
+},
+{
+"id": "mlc_craft",
+"label": "Term Craft: Clay modelling",
+"icon": "🏺",
+"mins": 30,
+"open": "clay"
+},
+{
+"id": "mlc_sloyd",
+"label": "Sloyd: Paper folding",
+"icon": "📐",
+"mins": 20,
+"open": "sloyd"
+},
+{
+"id": "mlc_service",
+"label": "Service: Christmas presents",
+"icon": "🎁",
+"mins": 30,
+"open": "service"
+},
+{
+"id": "mlc_music",
+"label": "Composer study",
+"icon": "🎧",
+"mins": 10,
+"open": "music"
+},
+{
+"id": "mlc_picture",
+"label": "Artist study",
+"icon": "🖼️",
+"mins": 10,
+"open": "picture"
+},
+{
+"id": "mlc_century",
+"label": "Book of Centuries",
+"icon": "📜",
+"mins": 20,
+"open": "century"
+}
+]
+},
+"L_mextra": {
+"name": "Malay, object lesson, physical geography · one a day",
+"items": [
+{
+"id": "mlk_malay",
+"label": "Malay language",
+"icon": "🇲🇾",
+"mins": 10,
+"open": "ms"
+},
+{
+"id": "mlk_object",
+"label": "Object Lesson",
+"icon": "🔍",
+"mins": 10
+},
+{
+"id": "mlk_physgeo",
+"label": "Physical Geography",
+"icon": "🌋",
+"mins": 20
+}
+]
+},
+"L_mzhstory": {
+"name": "中文故事 · one a day",
+"items": [
+{
+"id": "lw_zhfables",
+"open": "book:zh",
+"label": "中国寓言 · Chinese Fables",
+"icon": "🐉",
+"mins": 15,
+"rot": "zh"
+},
+{
+"id": "lw_xgw",
+"open": "book:xgw",
+"label": "小古文 · Short Classical Texts",
+"icon": "📜",
+"mins": 15,
+"rot": "zh"
+},
+{
+"id": "lw_cy",
+"open": "book:cy",
+"label": "成语故事 · Idiom Stories",
+"icon": "🏯",
+"mins": 15,
+"rot": "zh"
+},
+{
+"id": "lw_jr",
+"open": "book:jr",
+"label": "节日故事 · Festival Stories",
+"icon": "🏮",
+"mins": 15,
+"rot": "zh"
+},
+{
+"id": "lw_ssj",
+"open": "book:ssj",
+"label": "搜神记 · Tales of Spirits and Wonders",
+"icon": "🐍",
+"mins": 15,
+"rot": "zh"
+},
+{
+"id": "lw_gs",
+"open": "book:gs",
+"label": "古诗 · Chinese Poems",
+"icon": "🌙",
+"mins": 10,
+"rot": "zh"
+},
+{
+"id": "lw_sh",
+"open": "book:sh",
+"label": "神话故事 · Chinese Myths",
+"icon": "🐲",
+"mins": 15,
+"rot": "zh"
+},
+{
+"id": "lw_news",
+"open": "news:emily",
+"label": "时事 · news story",
+"icon": "📰",
+"mins": 10
+}
+],
+"rotN": {
+"zh": 4
+}
+},
+"L_mnarr": {
+"name": "Narration · two a day",
+"items": [
+{
+"id": "lw_fables",
+"open": "book:aesop",
+"label": "Aesop's Fables",
+"icon": "🦊",
+"mins": 15
+},
+{
+"id": "lw_tales",
+"open": "book:blue",
+"label": "Tales",
+"icon": "🏰",
+"mins": 15
+},
+{
+"id": "lw_sghist",
+"label": "Singapore History",
+"icon": "🦁",
+"mins": 15
+},
+{
+"id": "lw_brit",
+"open": "book:island",
+"label": "British History",
+"icon": "👑",
+"mins": 15
+},
+{
+"id": "lw_elgeo",
+"open": "book:elgeo",
+"label": "Elementary Geography",
+"icon": "🌏",
+"mins": 15
+},
+{
+"id": "lw_sunday",
+"label": "Sunday Reading",
+"icon": "⛪",
+"mins": 15,
+"note": "no narration"
+},
+{
+"id": "mlrd_nature",
+"label": "Nature Lore",
+"icon": "🌿",
+"mins": 15,
+"open": "reading:nature"
+},
+{
+"id": "mlrd_geo",
+"label": "Geography Reader",
+"icon": "🗺️",
+"mins": 15,
+"open": "reading:geo"
 }
 ]
 }
 },
 "lists": {
-"together": {
-"name": "Together",
-"who": "together",
+"emma": {
+"name": "Emma",
+"who": "emma",
 "sections": [
 {
-"name": "Kids Daily Together",
+"name": "Morning",
 "items": [
 {
-"id": "t_stretch",
+"id": "e_stretch",
 "label": "Stretching",
 "icon": "🧘",
 "mins": 5,
 "open": "stretch"
 },
 {
-"id": "t_p_rhythm",
-"pick": "L_rhythm",
+"id": "e_p_rhythm",
+"pick": "L_erhythm",
 "n": 1,
-"label": "Rhythmic Loop",
+"label": "Rhythm",
 "icon": "🥁",
 "mins": 15
 },
 {
-"id": "t_p_sing",
-"pick": "L_sing",
+"id": "e_p_sing",
+"pick": "L_esing",
 "n": 1,
-"label": "Singing Loop",
+"label": "Singing",
 "icon": "🎵",
 "mins": 5
 },
 {
-"id": "t_verse",
+"id": "e_verse",
 "label": "Memory Verse",
 "icon": "📖",
 "mins": 5,
 "open": "verses"
 },
 {
-"id": "t_poetry",
-"label": "Poetry",
-"icon": "🪶",
-"mins": 5,
-"open": "poem:together"
-},
-{
-"id": "t_p_read",
-"pick": "L_read",
-"n": 1,
-"label": "Readings Loop",
-"icon": "📚",
-"mins": 15
-},
-{
-"id": "t_p_creative",
-"pick": "L_creative",
-"n": 2,
-"label": "Creative Loop · two a day",
-"icon": "🎨",
-"note": "afternoon"
-}
-]
-},
-{
-"name": "Kids Daily with Mom",
-"items": [
-{
-"id": "t_bible",
+"id": "e_bible",
 "label": "Bible",
 "icon": "✝️",
 "mins": 20,
 "open": "bible"
 },
 {
-"id": "t_tangshi",
-"label": "唐诗",
-"icon": "🖋️",
-"mins": 5,
-"open": "chinese"
-},
-{
-"id": "t_p_kmom",
-"pick": "L_kmom",
-"n": 1,
-"label": "Weekly with Mom Loop",
-"icon": "🤲"
-}
-]
-}
-],
-"loops": [
-"L_rhythm",
-"L_sing",
-"L_read",
-"L_creative",
-"L_kmom"
-]
-},
-"emma": {
-"name": "Emma",
-"who": "emma",
-"sections": [
-{
-"name": "Emma Daily",
-"items": [
-{
 "id": "e_poetry",
 "label": "Poetry",
 "icon": "🪶",
 "mins": 5,
 "open": "poem:emma"
+}
+]
 },
+{
+"name": "Lessons",
+"items": [
 {
 "id": "e_p_recite",
 "pick": "L_erecite",
@@ -10875,14 +10987,6 @@ window.CONTENT = {
 "open": "zi:emma"
 },
 {
-"id": "e_zhstory",
-"pick": "L_ezhstory",
-"n": 1,
-"label": "中文故事 · read a story yourself",
-"icon": "📜",
-"mins": 10
-},
-{
 "id": "e_p_math",
 "pick": "L_emath",
 "n": 1,
@@ -10910,7 +11014,7 @@ window.CONTENT = {
 "icon": "字",
 "label": "华文",
 "pick": "L_ezh",
-"n": 1,
+"n": 2,
 "mins": 15
 },
 {
@@ -10921,30 +11025,19 @@ window.CONTENT = {
 "icon": "💬"
 },
 {
+"id": "e_zhstory",
+"pick": "L_ezhstory",
+"n": 1,
+"label": "中文故事 · read a story yourself",
+"icon": "📜",
+"mins": 10
+},
+{
 "id": "e_aloud",
 "icon": "🔊",
 "label": "Read aloud",
 "open": "aloud:emma",
 "mins": 10
-},
-{
-"id": "e_creading",
-"label": "Chinese Reading Lesson",
-"icon": "📕",
-"mins": 20
-},
-{
-"id": "e_clit",
-"label": "Chinese Literature",
-"icon": "📗",
-"mins": 20
-},
-{
-"id": "e_p_mom",
-"pick": "L_emom",
-"n": 1,
-"label": "Weekly jobs",
-"icon": "🗓️"
 },
 {
 "id": "e_reading",
@@ -10954,40 +11047,59 @@ window.CONTENT = {
 "open": "rd:emma",
 "opt": true,
 "note": "optional"
+}
+]
+},
+{
+"name": "Afternoon",
+"items": [
+{
+"id": "e_p_creative",
+"pick": "L_ecreative",
+"n": 2,
+"label": "Creative",
+"icon": "🎨"
+},
+{
+"id": "e_p_extra",
+"pick": "L_eextra",
+"n": 1,
+"label": "Malay / Object lesson / Physical geography",
+"icon": "🌋"
 },
 {
 "id": "e_piano",
 "label": "Piano",
 "icon": "🎹",
-"mins": 30,
-"note": "afternoon"
+"mins": 30
+}
+]
 },
+{
+"name": "Evening",
+"items": [
 {
 "id": "e_evening",
-"label": "Evening Reading",
+"label": "Evening reading",
 "icon": "🌙",
 "mins": 15,
-"note": "The Lion, the Witch and the Wardrobe · no narration"
-},
-{
-"id": "e_cevening",
-"label": "Chinese evening reading",
-"icon": "🌙",
-"mins": 15,
-"note": "宝莲灯 · no narration"
+"note": "The Lion, the Witch and the Wardrobe · 宝莲灯 · no narration"
 }
 ]
 }
 ],
 "loops": [
+"L_erhythm",
+"L_esing",
 "L_erecite",
 "L_ecrecite",
-"L_ezhstory",
 "L_emath",
 "L_eeng",
 "L_ezh",
 "L_enarr",
-"L_emom"
+"L_ezhstory",
+"L_ecreative",
+"L_eextra"
 ]
 },
 "emily": {
@@ -10995,7 +11107,63 @@ window.CONTENT = {
 "who": "emily",
 "sections": [
 {
-"name": "Emily Daily Independent",
+"name": "Morning",
+"items": [
+{
+"id": "m_stretch",
+"label": "Stretching",
+"icon": "🧘",
+"mins": 5,
+"open": "stretch"
+},
+{
+"id": "m_p_rhythm",
+"pick": "L_mrhythm",
+"n": 1,
+"label": "Rhythm",
+"icon": "🥁",
+"mins": 15
+},
+{
+"id": "m_p_sing",
+"pick": "L_msing",
+"n": 1,
+"label": "Singing",
+"icon": "🎵",
+"mins": 5
+},
+{
+"id": "m_verse",
+"label": "Memory Verse",
+"icon": "📖",
+"mins": 5,
+"open": "verses"
+},
+{
+"id": "m_bible",
+"label": "Bible",
+"icon": "✝️",
+"mins": 20,
+"open": "bible"
+},
+{
+"id": "m_poetry",
+"label": "Poetry",
+"icon": "🪶",
+"mins": 5,
+"open": "poem:emily"
+},
+{
+"id": "m_cpoetry",
+"label": "Chinese poetry",
+"icon": "🖋️",
+"mins": 5,
+"open": "chinese"
+}
+]
+},
+{
+"name": "Lessons",
 "items": [
 {
 "id": "m_copy",
@@ -11018,39 +11186,18 @@ window.CONTENT = {
 "open": "zi:emily"
 },
 {
+"id": "m_math",
+"label": "Math",
+"icon": "🔢",
+"mins": 20,
+"open": "num:emily"
+},
+{
 "id": "m_mathp",
 "label": "Math practice",
 "icon": "🔢",
 "mins": 5,
 "open": "numq:emily"
-},
-{
-"id": "m_piano",
-"label": "Piano",
-"icon": "🎹",
-"mins": 20,
-"note": "afternoon"
-}
-]
-},
-{
-"name": "Emily Daily with Mom",
-"items": [
-{
-"id": "m_p_recite",
-"pick": "L_mrecite",
-"n": 1,
-"label": "Recitation Loop",
-"icon": "🗣️",
-"mins": 10,
-"row": "recite"
-},
-{
-"id": "m_poetry",
-"label": "Poetry",
-"icon": "🪶",
-"mins": 5,
-"open": "poem:emily"
 },
 {
 "id": "m_reading",
@@ -11060,30 +11207,13 @@ window.CONTENT = {
 "open": "rd"
 },
 {
-"id": "m_math",
-"label": "Math",
-"icon": "🔢",
-"mins": 20,
-"open": "num:emily"
-},
-{
-"id": "m_creading",
-"label": "Chinese reading lessons",
-"icon": "📕",
-"mins": 20
-},
-{
-"id": "m_clit",
-"label": "Chinese literature",
-"icon": "📗",
-"mins": 20
-},
-{
-"id": "m_cpoetry",
-"label": "Chinese poetry",
-"icon": "🖋️",
-"mins": 5,
-"open": "chinese"
+"id": "m_p_recite",
+"pick": "L_mrecite",
+"n": 1,
+"label": "Recitation Loop",
+"icon": "🗣️",
+"mins": 10,
+"row": "recite"
 },
 {
 "id": "m_p_crecite",
@@ -11095,34 +11225,70 @@ window.CONTENT = {
 "row": "recite"
 },
 {
-"id": "m_evening",
-"label": "Evening Reading",
-"icon": "🌙",
-"mins": 15,
-"note": "The Lion, the Witch and the Wardrobe · no narration"
-},
-{
-"id": "m_cevening",
-"label": "Chinese evening reading",
-"icon": "🌙",
-"mins": 15,
-"note": "宝莲灯 · no narration"
-},
-{
-"id": "m_p_weekly",
-"pick": "L_emweekly",
+"id": "m_p_zhstory",
+"pick": "L_mzhstory",
 "n": 1,
-"label": "Weekly with Mom Loop",
-"icon": "🤲",
+"label": "中文故事",
+"icon": "🏮",
 "mins": 15
+},
+{
+"id": "m_p_narr",
+"pick": "L_mnarr",
+"n": 2,
+"label": "Narration",
+"icon": "🗣️",
+"mins": 15
+}
+]
+},
+{
+"name": "Afternoon",
+"items": [
+{
+"id": "m_p_creative",
+"pick": "L_mcreative",
+"n": 2,
+"label": "Creative",
+"icon": "🎨"
+},
+{
+"id": "m_p_extra",
+"pick": "L_mextra",
+"n": 1,
+"label": "Malay / Object lesson / Physical geography",
+"icon": "🌋"
+},
+{
+"id": "m_piano",
+"label": "Piano",
+"icon": "🎹",
+"mins": 20
+}
+]
+},
+{
+"name": "Evening",
+"items": [
+{
+"id": "m_evening",
+"label": "Evening reading",
+"icon": "🌙",
+"mins": 15,
+"note": "The Lion, the Witch and the Wardrobe · 宝莲灯 · no narration"
 }
 ]
 }
 ],
 "loops": [
+"L_mrhythm",
+"L_msing",
 "L_mrecite",
 "L_mcrecite",
-"L_emweekly"
+"L_mzhstory",
+"L_mnarr",
+"L_mcreative",
+"L_mextra"
 ]
 }
 },
