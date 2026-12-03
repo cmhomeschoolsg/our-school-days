@@ -123,7 +123,7 @@ FIXES = [
  ('Columbus blah. was trying to reach by go- CALCUEWA ing the other way', 'Columbus was trying to reach by going the other way'),
  ('EUROPA +o People', 'People'), ('on other i| 4 it islands', 'on other islands'), ('At- Jantic', 'Atlantic'), ('Kobh-inoor', 'Koh-i-noor'),
  ('Epis copalians', 'Episcopalians'), ('Pearl]?', 'Pearl?'), ('on warm. moonlight snights sing', 'on warm moonlight nights sing'),
- ('I saw;\\ strange', 'I saw strange'), ('H{AvE', 'Have'),
+ ('I saw;\\ strange', 'I saw strange'), ('H{AvE', 'Have'), ('sounded “‘ismus.”', 'sounded “ismus.”'), ('children had beer playing', 'children had been playing'),
  # Tale 59 opens with lines printed downwards, Chinese fashion, which the scan could not read; read off the page picture
  ('we do. Their first name comes after their last', 'Cups and saucers, plates and platters we call “china” because they were first made in China. But China doesn’t call itself “China.” It calls itself “The Flowery Land,” which is much prettier but not very true. China is on the opposite side of the World from us and its people do many things opposite from the way we do. Their first name comes after their last'),
  ('are two names printed in large letters across my map', 'N-A-M-E-R-I-C-A and S-A-M-E-R-I-C-A are two names printed in large letters across my map'), ('[I will', 'I will'), ('drinix its', 'drink its'),
