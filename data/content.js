@@ -11207,17 +11207,10 @@ window.CONTENT = {
 },
 {
 "id": "m_math",
-"label": "Math",
+"label": "Maths · Beauty & Truth",
 "icon": "🔢",
-"mins": 20,
-"open": "num:emily"
-},
-{
-"id": "m_mathp",
-"label": "Math practice",
-"icon": "🔢",
-"mins": 5,
-"open": "numq:emily"
+"mins": 25,
+"open": "btm:emily"
 },
 {
 "id": "m_reading",

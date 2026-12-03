@@ -2833,7 +2833,7 @@
     body += calCardHTML() + pyCard();
     body += ubCardHTML();
     body += '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';
-    body += '<div class="card"><h3>Maths, Beauty & Truth way (trial)</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guide (Arithmetic, Year 1), one card at a time: she thinks first, then answers and checks. Kept apart from everything else so you can compare.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btm:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btm:emma">Emma</button></div></div>';
+    body += '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guide (Arithmetic, Year 1), one card at a time: she thinks first, then answers and checks. This is now Emily’s Maths in her list.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btm:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btm:emma">Emma</button></div></div>';
     body += '<div class="card"><h3>School days</h3><p class="small muted" style="margin:0 0 8px">' + (synced ? 'All signed-in devices share one count of school days. ' : 'Each tablet keeps its own count of school days. ') + (d ? 'Now on Day ' + d.n + ', Week ' + d.w + '.' : '') + '</p><div class="btns">' +
       '<button class="btn ghost small" data-act="newweek">' + (S.forceNewWeek ? '✓ Next day starts a new week' : 'Start a new week from the next day') + '</button>' +
       (d ? '<button class="btn ghost small" data-act="undoday">Remove Day ' + d.n + '</button>' : '') + '</div><p id="undo-note" class="small" style="margin:6px 0 0"></p></div>';
@@ -5086,7 +5086,7 @@
 
   function confirmReplace(w) { if (ui.scmRep === w) { ui.scmRep = null; return true; } ui.scmRep = w; toast('There is already a card there. Tap Put it in again to replace it.'); return false; }
 
-  window.SDapp = { S: function () { return S; }, save: function () { save(); }, refresh: function (top) { refreshSheet(top); }, esc: esc, today: today, toast: function (m) { toast(m); } };
+  window.SDapp = { S: function () { return S; }, save: function () { save(); }, refresh: function (top) { refreshSheet(top); }, esc: esc, today: today, toast: function (m) { toast(m); }, tick: function (id) { var d = cur(); if (id && d && !doneToday(id)) addToday(id); else save(); } };
   function handle(e) {
     var el = e.target.closest('[data-act]'); if (!el) return;
     var act = el.getAttribute('data-act'), v = el.getAttribute('data-v');
