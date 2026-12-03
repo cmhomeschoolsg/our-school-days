@@ -169,7 +169,7 @@ def build(body, titles, protect=(), ocrfix=True, wordfix=None, phrasefix=None, f
         if re.fullmatch(r'[a-z]+[;,.]', text.strip()) and items and items[-1][0] in ('p', 'verse') and items[-1][1].rstrip().endswith('-'):
             items[-1] = (items[-1][0], items[-1][1].rstrip()[:-1] + text.strip()); i += 1; continue
         real_sentence = len(text.split()) >= 5 and re.search(r'[,;.!?:]$', text.strip()) and known_ratio(text) >= 0.5
-        if not real_sentence and (known_ratio(text) < ((0.4 if names else 0.8) if len(text.split()) < 10 else (0.4 if names else 0.6)) or (len(text.split()) < 3 and not re.search(r'[.!?,;:]$', text))):
+        if not real_sentence and (known_ratio(text) < ((0.4 if names else 0.8) if len(text.split()) < 10 else (0.4 if names else 0.6)) or (len(text.split()) < 3 and not re.search(r'[.!?,;:][”’"]?$', text) and not (names and known_ratio(text) == 1.0))):
             DROPPED.append(text); i += 1; continue           # map labels, picture noise
         def starts_up(l): return bool(re.match(r'^[“‘"(]?[A-Z]', l.strip()))
         up = sum(starts_up(x) for x in lines) / len(lines)
