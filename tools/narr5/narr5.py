@@ -295,8 +295,9 @@ books = {
     'buckleyE': {'label': 'Nature Lore', 'book': 'Plant Life in Field and Garden', 'author': 'Arabella B. Buckley', 'unit': 'lesson', 'who': 'emma',
                  'source': 'Plant Life in Field and Garden by Arabella B. Buckley (Eyes and No Eyes, Book III; Cassell & Company), complete. Text from the Internet Archive scan (item “plantlifeinfield0000arab”), with the scanning mistakes put right against the page pictures. The coloured pictures and their labels are not in the app.',
                  'items': json.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'buckley.json')))},
-    'sejarahE': own('Singapore History', 'The Genealogy of Kings (Sulalat al-Salatin)', 'Tun Seri Lanang, translated by Muhammad Haji Salleh', [],
-                    'Read from your own copy. Mark the page where you stop.'),
+    'sejarahE': {'label': 'Singapore History', 'book': 'Malay Annals (Sejarah Melayu · The Genealogy of Kings)', 'author': 'Tun Seri Lanang, translated by John Leyden', 'unit': 'reading', 'who': 'emma',
+                 'source': 'Malay Annals, translated from the Malay language by the late Dr. John Leyden, with an introduction by Sir Thomas Stamford Raffles (London, 1821), complete. Text from the Internet Archive scans of the 1821 book, checked word by word against four different scans to put the scanning mistakes right. Leyden spells the Malay names in the old British way (Malaca for Melaka, Singhapura for Singapura). The book’s long stories are split into readings of about 1,500 words. Pick where you are and tick as you go.',
+                 'items': json.load(open(__import__('os').path.join(__import__('os').path.dirname(__file__), 'leyden.json')))},
     'epsteinE': own('Science Special Study', 'The First Book of Electricity', 'Sam and Beryl Epstein', [],
                     'Read from your own copy, with Sabbath Mood’s electricity lessons. Mark the page where you stop.'),
 }
