@@ -46,7 +46,7 @@ def ocr_word(w, protect=()):
     _fixcache[w] = out
     return out
 
-def build(body, titles, protect=(), ocrfix=True, wordfix=None, phrasefix=None, fix=None, sec_re=None, min_words=30, verse=True):
+def build(body, titles, protect=(), ocrfix=True, wordfix=None, phrasefix=None, fix=None, sec_re=None, min_words=30, verse=True, names=False, notes=True):
     _cnt = {}
     for _l in body:
         for _w in re.findall(r"[A-Za-z]+", _l): _cnt[_w.lower()] = _cnt.get(_w.lower(), 0) + 1
@@ -58,16 +58,16 @@ def build(body, titles, protect=(), ocrfix=True, wordfix=None, phrasefix=None, f
         if not t: return True
         words = re.findall(r"[A-Za-z]+", t)
         if len(t) > 12 and words:
-            good = sum(1 for w in words if real(w))
+            good = sum(1 for w in words if real(w) or (names and len(w) > 2 and _cnt.get(w.lower(), 0) >= 3))
             if good / len(words) < 0.55: return False
         return True
     def tidy(l):
         m = re.match(r'^\s*[t*+†:1-9‘\x27]\s*((?:From|Translated|All|See)\b.*)$', l)
-        if m: return '§NOTE§' + re.sub(r'[\s:;.]+$', '.', m.group(1).strip())
+        if m and notes: return '§NOTE§' + re.sub(r'[\s:;.]+$', '.', m.group(1).strip())
         l = re.sub(r'[\s_|~•*¢]+$', '', l); l = re.sub(r'^[\s_|~•*]+', '', l)
         l = re.sub(r'(\w)[-—]+[\s_.:—-]*$', r'\1-', l)          # "larg-—", "sym-.", "in-_" -> one hyphen
         return l
-    body = [tidy(l) for l in body if (line_ok(l) or re.match(r'^\s*[t*+†:1-9‘\x27]\s*(From|Translated|All|See)\b', l))]
+    body = [tidy(l) for l in body if (line_ok(l) or (notes and re.match(r'^\s*[t*+†:1-9‘\x27]\s*(From|Translated|All|See)\b', l)))]
     # a footnote line ends its page: move it to a line of its own, kept as a note
 
     # ---- 2. chunks separated by blank lines; remember how many blank lines came before each
@@ -92,7 +92,7 @@ def build(body, titles, protect=(), ocrfix=True, wordfix=None, phrasefix=None, f
     def known_ratio(t):
         words = re.findall(r"[A-Za-z]+", t)
         if not words: return 0.0
-        return sum(1 for w in words if real(w)) / len(words)
+        return sum(1 for w in words if real(w) or (len(w) > 2 and _cnt.get(w.lower(), 0) >= 3)) / len(words)
 
     nb = []; k = 0
     while k < len(body):
@@ -169,7 +169,7 @@ def build(body, titles, protect=(), ocrfix=True, wordfix=None, phrasefix=None, f
         if re.fullmatch(r'[a-z]+[;,.]', text.strip()) and items and items[-1][0] in ('p', 'verse') and items[-1][1].rstrip().endswith('-'):
             items[-1] = (items[-1][0], items[-1][1].rstrip()[:-1] + text.strip()); i += 1; continue
         real_sentence = len(text.split()) >= 5 and re.search(r'[,;.!?:]$', text.strip()) and known_ratio(text) >= 0.5
-        if not real_sentence and (known_ratio(text) < (0.8 if len(text.split()) < 10 else 0.6) or (len(text.split()) < 3 and not re.search(r'[.!?,;:]$', text))):
+        if not real_sentence and (known_ratio(text) < ((0.4 if names else 0.8) if len(text.split()) < 10 else (0.4 if names else 0.6)) or (len(text.split()) < 3 and not re.search(r'[.!?,;:]$', text))):
             DROPPED.append(text); i += 1; continue           # map labels, picture noise
         def starts_up(l): return bool(re.match(r'^[“‘"(]?[A-Z]', l.strip()))
         up = sum(starts_up(x) for x in lines) / len(lines)
