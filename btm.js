@@ -466,7 +466,7 @@
   function openPages(P) { U.pages = P; if (P.list) loadPages(P); refresh(true); }
   function sheet(who) {
     if (who && who !== U.who) { U = { who: who, view: 'home', t: 0, w: 0, d: 0, ci: 0, cs: {}, pages: null }; }
-    var title = 'Maths, Beauty & Truth way (trial)';
+    var title = 'Maths, Beauty & Truth way';
     if (!G) return { title: title, who: U.who, body: lockView() };
     seed();
     var body;
@@ -520,7 +520,7 @@
       case 'bt-matopen': case 'bt-bclear': case 'bt-munsel': case 'bt-mbreak': case 'bt-mup': case 'bt-bcheck': case 'bt-bshow': if (c) matAct(a, v, c, s); break;
       case 'bt-next': go(U.ci + 1); break;
       case 'bt-prev': go(U.ci - 1); break;
-      case 'bt-finish': rec().done[dayKey(U.t, U.w, U.d)] = A().today(); A().save(); U.view = 'week'; A().toast('Lesson done ✓'); refresh(true); break;
+      case 'bt-finish': rec().done[dayKey(U.t, U.w, U.d)] = A().today(); if (A().tick && U.who === 'emily') A().tick('m_math'); else A().save(); U.view = 'week'; A().toast('Lesson done ✓'); refresh(true); break;
       case 'bt-open': openPages(BTNQ[+v]); break;
       case 'bt-pin': U.pin = pinOf(curDay()) === v ? '' : v; refresh(); break;
       case 'bt-resume': U.pin = null; var P = rec().pos; U.t = P.t; U.w = P.w; U.d = P.d; U.ci = P.ci; U.cs = {}; U.view = 'day'; refresh(true); break;
