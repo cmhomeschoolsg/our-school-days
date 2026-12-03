@@ -282,10 +282,12 @@
   function dayExtras(d) {
     var h = '';
     if (d.rdoc) h += pbtn('📖 Lesson pages', { doc: 'rl', list: d.rdoc, title: 'Rounding Lessons packet (2026 edition).' });
-    (d.print || []).forEach(function (p) { h += pbtn('🖨 ' + esc(p.title), { doc: p.doc || 'print', list: p.pages, title: 'Printable: ' + p.title + '. Print it from your printables file, or let her use it on screen.' }); if (p.key && p.key.length) h += pbtn('🔑 Answer key', { doc: p.kdoc || 'key', list: p.key, title: 'Answer key (for Mum): ' + p.title }); });
+    (d.print || []).forEach(function (p) { h += pbtn('🖨 ' + esc(p.title), { doc: p.doc || 'print', list: p.pages, title: p.title + '. Write on it here with the pens.' }); h += '<button class="btn ghost small" data-act="bt-pin" data-v="' + esc(p.pages.join(',')) + '">' + (pinOf(d) === p.pages.join(',') ? '📌 Take it away from the lesson' : '📌 Keep it under the lesson') + '</button>'; if (p.key && p.key.length) h += pbtn('🔑 Answer key', { doc: p.kdoc || 'key', list: p.key, title: 'Answer key (for Mum): ' + p.title }); });
     if (d.links) h += pbtn('🔗 Links', { links: d.links, title: 'Links in this lesson (videos and readings).' });
     return h ? '<div class="btns bt-extras">' + h + '</div>' : '';
   }
+  // the day's printable sits under the lesson unless Mum takes it away
+  function pinOf(d) { return U.pin != null ? U.pin : (d.print && d.print[0] ? d.print[0].pages.join(',') : ''); }
   function stepAt(cards, i) { for (var j = i; j >= 0; j--) if (cards[j].step) return cards[j].step; return 0; }
   function dayView() {
     var W = curWeek(), d = curDay(), cards = d.cards, c = cards[U.ci];
@@ -296,6 +298,8 @@
     h += '<div class="bt-page"><div class="kicker">Term ' + W.term + ' · Week ' + W.week + ' · Day ' + (U.d + 1) + ' · ' + esc(d.title) + (sn ? ' · Step ' + sn : '') + '</div>' + card(c, U.ci) + '</div>';
     var last = U.ci === cards.length - 1;
     h += '<div class="bt-nav"><button class="btn ghost" data-act="bt-prev"' + (U.ci ? '' : ' disabled') + '>‹ Back</button>' + (last ? '<button class="btn" data-act="bt-finish">Finish</button>' : '<button class="btn" data-act="bt-next">Next ›</button>') + '</div>';
+    var pk = pinOf(d), pin = pk && (d.print || []).filter(function (p) { return p.pages.join(',') === pk; })[0];
+    if (pin) { h += '<div class="bt-inkwrap bt-pinned"><p class="kicker">' + esc(pin.title) + '</p>' + inkPages(pin.doc || 'print', pin.pages) + '</div>'; loadPages({ doc: pin.doc || 'print', list: pin.pages }); }
     return h;
   }
   function notesHTML(notes) { return notes.map(function (n) { return n[0] === 'h' ? '<h4 style="margin:12px 0 4px">' + esc(n[1]) + '</h4>' : '<p style="margin:0 0 8px">' + esc(n[1]) + '</p>'; }).join(''); }
@@ -353,10 +357,109 @@
       getBin(pfile(P.doc, n)).then(dec).then(function (b) { PG[k] = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); var im = document.querySelector('img[data-pg="' + k + '"]'); if (im) { im.style.visibility = ''; im.src = PG[k]; } });
     });
   }
+  // ---------- writing on the printables ----------
+  // Each printable page keeps a list of steps: ['d', colour, size, x, y, x, y…] is a line, ['c'] is "clear the page".
+  // Undo takes off the last step, so a cleared page can always be brought back.
+  var INKC = [['Pencil', '#3b3b3b'], ['Red', '#d62828'], ['Blue', '#1d4ed8'], ['Green', '#16803c'], ['Purple', '#7e22ce'], ['Orange', '#ea6a0c'], ['Pink', '#db2777'], ['Brown', '#8a4b1f']];
+  var INK = { c: 1, w: 0, er: false, move: false, z: 1, last: '', pen: false };
+  var INKW = [0.0045, 0.009], INKER = 0.035;
+  function inkDocOK(doc) { return doc === 'print' || doc === 'rl'; }
+  function inkOps(k) { var R = rec(); try { return JSON.parse((R.ink || {})[k] || '[]'); } catch (e) { return []; } }
+  function inkPut(k, ops) { var R = rec(); R.ink = R.ink || {}; R.ink[k] = JSON.stringify(ops); A().save(); }
+  function inkVisible(ops) { var s = 0; for (var i = ops.length - 1; i >= 0; i--) if (ops[i][0] === 'c') { s = i + 1; break; } return ops.slice(s); }
+  function inkBar() {
+    var h = '<div class="bt-inkbar" role="toolbar" aria-label="Pens">';
+    h += INKC.map(function (c, i) { return '<button class="bt-pen' + (!INK.er && INK.c === i ? ' on' : '') + '" data-ink="c" data-v="' + i + '" aria-label="' + c[0] + '" title="' + c[0] + '" style="--pc:' + c[1] + '"></button>'; }).join('');
+    h += '<span class="bt-inksep"></span>';
+    h += '<button class="bt-inkb' + (INK.w === 0 ? ' on' : '') + '" data-ink="w" data-v="0">Thin</button><button class="bt-inkb' + (INK.w === 1 ? ' on' : '') + '" data-ink="w" data-v="1">Thick</button>';
+    h += '<button class="bt-inkb' + (INK.er ? ' on' : '') + '" data-ink="er">Rubber</button>';
+    h += '<span class="bt-inksep"></span>';
+    h += '<button class="bt-inkb" data-ink="undo">↶ Undo</button><button class="bt-inkb" data-ink="clear">Clear page</button>';
+    h += '<span class="bt-inksep"></span>';
+    h += '<button class="bt-inkb' + (INK.move ? ' on' : '') + '" data-ink="move">' + (INK.move ? '✋ Moving' : '✋ Move') + '</button>';
+    h += '<button class="bt-inkb" data-ink="z">🔍 ' + (INK.z === 1 ? 'Bigger' : INK.z === 1.5 ? 'Bigger still' : 'Back to normal') + '</button>';
+    return h + '</div>';
+  }
+  function inkPages(doc, list) {
+    return inkBar() + '<div class="bt-inkzoom"><div class="bt-inkin" style="width:' + (INK.z * 100) + '%">' + list.map(function (n) {
+      var k = doc + n; return '<div class="bt-inkpg" data-ink="' + k + '"><img class="bt-gpage" data-pg="' + k + '" alt="Page"' + (PG[k] ? ' src="' + PG[k] + '"' : '') + '><canvas class="bt-ink' + (INK.move ? ' off' : '') + '"></canvas></div>';
+    }).join('') + '</div></div><p class="small muted">Her writing is kept. ↶ Undo takes away the last line, and brings back a cleared page.</p>';
+  }
+  function inkDraw(cv, ops, upto) {
+    var x = cv.getContext('2d'), W = cv.width; x.clearRect(0, 0, cv.width, cv.height);
+    inkVisible(ops).forEach(function (o) { inkLine(x, W, o, 3); });
+  }
+  function inkLine(x, W, o, from) {
+    var col = o[1], sz = col < 0 ? INKER : INKW[o[2]] || INKW[0];
+    x.save(); x.globalCompositeOperation = col < 0 ? 'destination-out' : 'source-over';
+    x.strokeStyle = x.fillStyle = col < 0 ? '#000' : INKC[col][1]; x.lineWidth = sz * W; x.lineCap = 'round'; x.lineJoin = 'round';
+    var f = W / 2000;
+    if (o.length <= 5) { x.beginPath(); x.arc(o[3] * f, o[4] * f, sz * W / 2, 0, 7); x.fill(); }
+    else { x.beginPath(); x.moveTo(o[from] * f, o[from + 1] * f); for (var i = from + 2; i < o.length; i += 2) x.lineTo(o[i] * f, o[i + 1] * f); x.stroke(); }
+    x.restore();
+  }
+  function inkSize(pg) {
+    var im = pg.querySelector('img'), cv = pg.querySelector('canvas'); if (!im.naturalWidth || !im.clientWidth) return;
+    var d = window.devicePixelRatio || 1, w = Math.round(im.clientWidth * d), h = Math.round(im.clientHeight * d);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    cv.style.width = im.clientWidth + 'px'; cv.style.height = im.clientHeight + 'px';
+    inkDraw(cv, inkOps(pg.getAttribute('data-ink')));
+  }
+  function inkPick(k) { if (k) INK.last = k; var pg = INK.last && document.querySelector('.bt-inkpg[data-ink="' + INK.last + '"]'); return pg || document.querySelector('.bt-inkpg'); }
+  function inkTool(t, v) {
+    if (t === 'c') { INK.c = +v; INK.er = false; }
+    else if (t === 'w') { INK.w = +v; INK.er = false; }
+    else if (t === 'er') INK.er = !INK.er;
+    else if (t === 'move') INK.move = !INK.move;
+    else if (t === 'z') INK.z = INK.z === 1 ? 1.5 : INK.z === 1.5 ? 2 : 1;
+    else if (t === 'undo' || t === 'clear') {
+      var pg = inkPick(); if (!pg) return; var k = pg.getAttribute('data-ink'), ops = inkOps(k);
+      if (t === 'undo') { if (!ops.length) { A().toast('Nothing to undo'); return; } var o = ops.pop(); if (o[0] === 'c') A().toast('Brought back'); }
+      else { if (!inkVisible(ops).length) { A().toast('The page is already clear'); return; } ops.push(['c']); A().toast('Cleared. ↶ Undo brings it back.'); }
+      inkPut(k, ops); inkDraw(pg.querySelector('canvas'), ops); return;
+    }
+    var bar = document.querySelector('.bt-inkbar'); if (bar) bar.outerHTML = inkBar();
+    var zin = document.querySelector('.bt-inkin'); if (zin) zin.style.width = (INK.z * 100) + '%';
+    document.querySelectorAll('canvas.bt-ink').forEach(function (cv) { cv.classList.toggle('off', INK.move); });
+    document.querySelectorAll('.bt-inkpg').forEach(inkSize);
+  }
+  function initInk() {
+    var pgs = document.querySelectorAll('.bt-inkpg'); if (!pgs.length) return;
+    var box = pgs[0].closest('.bt-inkwrap') || document.querySelector('.sheet-body') || document.body;
+    if (!box._ink) { box._ink = 1; box.addEventListener('click', function (e) { var b = e.target.closest('[data-ink]'); if (b && b.tagName === 'BUTTON') { e.stopPropagation(); inkTool(b.getAttribute('data-ink'), b.getAttribute('data-v')); } }); }
+    pgs.forEach(function (pg) {
+      var im = pg.querySelector('img'), cv = pg.querySelector('canvas'); if (cv._on) return; cv._on = 1;
+      var k = pg.getAttribute('data-ink');
+      if (im.complete && im.naturalWidth) inkSize(pg); im.addEventListener('load', function () { inkSize(pg); });
+      if (window.ResizeObserver) new ResizeObserver(function () { inkSize(pg); }).observe(im);
+      var cur = null, ids = {};
+      var pos = function (e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 2000 / r.width), Math.round((e.clientY - r.top) * 2000 / r.width)]; };
+      cv.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'pen') INK.pen = true;
+        if (INK.pen && e.pointerType === 'touch') return; // resting hand while using an Apple Pencil
+        ids[e.pointerId] = 1;
+        if (Object.keys(ids).length > 1) { cur = null; inkDraw(cv, inkOps(k)); return; } // two fingers: not writing
+        INK.last = k; var p = pos(e); cur = ['d', INK.er ? -1 : INK.c, INK.w, p[0], p[1]];
+        try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+        inkLine(cv.getContext('2d'), cv.width, cur, 3); e.preventDefault();
+      });
+      cv.addEventListener('pointermove', function (e) {
+        if (!cur || !ids[e.pointerId]) return; var p = pos(e), n = cur.length;
+        if (Math.abs(p[0] - cur[n - 2]) + Math.abs(p[1] - cur[n - 1]) < 3) return;
+        cur.push(p[0], p[1]); if (cur[1] < 0) inkDraw(cv, inkOps(k).concat([cur])); else inkLine(cv.getContext('2d'), cv.width, cur, cur.length - 4); e.preventDefault();
+      });
+      var up = function (e) {
+        delete ids[e.pointerId]; if (!cur) return; var o = cur; cur = null;
+        var ops = inkOps(k); ops.push(o); inkPut(k, ops); inkDraw(cv, ops);
+      };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete ids[e.pointerId]; cur = null; inkDraw(cv, inkOps(k)); });
+    });
+  }
   function pagesView() {
     var P = U.pages, h = '<div class="btns"><button class="btn ghost small" data-act="bt-pagesclose">‹ Back</button></div><p class="small muted">' + esc(P.title || 'Pages from your guide') + '</p>';
     if (P.links) h += '<ul class="bt-links">' + P.links.map(function (l) { return '<li><a href="' + esc(l[0]) + '" target="_blank" rel="noopener">' + esc(l[1]) + '</a></li>'; }).join('') + '</ul>';
     if (P.text) h += '<div class="bt-mumbox"><p>' + esc(P.text) + '</p></div>';
+    if (P.list && inkDocOK(P.doc)) return h + '<div class="bt-inkwrap">' + inkPages(P.doc, P.list) + '</div>';
     (P.list || []).forEach(function (n) { var k = P.doc + n; h += '<img class="bt-gpage" data-pg="' + k + '" alt="Page"' + (PG[k] ? ' src="' + PG[k] + '"' : '') + '>'; });
     return h;
   }
@@ -370,7 +473,8 @@
     if (U.pages) body = pagesView();
     else if (U.view === 'day') body = dayView();
     else body = '<div class="seg" role="group" aria-label="Maths"><button data-act="bt-home" aria-pressed="' + (U.view !== 'record') + '">Lessons</button><button data-act="bt-rec" aria-pressed="' + (U.view === 'record') + '">Record</button></div>' + (U.view === 'record' ? recordView() : U.view === 'week' ? weekView() : homeView());
-    if (U.view === 'day' && !U.pages) setTimeout(function () { initCard(); initMat(); }, 0);
+    if (U.view === 'day' && !U.pages) setTimeout(function () { initCard(); initMat(); initInk(); }, 0);
+    if (U.pages) setTimeout(initInk, 0);
     return { title: title, who: U.who, body: body };
   }
   function answer(v) {
@@ -408,7 +512,7 @@
       case 'bt-rec': U.pages = null; U.view = 'record'; refresh(true); break;
       case 'bt-week': U.pages = null; var p = v.split(','); U.t = +p[0]; U.w = +p[1]; U.view = 'week'; refresh(true); break;
       case 'bt-back': U.pages = null; U.view = 'week'; if (window.speechSynthesis) speechSynthesis.cancel(); refresh(true); break;
-      case 'bt-day': U.d = +v; U.cs = {}; U.view = 'day'; var Pp = rec().pos; U.ci = Pp && Pp.t === U.t && Pp.w === U.w && Pp.d === U.d && !rec().done[dayKey(U.t, U.w, U.d)] ? Pp.ci : 0; savePos(); var R = rec(), k = dayKey(U.t, U.w, U.d); R.log[k] = R.log[k] || { d: A().today(), res: {} }; R.log[k].d = A().today(); A().save(); refresh(true); break;
+      case 'bt-day': U.d = +v; U.pin = null; U.cs = {}; U.view = 'day'; var Pp = rec().pos; U.ci = Pp && Pp.t === U.t && Pp.w === U.w && Pp.d === U.d && !rec().done[dayKey(U.t, U.w, U.d)] ? Pp.ci : 0; savePos(); var R = rec(), k = dayKey(U.t, U.w, U.d); R.log[k] = R.log[k] || { d: A().today(), res: {} }; R.log[k].d = A().today(); A().save(); refresh(true); break;
       case 'bt-redo': delete U.cs[U.ci + '']; var Lr = rec().log[dayKey(U.t, U.w, U.d)]; if (Lr && Lr.res) { delete Lr.res[U.ci]; delete Lr.res[U.ci + 'b']; } A().save(); refresh(); break;
       case 'bt-restart': if (!U.sure) { U.sure = true; refresh(); setTimeout(function () { if (U.sure) { U.sure = false; refresh(); } }, 4000); break; }
         U.sure = false; U.cs = {}; var Ls = rec().log[dayKey(U.t, U.w, U.d)]; if (Ls) Ls.res = {}; go(0); break;
@@ -418,7 +522,8 @@
       case 'bt-prev': go(U.ci - 1); break;
       case 'bt-finish': rec().done[dayKey(U.t, U.w, U.d)] = A().today(); A().save(); U.view = 'week'; A().toast('Lesson done ✓'); refresh(true); break;
       case 'bt-open': openPages(BTNQ[+v]); break;
-      case 'bt-resume': var P = rec().pos; U.t = P.t; U.w = P.w; U.d = P.d; U.ci = P.ci; U.cs = {}; U.view = 'day'; refresh(true); break;
+      case 'bt-pin': U.pin = pinOf(curDay()) === v ? '' : v; refresh(); break;
+      case 'bt-resume': U.pin = null; var P = rec().pos; U.t = P.t; U.w = P.w; U.d = P.d; U.ci = P.ci; U.cs = {}; U.view = 'day'; refresh(true); break;
       case 'bt-pagesclose': U.pages = null; refresh(true); break;
       case 'bt-ready': s.ready = true; refresh(); break;
       case 'bt-ans': answer(v); break;
