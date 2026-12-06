@@ -1,3 +1,53 @@
 # Our School Days
 
-Our family homeschool day planner.
+Our family homeschool day planner, for Emma and Emily. Notes From Another Mother.
+
+It runs on the iPads with no internet once it has been opened, and saves the girls' ticks to Mum's account so every iPad agrees.
+
+## Where things are
+
+| What | Where |
+|---|---|
+| The lists, poems, songs, Bible and term plans | `data/content.js` |
+| The books with their full text | `data/books.js` (both girls), `data/books-emma.js` (Emma's Year 5 books) |
+| Chinese characters, 作文, oral, listening, news, grammar | `data/zi.js`, `data/zuowen.js`, `data/oral.js`, `data/listen.js`, `data/news.js`, `data/grammar.js` |
+| Maths lessons and questions | `lessons.js`, `math.js`, `number.js`, `btm.js` |
+| The program itself | `src/app/` (built into `app.js`) |
+| Saving and syncing ticks | `sync.js` |
+| Working offline | `sw.js` |
+| How each book was made from its source (and the sources) | `tools/` |
+
+## The program, in parts
+
+`app.js` is built from the parts in `src/app/`, joined in file-name order:
+
+| Part | What it does |
+|---|---|
+| 01-core | saved state, the school calendar, the girls' daily and weekly lists |
+| 02-sheets | the page that opens when a job is tapped |
+| 03-bible-smyth | Bible readings, Smyth's references, place markers |
+| 04-copywork-dictation | copywork and prepared dictation |
+| 05-narration-recordings | narrations and recordings kept over time |
+| 06-lesson-sheets-videos-stretch | handicrafts, Book of Centuries, videos, stretches, readings |
+| 07-pins-sync | PINs and the link to syncing |
+| 08-whole-books | reading the books in the app, read-aloud |
+| 09-english-chinese | grammar, 作文, oral, listening, comprehension |
+| 10-my-books | books Mum adds herself |
+| 11-news-scripture | 时事 and Scripture memory |
+| 12-loops-settings | loops and settings |
+| 13-emily-reading | Emily's reading lessons |
+| 14-shizi | 识字: characters, strokes, flash cards |
+| 15-number | Emily's number lessons |
+| 16-maths-trainer | facts, daily practice, PSLE heuristics |
+| 17-btm-book | the maths book: weeks, lessons, record and report |
+| 18-events-actions | what every button does |
+
+The parts share one set of variables, so they only work joined together.
+
+## Making a change
+
+1. Edit the part in `src/app/` (or the data file).
+2. `node tools/build-app.js` to rebuild `app.js`.
+3. `python3 tools/check/check.py` opens every screen for Emma, Emily and Mum and reports any error.
+   `python3 tools/check/check.py --deep` also presses the buttons inside each screen (about 3 minutes).
+4. Change the `CACHE` name in `sw.js`, so the iPads fetch the new version.
