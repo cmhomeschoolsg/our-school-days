@@ -297,6 +297,9 @@
         S.forceNewWeek = true;
         startDay();
         break;
+      case 'sunread': var SR = S.sunread || (S.sunread = { next: 1, days: {} }); SR.days = SR.days || {}; SR.days[today()] = SR.next; SR.next++; save(); render(); toast('Chapter ' + SR.days[today()] + ' read'); break;
+      case 'sunundo': var SU = S.sunread; if (SU && SU.days && SU.days[today()]) { SU.next = SU.days[today()]; delete SU.days[today()]; save(); render(); } break;
+      case 'sunnext': var SN = S.sunread || (S.sunread = { next: 1, days: {} }); SN.next = Math.max(1, (SN.next || 1) + (+v)); save(); render(); break;
       case 'keepday':
         S.keepDay = today();
         save();

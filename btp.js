@@ -160,7 +160,7 @@
       h += '<button class="bt-continue" data-act="bp-go"><b>' + (ra.ready ? 'Look at my check' : 'Go to my check') + ': ' + name(a.cur) + '</b><span>' + probs(term(a.cur)).length + ' problems</span></button>';
     } else if (r && r.place) {
       h += '<p class="bp-wait"><b>' + esc(resultText(r)) + '</b><br><span class="small">Checked ' + esc(r.done || '') + '</span></p>';
-    } else h += '<p class="small muted">Mum starts the check.</p>';
+    } else { var f0 = rec().first || FIRST[U.who] || D.terms[0].id; h += '<button class="bt-continue" data-act="bp-start"><b>Start my check: ' + name(f0) + '</b><span>' + probs(term(f0)).length + ' problems</span></button>'; }
     h += '</div>';
     var Dl = lessonsData();
     if (lkey()) h += Dl ? lessonsHome(Dl) : '<p class="muted">Opening the lessons…</p>';
@@ -660,6 +660,9 @@
         var hv = String(v).split(','); U.hspg = Math.max(1, Math.min(HSN, +hv[0])); U.hsfrom = hv[1] || null; refresh(true); break;
       case 'bp-hsclose': U.hspg = null; refresh(true); break;
       case 'bp-go': U.view = 'check'; refresh(true); break;
+      case 'bp-start': // the first check can be started by the girl herself; a new one after that stays with Mum
+        var R0 = rec(); if (R0.runs.length) break; var f1 = R0.first || FIRST[U.who] || D.terms[0].id;
+        R0.runs.push({ id: A().today(), start: f1, cur: f1, res: {} }); A().save(); U.view = 'check'; refresh(true); break;
       case 'bp-mum': mumThen(function () {}); break;
       case 'bp-lock': U.mum = 0; if (U.view === 'mark') U.view = 'home'; refresh(true); break;
       case 'bp-mark': mumThen(function () { U.view = 'mark'; }); refresh(true); break;

@@ -779,6 +779,7 @@
               listHTML(ui.tab, day.w, false)
             : planHTML(ui.tab, day.w);
     }
+    if (isoD(today()).getDay() === 0 && lists.indexOf('emma') >= 0) html = html.replace('<main>', '<main>' + sundayHTML());
     html += '</main><footer class="brand">' + esc(C.meta.brand) + '</footer>';
     app.innerHTML = html;
     if (ui.timer) tick();
@@ -1061,6 +1062,18 @@
     if (!n) return '';
     var ci = calInfo(n);
     return fmtDate(n) + (ci.term && ci.term.name ? ' (' + ci.term.name + ')' : '');
+  }
+  // Emma's Sunday reading: Trial and Triumph (Hannula, 1999; her own copy). Shown on Sundays only. It is not school
+  // work, so it never counts as missed. She ticks the chapter she read; the next one is offered next Sunday.
+  function sunRec() { S.sunread = S.sunread || { next: 1, days: {} }; S.sunread.days = S.sunread.days || {}; return S.sunread; }
+  function sundayHTML() {
+    var R = sunRec(), t = today(), done = R.days[t];
+    return '<div class="card"><div class="kicker">Sunday reading</div><h3 style="margin:2px 0 6px">📖 Trial and Triumph</h3>' +
+      (done
+        ? '<p style="margin:0 0 8px">✓ Chapter ' + done + ' read today. Well done. Tell someone the story.</p><button class="btn ghost small" data-act="sunundo">Not read after all</button>'
+        : '<p style="margin:0 0 8px">Read chapter ' + R.next + ' in your own book, then tell the story to someone.</p><div class="btns"><button class="btn" data-act="sunread">I read chapter ' + R.next + '</button>' +
+          '<button class="btn ghost small" data-act="sunnext" data-v="-1">−</button><button class="btn ghost small" data-act="sunnext" data-v="1">+</button></div><p class="small muted" style="margin:6px 0 0">Use − and + if you are on a different chapter.</p>') +
+      '</div>';
   }
   // Shown on a day the calendar says is not a school day.
   function holidayBanner(day) {
@@ -18995,6 +19008,9 @@
         S.forceNewWeek = true;
         startDay();
         break;
+      case 'sunread': var SR = S.sunread || (S.sunread = { next: 1, days: {} }); SR.days = SR.days || {}; SR.days[today()] = SR.next; SR.next++; save(); render(); toast('Chapter ' + SR.days[today()] + ' read'); break;
+      case 'sunundo': var SU = S.sunread; if (SU && SU.days && SU.days[today()]) { SU.next = SU.days[today()]; delete SU.days[today()]; save(); render(); } break;
+      case 'sunnext': var SN = S.sunread || (S.sunread = { next: 1, days: {} }); SN.next = Math.max(1, (SN.next || 1) + (+v)); save(); render(); break;
       case 'keepday':
         S.keepDay = today();
         save();
