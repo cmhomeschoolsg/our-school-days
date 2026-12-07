@@ -11,8 +11,8 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | The lists, poems, songs, Bible and term plans | `data/content.js` |
 | The books with their full text | `data/books.js` (both girls), `data/books-emma.js` (Emma's Year 5 books) |
 | Chinese characters, 作文, oral, listening, news, grammar | `data/zi.js`, `data/zuowen.js`, `data/oral.js`, `data/listen.js`, `data/news.js`, `data/grammar.js` |
-| Maths lessons and questions | `lessons.js`, `math.js`, `number.js`, `btm.js` (Beauty & Truth lessons), `btp.js` (Beauty & Truth placement check) |
-| Beauty & Truth, locked with the family code | `data/bt/` (made by `tools/btguide/`, `tools/btplace/` and `tools/btlessons/`) |
+| Maths lessons and questions | `lessons.js`, `math.js`, `number.js`, `btm.js` (Beauty & Truth lessons), `btp.js` (Beauty & Truth placement check, and Emma's lessons: the guide's step on the left; the book page, printable sheet, board or photo on the right) |
+| Beauty & Truth, locked with the family code | `data/bt/` (made by `tools/btguide/`, `tools/btplace/` and `tools/btlessons/`: extract → parse → cards → sheets (printables) → lock) |
 | Hall & Stevens, Lessons in Experimental and Practical Geometry (1911, out of copyright), page pictures | `img/hs/` |
 | The program itself | `src/app/` (built into `app.js`) |
 | Saving and syncing ticks | `sync.js` |

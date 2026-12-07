@@ -40,10 +40,14 @@
   }
   // ---------- small helpers ----------
   // {3/4} and {2 1/2} are drawn as fractions
+  // {3/4} and {2 1/2} are drawn as fractions; {{a|b}} is a fraction with working in it; ^{2} is raised; ⟬name⟭ is a picture from the guide
   function fr(s) {
-    return esc(s).replace(/\{(\d+ )?([\d.,]+)\/([\d.,]+)\}/g, function (m, w, n, d) {
+    var h = esc(s).replace(/\{(\d+ )?([\d.,]+)\/([\d.,]+)\}/g, function (m, w, n, d) {
       return (w ? '<span class="bp-w">' + w.trim() + '</span>' : '') + '<span class="bp-fr"><span>' + n + '</span><span>' + d + '</span></span>';
     });
+    h = h.replace(/‾\{([^}]*)\}/g, '<span class="g-seg">$1</span>');
+    h = h.replace(/\{\{(.*?)\|(.*?)\}\}/g, '<span class="bp-fr"><span>$1</span><span>$2</span></span>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
+    return h.replace(/⟬(@?)([\w-]+)⟭/g, function (m, big, n) { var u = img(n); return u ? '<img class="' + (big ? 'bl-gd' : 'bl-gdi') + '" src="' + u + '" alt="From the guide">' : '<span class="muted">(picture)</span>'; });
   }
   function term(id) { for (var i = 0; i < D.terms.length; i++) if (D.terms[i].id === id) return D.terms[i]; return null; }
   function idx(id) { for (var i = 0; i < D.terms.length; i++) if (D.terms[i].id === id) return i; return -1; }
@@ -66,19 +70,20 @@
     x.restore();
   }
   function inkDraw(cv, ops) { var x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); inkVisible(ops).forEach(function (o) { inkLine(x, cv.width, o, 2); }); }
-  function board(k, ro) {
-    var has = inkVisible(inkOps(k)).length;
+  function board(k, ro, bg, ar) {
+    var has = inkVisible(inkOps(k)).length, st = bg ? ' style="background:#fff url(' + bg + ') 0 0/100% 100% no-repeat"' : '', da = ar ? ' data-ar="' + ar + '"' : '';
     if (ro) return has ? '<div class="bp-board ro"><canvas data-bpk="' + esc(k) + '" data-ro="1"></canvas></div>' : '';
     if (!U.open[k]) return '<button class="btn ghost small" data-act="bp-board" data-v="' + esc(k) + '">✏️ ' + (has ? 'Open my board' : 'Work it on the board') + '</button>';
     return '<div class="bp-tools"><button class="bt-pen' + (!PEN.er && PEN.c === 0 ? ' on' : '') + '" style="--pc:#2b2b2b" data-act="bp-pen" data-v="0" aria-label="Pencil"></button><button class="bt-pen' + (!PEN.er && PEN.c === 1 ? ' on' : '') + '" style="--pc:#d62828" data-act="bp-pen" data-v="1" aria-label="Red"></button><button class="bt-pen' + (!PEN.er && PEN.c === 2 ? ' on' : '') + '" style="--pc:#1d4ed8" data-act="bp-pen" data-v="2" aria-label="Blue"></button>' +
       '<button class="bt-inkb' + (PEN.er ? ' on' : '') + '" data-act="bp-pen" data-v="er">Rubber</button><button class="bt-inkb" data-act="bp-undo" data-v="' + esc(k) + '">↶ Undo</button><button class="bt-inkb" data-act="bp-clear" data-v="' + esc(k) + '">Clear</button><button class="bt-inkb" data-act="bp-board" data-v="' + esc(k) + '">Close the board</button></div>' +
-      '<div class="bp-board"><canvas data-bpk="' + esc(k) + '"></canvas></div>';
+      '<div class="bp-board"' + st + '><canvas data-bpk="' + esc(k) + '"' + da + '></canvas></div>';
   }
   function initBoards() {
     document.querySelectorAll('canvas[data-bpk]').forEach(function (cv) {
       if (cv._on) return; cv._on = 1;
       var k = cv.getAttribute('data-bpk'), ro = cv.getAttribute('data-ro');
-      var size = function () { var d = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * d); if (!w) return; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * 0.6); } inkDraw(cv, inkOps(k)); };
+      var ar = +(cv.getAttribute('data-ar') || 0.6); cv.style.aspectRatio = String(1 / ar);
+      var size = function () { var d = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * d); if (!w) return; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * ar); } inkDraw(cv, inkOps(k)); };
       size(); if (window.ResizeObserver) new ResizeObserver(size).observe(cv);
       if (ro) return;
       var cur = null, pen = false;
@@ -157,7 +162,7 @@
     } else h += '<p class="small muted">Mum starts the check.</p>';
     h += '</div>';
     var Dl = lessonsData();
-    if (lkey()) h += Dl ? lessonsHome(Dl) + (isMum() ? mumList(Dl) : '') : '<p class="muted">Opening the lessons…</p>';
+    if (lkey()) h += Dl ? lessonsHome(Dl) : '<p class="muted">Opening the lessons…</p>';
     h += mumBox();
     return h;
   }
@@ -243,9 +248,9 @@
   // text of the guide: {n/d}, ⟦for Mum⟧, ⟪italics⟫, ⟨answers⟩, and page numbers of Strayer-Upton as buttons
   function rt(t, show, pages) {
     var mum = isMum(), h = fr(t);
-    h = h.replace(/⟦([^⟧]*)⟧/g, function (m, x) { return mum ? '<span class="bl-mum">For Mum: ' + x + '</span>' : ''; });
+    h = h.replace(/⟦([^⟧]*)⟧/g, '<span class="bl-note">$1</span>');   // the guide's notes for the teacher: shown to everyone, in grey
     h = h.replace(/⟪([^⟫]*)⟫/g, '<i>$1</i>');
-    h = h.replace(/⟨([^⟩]*)⟩/g, function (m, x) { return mum || show ? ' <span class="bl-ans">' + x + '</span>' : ' <span class="bl-hid">?</span>'; });
+    h = h.replace(/⟨([^⟩]*)⟩/g, function (m, x) { var i = BL.n++; return ' ' + blankHTML(i, x, mum || show); });
     if (pages === 'hs') {
       h = h.replace(/\b(pp?\.|pages?)(\s*)((?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&amp;)\s*)?)+)/g, function (m, w, sp, nums) { return w + sp + nums.replace(/\d+/g, function (n) { return HSMAP[+n] ? '<button class="bl-pg" data-act="bp-hspg" data-v="' + HSMAP[+n] + ',' + n + '">' + n + '</button>' : n; }); });
       h = h.replace(/\bCh\.\s*([IVX]+)\b/g, function (m, c) { return HSCH[c] ? '<button class="bl-pg" data-act="bp-hspg" data-v="' + HSCH[c] + '">Ch. ' + c + '</button>' : m; });
@@ -254,7 +259,61 @@
     });
     return h;
   }
+  // ---------- answers: each (answer) in the guide is a blank she fills in herself ----------
+  // A number answer: she types hers and the app compares. A spoken or written answer: she says or writes hers, then looks.
+  // A different answer gets a think-again prompt first; the guide's answer shows only after a second try.
+  var BL = { n: 0, s: null, c: null };
+  function ansText(x) { return x.replace(/\{(\d+) ([\d.]+)\/([\d.]+)\}/g, '$1 $2/$3').replace(/\{\{(.*?)\|(.*?)\}\}/g, '($1)/($2)').replace(/\{([^}]*)\}/g, '$1').replace(/\^\{([^}]*)\}/g, '^$1').replace(/‾\{([^}]*)\}/g, '$1'); }
+  function numVal(t) {
+    t = String(t).trim().replace(/,(?=\d{3})/g, '').replace(/^\$/, '').replace(/\s*(¢|%|°|″|′|cents?|units?|ft\.?|in\.?|feet|inches|cm|mm|m|km|yd|lb|oz|g|kg)$/i, '').trim();
+    var m;
+    if ((m = /^(-?\d+)\s+(\d+)\/(\d+)$/.exec(t))) return +m[1] + m[2] / m[3];
+    if ((m = /^(-?\d*\.?\d+)\/(\d*\.?\d+)$/.exec(t))) return m[1] / m[2];
+    if (/^-?\d*\.?\d+$/.test(t)) return +t;
+    return null;
+  }
+  function isNumAns(x) { return numVal(ansText(x)) != null; }
+  function bst(i) { var s = BL.s; s.b = s.b || {}; return s.b[i] = s.b[i] || {}; }
+  function blankHTML(i, x, show) {
+    if (show || !BL.s) return '<span class="bl-ans">' + x + '</span>';
+    var b = bst(i);
+    if (b.ok || b.shown) return '<span class="bl-ans' + (b.ok ? ' ok' : '') + '">' + (b.ok ? '✓ ' : '') + x + '</span>';
+    return '<button class="bl-hid" data-act="bp-bl" data-v="' + i + '">' + (b.tries ? '?' : '?') + '</button>';
+  }
+  function hintFor(c, i) {
+    var h = [], pg = stepPages(c), own = (c.hints && c.hints[i]) || c.hint, a = BL.ans[i] || {};
+    if (own) (Array.isArray(own) ? own : [own]).forEach(function (t) { h.push(t); });
+    h.push('Read the question again, slowly. What does it ask you to find?');
+    if (a.sub > 0) h.push('Look back at the parts before this one. They lead up to it.');
+    if (pg.length) h.push('Look at ' + (pg[0].hs ? 'the book' : 'page ' + pg[0].n) + ' again (on the right).');
+    return h;
+  }
+  function blankPanel(c, ci) {
+    var s = BL.s, i = s.open; if (i == null || !s.b || !s.b[i]) return '';
+    var b = s.b[i], x = BL.ans[i] && BL.ans[i].x; if (x == null || b.ok || b.shown) return '';
+    var num = isNumAns(x), h = '<div class="bl-try"><b>Answer ' + (BL.ans.length > 1 ? (i + 1) + ' ' : '') + '</b>';
+    if (b.tries && (num || b.said)) h += '<div class="bl-think"><b>Think again</b><ul>' + hintFor(c, i).slice(0, 1 + b.tries).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    if (num) h += '<div class="bl-in"><input id="bl-in" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="' + esc(b.last || '') + '"><button class="btn" data-act="bp-bltry" data-v="' + i + '">Check</button></div>' + (b.tries >= 2 ? '<button class="btn ghost small" data-act="bp-blshow" data-v="' + i + '">Show me the answer</button>' : '');
+    else if (!b.said) h += '<p class="small">Say your answer out loud, or write it on the board or paper. Then look.</p><button class="btn" data-act="bp-blsaid" data-v="' + i + '">I have my answer</button>';
+    else if (b.tries) h += '<p class="small">The guide says: <span class="bl-ans">' + rt0(x) + '</span></p><p class="small">Where did yours go a different way? Fix it on your board or paper.</p><button class="btn" data-act="bp-blshow" data-v="' + i + '">I see it now</button>';
+    else h += '<p class="small">The guide says: <span class="bl-ans">' + rt0(x) + '</span></p><p class="small"><b>Did yours mean the same?</b></p><div class="btns"><button class="btn" data-act="bp-blsame" data-v="' + i + ',1">Yes</button><button class="btn ghost" data-act="bp-blsame" data-v="' + i + ',0">Mine was different</button></div>';
+    return h + '</div>';
+  }
+  function rt0(x) { return fr(x).replace(/⟦([^⟧]*)⟧/g, '<span class="bl-note">$1</span>').replace(/⟪([^⟫]*)⟫/g, '<i>$1</i>'); }
+  function stepAnswers(c) { var out = [], add = function (t, k) { (t.match(/⟨[^⟩]*⟩/g) || []).forEach(function (m) { out.push({ x: m.slice(1, -1), sub: k }); }); }; add(c.t, -1); c.subs.forEach(function (x, k) { add(x.t, k); x.subs.forEach(function (r) { add(r.t, k); }); }); return out; }
+  // pages a step names: Strayer-Upton page numbers, or Hall & Stevens pages and chapters
+  var GEO = false, SUP = [];
+  function stepPages(c) {
+    var t = [c.t].concat(c.subs.map(function (x) { return x.t + ' ' + x.subs.map(function (r) { return r.t; }).join(' '); })).join(' '), out = [], seen = {};
+    var push = function (o) { var k = (o.hs ? 'h' : 's') + o.n; if (!seen[k]) { seen[k] = 1; out.push(o); } };
+    (t.match(/\b(?:pp?\.|pages?)\s*(?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&)\s*)?)+/g) || []).forEach(function (m) {
+      (m.match(/\d+/g) || []).forEach(function (n) { n = +n; if (GEO) { if (HSMAP[n]) push({ hs: 1, n: HSMAP[n], from: n }); } else if (SUP.indexOf(n) >= 0) push({ n: n }); });
+    });
+    if (GEO) (t.match(/\bCh\.\s*[IVX]+\b/g) || []).forEach(function (m) { var c2 = m.replace(/^Ch\.\s*/, ''); if (HSCH[c2]) push({ hs: 1, n: HSCH[c2] }); });
+    return out;
+  }
   function stepHTML(c, show, pages) {
+    BL.n = 0;
     var h = '<div class="bl-step"><p class="bp-q">' + rt(c.t, show, pages) + '</p>';
     if (c.subs.length) h += '<ol class="bl-subs" type="a">' + c.subs.map(function (x) {
       return '<li value="' + (x.k.charCodeAt(0) - 96) + '">' + rt(x.t, show, pages) + (x.subs.length ? '<ol type="i">' + x.subs.map(function (r) { return '<li>' + rt(r.t, show, pages) + '</li>'; }).join('') + '</ol>' : '') + '</li>';
@@ -302,27 +361,81 @@
   function lessonView(Dl) {
     var P = findL(Dl, U.lcode); if (!P) { if (/^IG/.test(U.lcode || '') && !geoData()) return '<p class="muted">Opening…</p>'; U.view = 'home'; return homeView(); }
     var L = P.L, ci = Math.min(U.ci || 0, L.cards.length - 1), c = L.cards[ci], s = cst(L.code, ci), mum = isMum(), pages = P.geo ? 'hs' : (Dl.pages || []);
-    var h = '<div class="btns"><button class="btn ghost small" data-act="bp-lweek" data-v="' + P.t + ',' + P.w + '">‹ Week ' + P.W.week + '</button></div>';
-    h += '<div class="bt-prog">' + L.cards.map(function (x, j) { return '<i class="' + (j < ci ? 'past' : j === ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
-    h += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · ' + (P.geo ? 'Geometry' : 'Lesson ' + L.l) + ' · ' + esc(L.title) + '</div>';
-    if (ci === 0 && (L.mat || (mum && (L.obj || L.note || L.prep || L.res)))) {
-      h += (L.mat ? '<p class="small"><b>You need:</b> ' + rt(L.mat) + '</p>' : '');
-      if (mum) h += '<div class="bt-mum small"><b>For Mum</b>' + (L.obj ? '<p>' + rt(L.obj) + '</p>' : '') + (L.res ? '<p>Resources: ' + rt(L.res, false, pages) + '</p>' : '') + (L.note ? '<p>' + rt(L.note) + '</p>' : '') + (L.prep ? '<p>Teacher prep: ' + rt(L.prep) + '</p>' : '') + '</div>';
+    GEO = !!P.geo; SUP = Dl.pages || []; BL.s = s; BL.ans = stepAnswers(c);
+    var left = '<div class="btns"><button class="btn ghost small" data-act="bp-lweek" data-v="' + P.t + ',' + P.w + '">‹ Week ' + P.W.week + '</button></div>';
+    left += '<div class="bt-prog">' + L.cards.map(function (x, j) { return '<i class="' + (j < ci ? 'past' : j === ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
+    left += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · ' + (P.geo ? 'Geometry' : 'Lesson ' + L.l) + ' · ' + esc(L.title) + '</div>';
+    if (ci === 0) {
+      left += (L.mat ? '<p class="small"><b>Get ready:</b> ' + rt(L.mat) + '</p>' : '');
+      if (L.obj || L.note || L.prep) left += '<div class="bl-note small">' + (L.obj ? '<p>' + rt(L.obj) + '</p>' : '') + (L.note ? '<p>' + rt(L.note) + '</p>' : '') + (L.prep ? '<p>Before the lesson: ' + rt(L.prep) + '</p>' : '') + '</div>';
     }
-    h += '<p class="small muted" style="margin:6px 0 2px">' + (c.sec === 'resp' ? 'Your work' : c.sec === 'acts' ? 'Review activity' : 'Step ' + c.n) + '</p>';
-    h += stepHTML(c, s.chk, pages);
-    if (c.ans) {
-      var w = 'L|' + L.code + '|' + ci, worked = inkVisible(inkOps(w)).length || rec().ph[w];
-      h += '<div class="bp-work">' + board(w) + ' ' + photo(w) + '</div>';
-      if (!s.chk) h += worked ? '<div class="btns"><button class="btn" data-act="bp-lchk">Check</button></div>' : '<p class="small muted">Show your working on the board or in a photo first. Then you can check.</p>';
-      else if (s.res == null) h += '<p style="margin:8px 0 4px"><b>Look at the answers in green. Did yours match?</b></p><div class="btns"><button class="btn" data-act="bp-lres" data-v="1">Yes, mine matched</button><button class="btn ghost" data-act="bp-lres" data-v="0">Mine was different</button></div>';
-      else if (s.res === 1) h += '<p class="bp-wait">Well done.</p>';
-      else if (!s.stuck) h += '<p class="bp-wait">Look over your working. Where did it go a different way? Fix it on your board or paper.</p><div class="btns"><button class="btn" data-act="bp-lfix" data-v="1">I fixed it</button><button class="btn ghost" data-act="bp-lfix" data-v="0">I am still stuck</button></div>';
-      else h += '<p class="bp-wait">' + (s.stuck === 1 ? 'Good. You found it.' : 'Bring this one to Mum. It is marked for her.') + '</p>';
+    left += '<p class="small muted" style="margin:6px 0 2px">' + (c.sec === 'resp' ? 'Your work' : c.sec === 'acts' ? 'Review activity' : 'Step ' + c.n) + '</p>';
+    left += stepHTML(c, mum, pages);
+    if (BL.ans.length && !mum) {
+      var left0 = BL.ans.filter(function (x, i) { var b = (s.b || {})[i]; return !(b && (b.ok || b.shown)); }).length;
+      left += blankPanel(c, ci) || (left0 ? '<p class="small muted">Work each one out first. Then tap a <span class="bl-hid">?</span> to check your answer.</p>' : '<p class="bp-wait">All checked. If one was different, fix your working so it matches, and see why.</p>');
     }
-    h += '</div>';
+    left += '</div>';
     var last = ci === L.cards.length - 1;
-    h += '<div class="bt-nav"><button class="btn ghost" data-act="bp-lgo" data-v="' + (ci - 1) + '"' + (ci ? '' : ' disabled') + '>‹ Back</button>' + (last ? '<button class="btn" data-act="bp-ldone">Finish the lesson</button>' : '<button class="btn" data-act="bp-lgo" data-v="' + (ci + 1) + '">Next ›</button>') + '</div>';
+    left += '<div class="bt-nav"><button class="btn ghost" data-act="bp-lgo" data-v="' + (ci - 1) + '"' + (ci ? '' : ' disabled') + '>‹ Back</button>' + (last ? '<button class="btn" data-act="bp-ldone">Finish the lesson</button>' : '<button class="btn" data-act="bp-lgo" data-v="' + (ci + 1) + '">Next ›</button>') + '</div>';
+    if (U.big) return '<div class="bl-split big"><div class="bl-right">' + side(Dl, P, c, ci) + '</div></div>';
+    return '<div class="bl-split"><div class="bl-left">' + left + '</div><div class="bl-right">' + side(Dl, P, c, ci) + '</div></div>';
+  }
+  // ---------- the right half: whatever the step needs, ready beside it ----------
+  function lessonPages(L) {
+    var c = { t: (L.res || '') + ' ' + (L.mat || ''), subs: [] }; return stepPages(c);
+  }
+  function side(Dl, P, c, ci) {
+    var key = P.L.code + '|' + ci, pg = stepPages(c), lp = lessonPages(P.L), w = 'L|' + P.L.code + '|' + ci;
+    var shs0 = sheetsFor(P, c), shOwn = shs0.filter(function (e) { return (e.codes || []).indexOf(P.L.code) >= 0 || (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase().indexOf(sheetMatch(e)) >= 0; });
+    if (!U.side || U.side.key !== key) U.side = { key: key, tab: pg.length ? 'book' : shOwn.length ? 'sheet' : BL.ans.length ? 'board' : (lp.length ? 'book' : 'board'), pg: (pg[0] || lp[0] || null), sh: shOwn.length ? shOwn[0].id : null };
+    var S = U.side, tabs = [];
+    var shs = sheetsFor(P, c);
+    if (shs.length) tabs.push(['sheet', '📄 ' + (shs.length === 1 ? esc(shs[0].title.length > 22 ? 'Sheet' : shs[0].title) : 'Sheets')]);
+    if (pg.length || lp.length || S.pg) tabs.push(['book', '📖 Book']);
+    tabs.push(['board', '✏️ Board'], ['paper', '📷 Paper']);
+    var ansPg = !P.geo && S.pg && !S.pg.hs && (Dl.answers || []).indexOf(S.pg.n) >= 0 ? S.pg.n : null;
+    if (ansPg) tabs.push(['ans', '✅ Book answers']);
+    var h = '<div class="bl-tabs">' + '<button class="bl-tab bl-big" data-act="bp-big">' + (U.big ? '‹ Back to the step' : '⤢ Bigger') + '</button>' + tabs.map(function (t) { return '<button class="bl-tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="bp-tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    if (S.tab === 'sheet' && shs.length) h += sheetView(P, shs, S);
+    else if (S.tab === 'book' && S.pg) {
+      var all = pg.concat(lp.filter(function (o) { return !pg.some(function (q) { return q.hs === o.hs && q.n === o.n; }); }));
+      if (all.length > 1) h += '<div class="bl-pgs">' + all.map(function (o) { return '<button class="bl-chip' + (o.n === S.pg.n && !!o.hs === !!S.pg.hs ? ' on' : '') + '" data-act="bp-sidepg" data-v="' + (o.hs ? 'h' : 's') + o.n + '">p. ' + (o.from || o.n) + '</button>'; }).join('') + '</div>';
+      h += bookPage(Dl, S.pg);
+    } else if (S.tab === 'ans' && ansPg) {
+      if (!S.ansok && !isMum()) h += '<p>The answers at the back of the book, for page ' + ansPg + '.</p><p class="small">Finish your working first, then check each answer and fix any that are different.</p><button class="btn" data-act="bp-ansok">I have finished. Show the answers</button>';
+      else { var b2 = img('su2a-' + ansPg); h += '<p class="small muted">Answers for page ' + ansPg + ' (find the ones for this page)</p>' + (b2 ? '<img class="bt-gpage" src="' + b2 + '" alt="Answers" data-act="zoompic">' : '<p class="muted">Opening…</p>'); }
+    } else if (S.tab === 'paper') h += '<p class="small muted">Worked it in your notebook? Take a photo of it.</p>' + photo(w);
+    else { U.open[w] = true; h += board(w).replace(/<button class="bt-inkb" data-act="bp-board"[^>]*>Close the board<\/button>/, ''); }
+    return h;
+  }
+  // the guide's printables, cut-apart cards and reference pages that this lesson uses
+  function sheetMatch(e) { return e.title.toLowerCase().replace(/ (page|and formulas|all about decimals)$/, '').replace(/,? set$/, '').trim(); }
+  function sheetsFor(P, c) {
+    var list = (P.D && P.D.sheets) || [], code = P.L.code, txt = [P.L.mat, P.L.res, P.L.prep, (P.W.ref || []).join(' '), (P.W.materials || []).join(' '), c.t].concat(c.subs.map(function (x) { return x.t; })).join(' ').toLowerCase();
+    return list.filter(function (e) { return e.kind !== 'key' && ((e.codes || []).indexOf(code) >= 0 || (!(e.codes || []).length && txt.indexOf(sheetMatch(e)) >= 0)); });
+  }
+  function sheetView(P, list, S) {
+    var e = list.filter(function (x) { return x.id === S.sh; })[0] || list[0], pi = Math.min(S.shp || 0, e.pages.length - 1), h = '';
+    if (list.length > 1) h += '<div class="bl-pgs">' + list.map(function (x) { return '<button class="bl-chip' + (x === e ? ' on' : '') + '" data-act="bp-sh" data-v="' + x.id + '">' + esc(x.title) + '</button>'; }).join('') + '</div>';
+    else h += '<p class="small muted" style="margin:0 0 4px">' + esc(e.title) + '</p>';
+    if (e.pages.length > 1) h += '<div class="bl-pgs">' + e.pages.map(function (x, j) { return '<button class="bl-chip' + (j === pi ? ' on' : '') + '" data-act="bp-shp" data-v="' + j + '">Page ' + (j + 1) + '</button>'; }).join('') + '</div>';
+    var u = img(e.pages[pi]), k = 'S|' + e.pages[pi];
+    U.open[k] = true;
+    h += u ? board(k, false, u, (e.h / e.w) || 1.294).replace(/<button class="bt-inkb" data-act="bp-board"[^>]*>Close the board<\/button>/, '') : u === false ? '<p>This sheet is not in the app.</p>' : '<p class="muted">Opening…</p>';
+    if (e.keys && e.keys.length) {
+      if (!S.keyok && !isMum()) h += '<div class="bl-try"><b>Answers for this sheet</b><p class="small">Finish the sheet first, then check it and fix any that are different.</p><button class="btn ghost" data-act="bp-keyok">I have finished. Show the answers</button></div>';
+      else h += '<p class="small muted" style="margin:10px 0 4px"><b>Answers</b></p>' + e.keys.map(function (x) { var b = img(x); return b ? '<img class="bt-gpage" src="' + b + '" alt="Answers" data-act="zoompic">' : '<p class="muted">Opening…</p>'; }).join('');
+    }
+    return h;
+  }
+  function bookPage(Dl, o) {
+    var n = o.n, max = o.hs ? HSN : 9999, h = '<div class="bl-pnav"><button class="btn ghost small" data-act="bp-sidepg" data-v="' + (o.hs ? 'h' : 's') + (n - 1) + '"' + (n > 1 ? '' : ' disabled') + '>‹</button><span class="small muted">' +
+      (o.hs ? 'Hall & Stevens, page ' + n + (o.from ? ' (your guide: p. ' + o.from + ')' : '') : 'Strayer-Upton, Book 2, page ' + n) + '</span><button class="btn ghost small" data-act="bp-sidepg" data-v="' + (o.hs ? 'h' : 's') + (n + 1) + '"' + (n < max ? '' : ' disabled') + '>›</button></div>';
+    if (o.hs) return h + '<img class="bt-gpage" src="img/hs/hs' + ('00' + n).slice(-3) + '.png" alt="Page ' + n + '" data-act="zoompic">';
+    var a = img('su2p-' + n);
+    h += a ? '<img class="bt-gpage" src="' + a + '" alt="Page ' + n + '" data-act="zoompic">' : a === false ? '<p>This page is not in the app.</p>' : '<p class="muted">Opening…</p>';
+    if (isMum() && (Dl.answers || []).indexOf(+n) >= 0) { var b = img('su2a-' + n); h += '<div class="bt-mum small"><b>For Mum: the book’s answers</b></div>' + (b ? '<img class="bt-gpage" src="' + b + '" alt="Answers">' : '<p class="muted">Opening…</p>'); }
     return h;
   }
   function pageView(Dl) {
@@ -356,7 +469,7 @@
     else if (U.view === 'lesson' && Dl) body = lessonView(Dl);
     else body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : homeView();
     setTimeout(initBoards, 0);
-    return { title: title, who: U.who, body: body };
+    return { title: title, who: U.who, body: body, wide: U.view === 'lesson' && !U.supg && !U.hspg };
   }
   function mumThen(f) {
     if (isMum()) { U.mum = Date.now(); f(); return; }
@@ -371,12 +484,34 @@
       case 'bp-home': U.view = 'home'; U.supg = null; U.hspg = null; refresh(true); break;
       case 'bp-lweek': var pw = v.split(','); U.lt = +pw[0]; U.lw = +pw[1]; U.view = 'lweek'; U.supg = null; refresh(true); break;
       case 'bp-lopen': var po = v.split(','); U.lcode = po[0]; var LR = lrec(); U.ci = po.length > 1 ? +po[1] : (LR.pos && LR.pos.code === po[0] ? LR.pos.ci : 0); LR.pos = { code: U.lcode, ci: U.ci }; A().save(); U.view = 'lesson'; U.supg = null; refresh(true); break;
-      case 'bp-lgo': U.ci = Math.max(0, +v); lrec().pos = { code: U.lcode, ci: U.ci }; A().save(); refresh(true); break;
+      case 'bp-lgo': U.big = false; U.ci = Math.max(0, +v); lrec().pos = { code: U.lcode, ci: U.ci }; A().save(); refresh(true); break;
       case 'bp-lchk': var sc = cst(U.lcode, U.ci); sc.chk = A().today(); A().save(); refresh(); break;
       case 'bp-lres': var sr = cst(U.lcode, U.ci); sr.res = +v; A().save(); refresh(); break;
       case 'bp-lfix': var sf = cst(U.lcode, U.ci); sf.stuck = v === '1' ? 1 : 2; A().save(); refresh(); break;
       case 'bp-ldone': lrec().done[U.lcode] = A().today(); if (U.tick) A().tick(U.tick); else A().save(); A().toast('Lesson done ✓'); var Dd = lessonsData(), Pd = Dd && findL(Dd, U.lcode); if (Pd) { U.lt = Pd.t; U.lw = Pd.w; U.view = 'lweek'; } else U.view = 'home'; refresh(true); break;
-      case 'bp-supg': U.supg = v; refresh(true); break;
+      case 'bp-supg': if (U.view === 'lesson') { U.side = U.side || {}; U.side.tab = 'book'; U.side.pg = { n: +v }; refresh(); break; } U.supg = v; refresh(true); break;
+      case 'bp-tab': U.side.tab = v; refresh(); break;
+      case 'bp-ansok': U.side.ansok = 1; refresh(); break;
+      case 'bp-keyok': U.side.keyok = 1; refresh(); break;
+      case 'bp-sh': U.side.sh = v; U.side.shp = 0; U.side.keyok = 0; U.side.tab = 'sheet'; refresh(); break;
+      case 'bp-shp': U.side.shp = +v; refresh(); break;
+      case 'bp-big': U.big = !U.big; refresh(true); break;
+      case 'bp-sidepg': var hs = v[0] === 'h', nn = +v.slice(1); if (!hs && SUP.indexOf(nn) < 0 && nn < 300) { var dir = nn > U.side.pg.n ? 1 : -1; while (nn > 0 && nn < 300 && SUP.indexOf(nn) < 0) nn += dir; if (SUP.indexOf(nn) < 0) break; } U.side.pg = { hs: hs ? 1 : 0, n: nn }; U.side.tab = 'book'; refresh(); break;
+      case 'bp-bl': var sb = cst(U.lcode, U.ci); BL.s = sb; bst(+v); sb.open = +v; refresh(); break;
+      case 'bp-bltry':
+        var st2 = cst(U.lcode, U.ci), bi = +v, inp = document.getElementById('bl-in'), val = inp ? inp.value.trim() : ''; if (!val) break;
+        BL.s = st2; var bb = bst(bi), Dx = lessonsData(), Px = Dx && findL(Dx, U.lcode), want = Px ? (stepAnswers(Px.L.cards[U.ci])[bi] || {}).x : null;
+        var nv = numVal(val), wv = want != null ? numVal(ansText(want)) : null; bb.last = val;
+        if (nv != null && wv != null && Math.abs(nv - wv) < 1e-9 * Math.max(1, Math.abs(wv))) { bb.ok = 1; st2.open = null; A().toast('Yes ✓'); }
+        else { bb.tries = (bb.tries || 0) + 1; }
+        A().save(); refresh(); break;
+      case 'bp-blshow': var s3 = cst(U.lcode, U.ci); BL.s = s3; bst(+v).shown = 1; s3.open = null; A().save(); refresh(); break;
+      case 'bp-blsaid': var s4 = cst(U.lcode, U.ci); BL.s = s4; var b4 = bst(+v); if (b4.tries && !b4.said2) { b4.said2 = 1; } b4.said = 1; A().save(); refresh(); break;
+      case 'bp-blsame':
+        var pv2 = v.split(','), s5 = cst(U.lcode, U.ci); BL.s = s5; var b5 = bst(+pv2[0]);
+        if (pv2[1] === '1') { b5.ok = 1; s5.open = null; }
+        else { b5.tries = 1; b5.diff = 1; }   // different: think it through beside the guide's answer, then fix
+        A().save(); refresh(); break;
       case 'bp-supgclose': U.supg = null; refresh(true); break;
       case 'bp-hspg': var hv = String(v).split(','); U.hspg = Math.max(1, Math.min(HSN, +hv[0])); U.hsfrom = hv[1] || null; refresh(true); break;
       case 'bp-hsclose': U.hspg = null; refresh(true); break;

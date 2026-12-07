@@ -4,3 +4,4 @@ __pycache__/
 tools/btplace/place_data.py
 tools/btguide/su_sets.py
 tools/btplace/__pycache__/
+tools/btlessons/ovr_private.py

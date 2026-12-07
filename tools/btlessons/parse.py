@@ -41,8 +41,15 @@ def steps(lines):
     """numbered steps with their lettered and roman sub-items; text keeps ⟦teacher⟧ and {n/d}"""
     out = []; cur = None; sub = None; rom = None; links = []
     for l in lines:
-        t = l['t'].strip(); m = NUM.match(t)
-        if m and l['x'] < 100:
+        t = l['t'].strip(); it = t.startswith('⟦'); t0 = t[1:] if it else t; m = NUM.match(t0)
+        if m and (l['x'] < 100 or (l['x'] < 115 and (cur is None or int(m.group(1)) == cur['n'] + 1))):
+            body = ('⟦' if it else '') + m.group(2)
+            cur = {'n': int(m.group(1)), 't': body, 'subs': [], 'links': list(l['links'])}; out.append(cur); sub = rom = None; continue
+        m = SUB.match(t0)
+        if m and cur and 110 < l['x'] < 140:
+            sub = {'k': m.group(1), 't': ('⟦' if it else '') + m.group(2), 'subs': []}; cur['subs'].append(sub); rom = None; cur['links'] += l['links']; continue
+        m = NUM.match(t)
+        if False:
             cur = {'n': int(m.group(1)), 't': m.group(2), 'subs': [], 'links': list(l['links'])}; out.append(cur); sub = rom = None; continue
         m = SUB.match(t)
         if m and cur and 110 < l['x'] < 140:

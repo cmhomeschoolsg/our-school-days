@@ -1,5 +1,5 @@
 """Lock a year's lesson data and its Strayer-Upton pages with the family code (same salt as the guide).
-python3 lock.py <lessons.json> <name e.g. ar5> <png folder>  ; the code is read from /home/claude/bt/CODE."""
+python3 lock.py <lessons.json> <name e.g. ar5> <png folder> [sheets.json]  ; the code is read from /home/claude/bt/CODE."""
 import sys, os, base64, json, glob
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
@@ -10,6 +10,7 @@ salt = base64.b64decode(open(os.path.join(OUT, 'salt.txt')).read().strip())
 A = AESGCM(PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=200000).derive(code.encode()))
 def enc(b): iv = os.urandom(12); return iv + A.encrypt(iv, b, None)
 D = json.load(open(sys.argv[1])); name = sys.argv[2]; png = sys.argv[3]
+if len(sys.argv) > 4: D['sheets'] = json.load(open(sys.argv[4]))   # the printables index (sheets.py); its pictures must be in the png folder
 D['pages'] = sorted(int(os.path.basename(f)[5:-4]) for f in glob.glob(png + '/su2p-*.png'))
 D['answers'] = sorted(int(os.path.basename(f)[5:-4]) for f in glob.glob(png + '/su2a-*.png'))
 open(os.path.join(OUT, name + '.bin'), 'wb').write(enc(json.dumps(D, ensure_ascii=False).encode()))
