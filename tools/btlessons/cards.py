@@ -41,7 +41,6 @@ out = {'year': G['year'], 'terms': []}
 for T in G['terms']:
     TT = {'term': T['term'], 'weeks': []}
     for W in T['weeks']:
-        if not W['lessons']: continue
         WW = {'week': W['week'], 'overview': italics(W.get('overview', '')), 'pace': W.get('pace', []), 'mental': re.findall(r'\d+', W.get('mental', '')),
               'review': W.get('review', []), 'materials': W.get('materials', []), 'acts': W.get('reviewacts', []), 'big': W.get('bigideas', []), 'ref': W.get('refpages', []), 'lessons': []}
         for L in W['lessons']:

@@ -212,10 +212,15 @@
   // ======================= Emma's lessons: Beauty & Truth, Arithmetic Year 5 =======================
   // One numbered step of the guide per screen, whole. The guide's answers stay hidden until she has shown her
   // working (on the board or in a photo) and taps Check. Mum's view (PIN) shows the teacher notes and answers.
-  var LES = { who: { emma: 'ar5' } }, LD = {}, LDL = {}, IMG = {};
+  var LES = { who: { emma: 'ar5' }, geo: { emma: 'ig1' } }, LD = {}, LDL = {}, IMG = {};
+  // Hall & Stevens, Lessons in Experimental and Practical Geometry (1911): out of copyright, kept as page pictures in img/hs/
+  var HSCH = { I: 1, II: 6, III: 11, IV: 14, V: 19, VI: 28, VII: 33, VIII: 41, IX: 48, X: 55, XI: 63, XII: 69, XIII: 79, XIV: 86 }, HSN = 103;
+  // the guide's page numbers come from a different printing; checked page by page against this 1911 Macmillan printing
+  var HSMAP = { 8: 6, 11: 8, 19: 14, 23: 17, 24: 18, 26: 19, 27: 20, 29: 21, 30: 22, 32: 23, 33: 24, 34: 26, 44: 33, 45: 34, 46: 34 };
   function lkey() { return LES.who[U.who] || null; }
-  function lessonsData() {
-    var k = lkey(); if (!k || !KEY) return null; if (LD[k]) return LD[k];
+  function geoData() { var k = LES.geo[U.who]; return k ? lessonsData(k) : null; }
+  function lessonsData(kk) {
+    var k = kk || lkey(); if (!k || !KEY) return null; if (LD[k]) return LD[k];
     if (!LDL[k]) {
       LDL[k] = 1;
       fetch('data/bt/' + k + '.bin', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
@@ -234,14 +239,17 @@
   }
   function lrec() { var R = rec(); R.les = R.les || { done: {}, pos: null, st: {} }; R.les.st = R.les.st || {}; return R.les; }
   function allLessons(Dl) { var out = []; Dl.terms.forEach(function (T, t) { T.weeks.forEach(function (W, w) { W.lessons.forEach(function (L, l) { out.push({ t: t, w: w, l: l, L: L, T: T, W: W }); }); }); }); return out; }
-  function findL(Dl, code) { var a = allLessons(Dl); for (var i = 0; i < a.length; i++) if (a[i].L.code === code) return a[i]; return null; }
+  function findL(Dl, code) { if (/^IG/.test(code)) { var Gd = geoData(); if (!Gd) return null; Dl = Gd; } var a = allLessons(Dl); for (var i = 0; i < a.length; i++) if (a[i].L.code === code) { a[i].geo = /^IG/.test(code); a[i].D = Dl; return a[i]; } return null; }
   // text of the guide: {n/d}, ⟦for Mum⟧, ⟪italics⟫, ⟨answers⟩, and page numbers of Strayer-Upton as buttons
   function rt(t, show, pages) {
     var mum = isMum(), h = fr(t);
     h = h.replace(/⟦([^⟧]*)⟧/g, function (m, x) { return mum ? '<span class="bl-mum">For Mum: ' + x + '</span>' : ''; });
     h = h.replace(/⟪([^⟫]*)⟫/g, '<i>$1</i>');
     h = h.replace(/⟨([^⟩]*)⟩/g, function (m, x) { return mum || show ? ' <span class="bl-ans">' + x + '</span>' : ' <span class="bl-hid">?</span>'; });
-    if (pages) h = h.replace(/\b(pp?\.|pages?)(\s*)((?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&amp;)\s*)?)+)/g, function (m, w, sp, nums) {
+    if (pages === 'hs') {
+      h = h.replace(/\b(pp?\.|pages?)(\s*)((?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&amp;)\s*)?)+)/g, function (m, w, sp, nums) { return w + sp + nums.replace(/\d+/g, function (n) { return HSMAP[+n] ? '<button class="bl-pg" data-act="bp-hspg" data-v="' + HSMAP[+n] + ',' + n + '">' + n + '</button>' : n; }); });
+      h = h.replace(/\bCh\.\s*([IVX]+)\b/g, function (m, c) { return HSCH[c] ? '<button class="bl-pg" data-act="bp-hspg" data-v="' + HSCH[c] + '">Ch. ' + c + '</button>' : m; });
+    } else if (pages) h = h.replace(/\b(pp?\.|pages?)(\s*)((?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&amp;)\s*)?)+)/g, function (m, w, sp, nums) {
       return w + sp + nums.replace(/\d+/g, function (n) { return pages.indexOf(+n) >= 0 ? '<button class="bl-pg" data-act="bp-supg" data-v="' + n + '">' + n + '</button>' : n; });
     });
     return h;
@@ -256,15 +264,16 @@
   }
   function lessonsHome(Dl) {
     var R = lrec(), all = allLessons(Dl), h = '<h3 style="margin:16px 0 6px">Lessons: Arithmetic, Year ' + Dl.year + '</h3>';
+    var Gd = geoData(); if (Gd) { all = []; Dl.terms.forEach(function (T, t) { T.weeks.forEach(function (W, w) { W.lessons.forEach(function (L, l) { all.push({ t: t, w: w, l: l, L: L, T: T, W: W }); }); var GT = Gd.terms[t], GW = GT && GT.weeks.filter(function (x) { return x.week === W.week; })[0]; if (GW) GW.lessons.forEach(function (L, l) { all.push({ t: t, w: w, l: l, L: L, T: T, W: W }); }); }); }); }
     var nxt = null; for (var i = 0; i < all.length; i++) if (!R.done[all[i].L.code] && !all[i].L.optional) { nxt = all[i]; break; }
     var P = R.pos && findL(Dl, R.pos.code);
-    if (P && !R.done[P.L.code]) h += '<button class="bt-continue" data-act="bp-lopen" data-v="' + P.L.code + '"><b>Continue: ' + esc(P.L.title) + '</b><span>Term ' + P.T.term + ', Week ' + P.W.week + ', Lesson ' + P.L.l + '</span></button>';
-    else if (nxt) h += '<button class="bt-continue" data-act="bp-lopen" data-v="' + nxt.L.code + '"><b>Next: ' + esc(nxt.L.title) + '</b><span>Term ' + nxt.T.term + ', Week ' + nxt.W.week + ', Lesson ' + nxt.L.l + '</span></button>';
+    if (P && !R.done[P.L.code]) h += '<button class="bt-continue" data-act="bp-lopen" data-v="' + P.L.code + '"><b>Continue: ' + esc(P.L.title) + '</b><span>Term ' + P.T.term + ', Week ' + P.W.week + ', ' + (P.geo ? 'Geometry' : 'Lesson ' + P.L.l) + '</span></button>';
+    else if (nxt) h += '<button class="bt-continue" data-act="bp-lopen" data-v="' + nxt.L.code + '"><b>Next: ' + esc(nxt.L.title) + '</b><span>Term ' + nxt.T.term + ', Week ' + nxt.W.week + ', ' + (/^IG/.test(nxt.L.code) ? 'Geometry' : 'Lesson ' + nxt.L.l) + '</span></button>';
     Dl.terms.forEach(function (T, t) {
       h += '<details class="bt-mumbox"' + (nxt && nxt.t === t ? ' open' : '') + '><summary><b>Term ' + T.term + '</b></summary>';
       T.weeks.forEach(function (W, w) {
         var n = W.lessons.filter(function (L) { return R.done[L.code]; }).length;
-        h += '<button class="bt-wkrow" data-act="bp-lweek" data-v="' + t + ',' + w + '"><b>Week ' + W.week + ': ' + esc(((W.lessons[0] || {}).title || '').replace(/,? Pt\. \d+$/, '')) + '</b><span>' + n + ' of ' + W.lessons.length + ' lessons done</span></button>';
+        h += '<button class="bt-wkrow" data-act="bp-lweek" data-v="' + t + ',' + w + '"><b>Week ' + W.week + ': ' + esc(((W.lessons[0] || {}).title || 'Term exam').replace(/,? Pt\. \d+$/, '')) + '</b><span>' + n + ' of ' + W.lessons.length + ' lessons done</span></button>';
       });
       h += '</details>';
     });
@@ -273,8 +282,9 @@
   function weekView(Dl) {
     var T = Dl.terms[U.lt], W = T.weeks[U.lw], R = lrec(), pages = Dl.pages || [], mum = isMum();
     var h = '<div class="btns"><button class="btn ghost small" data-act="bp-home">‹ Back</button></div><h3 style="margin:6px 0">Term ' + T.term + ', Week ' + W.week + '</h3>';
-    W.lessons.forEach(function (L) {
-      h += '<button class="bt-day" data-act="bp-lopen" data-v="' + L.code + '"><b>' + (R.done[L.code] ? '✓ ' : '') + 'Lesson ' + L.l + ': ' + esc(L.title) + (L.optional ? ' (optional)' : '') + '</b><small>' + (R.done[L.code] ? 'Done ' + esc(R.done[L.code]) : L.cards.length + ' steps') + '</small></button>';
+    var Gd = geoData(), GW = Gd && Gd.terms[U.lt] && Gd.terms[U.lt].weeks.filter(function (x) { return x.week === W.week; })[0];
+    W.lessons.concat(GW ? GW.lessons : []).forEach(function (L) {
+      h += '<button class="bt-day" data-act="bp-lopen" data-v="' + L.code + '"><b>' + (R.done[L.code] ? '✓ ' : '') + (/^IG/.test(L.code) ? 'Geometry' : 'Lesson ' + L.l) + ': ' + esc(L.title) + (L.optional ? ' (optional)' : '') + '</b><small>' + (R.done[L.code] ? 'Done ' + esc(R.done[L.code]) : L.cards.length + ' steps') + '</small></button>';
     });
     if (W.review.length || W.mental.length) {
       h += '<div class="bt-page" style="min-height:0"><b>Review day</b><p class="small" style="margin:4px 0">Practice from Strayer-Upton, Book 2. Do some problems from each, not all of them.</p><ul>' +
@@ -290,11 +300,11 @@
   }
   function cst(code, i) { var R = lrec(), k = code + '|' + i; return R.st[k] = R.st[k] || {}; }
   function lessonView(Dl) {
-    var P = findL(Dl, U.lcode); if (!P) { U.view = 'home'; return homeView(); }
-    var L = P.L, ci = Math.min(U.ci || 0, L.cards.length - 1), c = L.cards[ci], s = cst(L.code, ci), mum = isMum(), pages = Dl.pages || [];
+    var P = findL(Dl, U.lcode); if (!P) { if (/^IG/.test(U.lcode || '') && !geoData()) return '<p class="muted">Opening…</p>'; U.view = 'home'; return homeView(); }
+    var L = P.L, ci = Math.min(U.ci || 0, L.cards.length - 1), c = L.cards[ci], s = cst(L.code, ci), mum = isMum(), pages = P.geo ? 'hs' : (Dl.pages || []);
     var h = '<div class="btns"><button class="btn ghost small" data-act="bp-lweek" data-v="' + P.t + ',' + P.w + '">‹ Week ' + P.W.week + '</button></div>';
     h += '<div class="bt-prog">' + L.cards.map(function (x, j) { return '<i class="' + (j < ci ? 'past' : j === ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
-    h += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · Lesson ' + L.l + ' · ' + esc(L.title) + '</div>';
+    h += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · ' + (P.geo ? 'Geometry' : 'Lesson ' + L.l) + ' · ' + esc(L.title) + '</div>';
     if (ci === 0 && (L.mat || (mum && (L.obj || L.note || L.prep || L.res)))) {
       h += (L.mat ? '<p class="small"><b>You need:</b> ' + rt(L.mat) + '</p>' : '');
       if (mum) h += '<div class="bt-mum small"><b>For Mum</b>' + (L.obj ? '<p>' + rt(L.obj) + '</p>' : '') + (L.res ? '<p>Resources: ' + rt(L.res, false, pages) + '</p>' : '') + (L.note ? '<p>' + rt(L.note) + '</p>' : '') + (L.prep ? '<p>Teacher prep: ' + rt(L.prep) + '</p>' : '') + '</div>';
@@ -321,6 +331,12 @@
     if (isMum() && (Dl.answers || []).indexOf(+n) >= 0) { var b = img('su2a-' + n); h += '<div class="bt-mum small"><b>For Mum: the book’s answers</b></div>' + (b ? '<img class="bt-gpage" src="' + b + '" alt="Answers">' : '<p class="muted">Opening…</p>'); }
     return h;
   }
+  function hsView() {
+    var n = +U.hspg, f = 'img/hs/hs' + ('00' + n).slice(-3) + '.png', ch = Object.keys(HSCH).filter(function (k) { return HSCH[k] <= n; }).pop();
+    return '<div class="btns"><button class="btn ghost small" data-act="bp-hsclose">‹ Back</button></div><p class="small muted">Hall & Stevens, Lessons in Experimental and Practical Geometry (1911), page ' + n + (ch ? ' · Chapter ' + ch : '') + '</p>' + (U.hsfrom ? '<p class="small muted">Your guide calls this page ' + esc(U.hsfrom) + ': its page numbers come from a different printing of the book.</p>' : '') +
+      '<div class="bt-nav"><button class="btn ghost" data-act="bp-hspg" data-v="' + (n - 1) + '"' + (n > 1 ? '' : ' disabled') + '>‹ Page ' + (n - 1) + '</button><button class="btn ghost" data-act="bp-hspg" data-v="' + (n + 1) + '"' + (n < HSN ? '' : ' disabled') + '>Page ' + (n + 1) + ' ›</button></div>' +
+      '<img class="bt-gpage" src="' + f + '" alt="Page ' + n + '">';
+  }
   function mumList(Dl) {
     var R = lrec(), out = [];
     Object.keys(R.st).forEach(function (k) { var s = R.st[k]; if (s.stuck === 2) { var p = k.split('|'), P = findL(Dl, p[0]); if (P) out.push({ k: k, P: P, ci: +p[1] }); } });
@@ -334,7 +350,8 @@
     var title = 'Maths, Beauty & Truth';
     if (!D) return { title: title, who: U.who, body: lockView() };
     var Dl = lessonsData(), body;
-    if (U.supg && Dl) body = pageView(Dl);
+    if (U.hspg) body = hsView();
+    else if (U.supg && Dl) body = pageView(Dl);
     else if (U.view === 'lweek' && Dl) body = weekView(Dl);
     else if (U.view === 'lesson' && Dl) body = lessonView(Dl);
     else body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : homeView();
@@ -351,7 +368,7 @@
     if (!D) return;
     var r = active(); if (isMum()) U.mum = Date.now();
     switch (a) {
-      case 'bp-home': U.view = 'home'; U.supg = null; refresh(true); break;
+      case 'bp-home': U.view = 'home'; U.supg = null; U.hspg = null; refresh(true); break;
       case 'bp-lweek': var pw = v.split(','); U.lt = +pw[0]; U.lw = +pw[1]; U.view = 'lweek'; U.supg = null; refresh(true); break;
       case 'bp-lopen': var po = v.split(','); U.lcode = po[0]; var LR = lrec(); U.ci = po.length > 1 ? +po[1] : (LR.pos && LR.pos.code === po[0] ? LR.pos.ci : 0); LR.pos = { code: U.lcode, ci: U.ci }; A().save(); U.view = 'lesson'; U.supg = null; refresh(true); break;
       case 'bp-lgo': U.ci = Math.max(0, +v); lrec().pos = { code: U.lcode, ci: U.ci }; A().save(); refresh(true); break;
@@ -361,6 +378,8 @@
       case 'bp-ldone': lrec().done[U.lcode] = A().today(); if (U.tick) A().tick(U.tick); else A().save(); A().toast('Lesson done ✓'); var Dd = lessonsData(), Pd = Dd && findL(Dd, U.lcode); if (Pd) { U.lt = Pd.t; U.lw = Pd.w; U.view = 'lweek'; } else U.view = 'home'; refresh(true); break;
       case 'bp-supg': U.supg = v; refresh(true); break;
       case 'bp-supgclose': U.supg = null; refresh(true); break;
+      case 'bp-hspg': var hv = String(v).split(','); U.hspg = Math.max(1, Math.min(HSN, +hv[0])); U.hsfrom = hv[1] || null; refresh(true); break;
+      case 'bp-hsclose': U.hspg = null; refresh(true); break;
       case 'bp-go': U.view = 'check'; refresh(true); break;
       case 'bp-mum': mumThen(function () {}); break;
       case 'bp-lock': U.mum = 0; if (U.view === 'mark') U.view = 'home'; refresh(true); break;

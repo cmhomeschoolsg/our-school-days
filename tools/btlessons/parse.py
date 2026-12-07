@@ -1,13 +1,14 @@
 """Beauty & Truth Arithmetic guide (Years 2-6 layout) -> terms, weeks, lessons, numbered steps."""
 import json, re, sys
 L = json.load(open(sys.argv[1])); Y = sys.argv[2]
-FOOT = re.compile(r'Beauty & Truth Math$|^Arithmetic\s*•\s*Y\d|^©')
+FOOT = re.compile(r'Beauty & Truth Math$|^(Arithmetic|Intro to Geometry|Intro to Algebra|Elementary \w+)\s*•\s*Y?\d|^©')
 L = [l for l in L if not FOOT.search(l['t']) and l['y'] < 725]
+PFX = sys.argv[4] if len(sys.argv) > 4 else 'AR'
 WK = re.compile(r'ARITHMETIC\. YEAR %s\. TERM (\d)\. WEEK (\d+)' % Y)
-LC = re.compile(r'AR\. ?Y%s\. ?T(\d)\. ?W(\d+)\. ?L(\d+)(\s*\[OPTIONAL\])?' % Y)
+LC = re.compile(r'%s\. ?Y%s\. ?T(\d)\. ?W(\d+)(?:\. ?L(\d+))?(\s*\[OPTIONAL\])?' % (PFX, Y))
 HEADS = ['STREAM', 'RESOURCES USED', 'OBJECTIVES', 'SPECIAL MATERIALS NEEDED', 'SPECIAL NOTE', 'TEACHER PREP', 'THE PLAN', 'STUDENT RESPONSE', 'REVIEW ACTIVITIES',
          'OVERVIEW', 'SUGGESTED PACE', 'MENTAL MATH IDEAS', 'SUGGESTED REVIEW', 'BIG IDEAS NEEDED BEFORE BEGINNING', 'ONGOING REFERENCE PAGES', 'SPECIAL MATERIALS NEEDED SUGGESTED REVIEW', 'TERM REFERENCE PAGES', 'BIG IDEAS TO BE REVIEWED']
-STOP = re.compile(r'^(ALL ABOUT THE TERM|PROBLEM SUGGESTIONS|TABLE OF CONTENTS|• TERM EXAM •|TERM AT A GLANCE)$')
+STOP = re.compile(r'^(ALL ABOUT THE TERM|PROBLEM SUGGESTIONS|TABLE OF CONTENTS|• TERM EXAM •|TERM AT A GLANCE|MATERIALS NEEDED)$')
 # blocks
 marks = []
 for i, l in enumerate(L):
@@ -16,7 +17,7 @@ for i, l in enumerate(L):
     m = LC.fullmatch(l['t'].strip())
     if m:
         title = L[i - 1]['t'].strip(' •') if i and L[i - 1]['t'].startswith('•') else ''
-        marks.append(('lesson', i, int(m.group(1)), int(m.group(2)), int(m.group(3)), title, bool(m.group(4))))
+        marks.append(('lesson', i, int(m.group(1)), int(m.group(2)), int(m.group(3) or 1), title, bool(m.group(4))))
     if STOP.match(l['t'].strip()): marks.append(('stop', i))
 def sections(a, b):
     """two columns at the top of each page (left x<300, right x>=300); full-width text below follows the last heading"""
@@ -89,7 +90,7 @@ for k, mk in enumerate(marks):
     else:
         T = terms.setdefault(mk[2], {'term': mk[2], 'weeks': {}})
         W = T['weeks'].setdefault(mk[3], {'week': mk[3], 'lessons': []})
-        W['lessons'].append({'code': 'T%dW%dL%d' % (mk[2], mk[3], mk[4]), 'l': mk[4], 'title': mk[5], 'optional': mk[6],
+        W['lessons'].append({'code': ('' if PFX == 'AR' else PFX) + 'T%dW%dL%d' % (mk[2], mk[3], mk[4]), 'l': mk[4], 'title': mk[5], 'optional': mk[6],
             'res': flat(S.get('RESOURCES USED', [])), 'obj': flat(S.get('OBJECTIVES', [])), 'mat': flat(S.get('SPECIAL MATERIALS NEEDED', [])),
             'note': flat(S.get('SPECIAL NOTE', [])), 'prep': flat(S.get('TEACHER PREP', [])),
             'plan': steps(S.get('THE PLAN', [])), 'resp': steps(S.get('STUDENT RESPONSE', [])), 'acts': steps(S.get('REVIEW ACTIVITIES', []))})
