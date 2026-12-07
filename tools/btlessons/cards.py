@@ -94,6 +94,25 @@ for T in out['terms']:
     for W in T['weeks']:
         for L in W['lessons']:
             for c in L['cards']: c['ans'] = '⟨' in json.dumps(c, ensure_ascii=False)
+# The 2026 Year 5 guide prints two lesson codes wrongly: 'Rounding Decimals' says T2.W8.L1 but sits in Term 3, Week 8
+# (the week's pace lists it as Day 1), and 'Term Review, Pt. 3' says T2.W11.L2. Put them where the guide's pace says.
+def fixcodes(out):
+    wk = {(T['term'], W['week']): W for T in out['terms'] for W in T['weeks']}
+    for T in out['terms']:
+        for W in T['weeks']:
+            for L in list(W['lessons']):
+                if L['code'] == 'T2W8L1' and L['title'] == 'Rounding Decimals' and (3, 8) in wk:
+                    W['lessons'].remove(L); L['code'] = 'T3W8L1'; L['l'] = 1; wk[(3, 8)]['lessons'].insert(0, L)
+                if L['code'] == 'T2W11L2' and L['title'].endswith('Pt. 3'): L['code'] = 'T2W11L3'; L['l'] = 3
+if out.get('year', G.get('year')) == 5: fixcodes(out)
+# think-again prompts written for each step from the guide's own questions (kept privately, beside the bought text)
+if len(sys.argv) > 3:
+    HN = json.load(open(sys.argv[3]))
+    for T in out['terms']:
+        for W in T['weeks']:
+            for L in W['lessons']:
+                for i, c in enumerate(L['cards']):
+                    if L['code'] + '|' + str(i) in HN: c['hint'] = HN[L['code'] + '|' + str(i)]
 json.dump(out, open(sys.argv[2], 'w'), ensure_ascii=False)
 n = sum(len(L['cards']) for T in out['terms'] for W in T['weeks'] for L in W['lessons'])
 a = sum(c['ans'] for T in out['terms'] for W in T['weeks'] for L in W['lessons'] for c in L['cards'])
