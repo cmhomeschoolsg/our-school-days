@@ -149,6 +149,27 @@
       var d = cur();
       if (id && d && !doneToday(id)) addToday(id);
       else save();
+    },
+    // for the Beauty & Truth placement check (btp.js)
+    askPin: function (who, then) {
+      askPin(who, 'check', then);
+    },
+    hasPin: function (who) {
+      return hasPin(who);
+    },
+    openSheet: function (v) {
+      openSheet(v);
+    },
+    shrinkPhoto: function (f) {
+      return shrinkPhoto(f);
+    },
+    putFile: function (k, blob, path) {
+      return vput(k, blob).then(function () {
+        blobQueue(k, path);
+      });
+    },
+    getFile: function (k, ent) {
+      return blobLocal(k, ent);
     }
   };
   function handle(e) {
@@ -171,6 +192,10 @@
     }
     if (act.indexOf('bk-') === 0) {
       bkAct(act, v);
+      return;
+    }
+    if (act.indexOf('bp-') === 0) {
+      if (window.SDBTP) window.SDBTP.act(act, v, el);
       return;
     }
     if (act.indexOf('bt-') === 0) {

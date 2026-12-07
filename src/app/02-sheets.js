@@ -164,6 +164,8 @@
         return mtSheet(null, parts[1], true);
       case 'btm':
         return window.SDBTM ? window.SDBTM.sheet(parts[1]) : { title: '', body: '' };
+      case 'btp':
+        return window.SDBTP ? window.SDBTP.sheet(parts[1], tickId) : { title: '', body: '' };
       case 'num':
         return nmSheet(tickId, parts[1]);
       case 'numq':

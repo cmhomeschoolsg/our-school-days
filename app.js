@@ -2349,6 +2349,8 @@
         return mtSheet(null, parts[1], true);
       case 'btm':
         return window.SDBTM ? window.SDBTM.sheet(parts[1]) : { title: '', body: '' };
+      case 'btp':
+        return window.SDBTP ? window.SDBTP.sheet(parts[1], tickId) : { title: '', body: '' };
       case 'num':
         return nmSheet(tickId, parts[1]);
       case 'numq':
@@ -10602,6 +10604,18 @@
       })
     );
   }
+  // The family code that unlocks the Beauty & Truth pages, as saved on this tablet (Settings is behind Mum's PIN).
+  function btCodeHTML() {
+    var c = null;
+    try {
+      c = localStorage.getItem('btcode');
+    } catch (e) {}
+    return c
+      ? '<details style="margin-top:10px"><summary class="small">Show the family code saved on this tablet</summary><p style="font-size:20px;font-weight:800;margin:6px 0 0;user-select:all">' +
+          esc(c) +
+          '</p></details>'
+      : '<p class="small muted" style="margin:10px 0 0">The family code is not saved on this tablet.</p>';
+  }
   function settingsSheet() {
     var d = cur();
     var synced = window.SDsync && window.SDsync.status().user;
@@ -10620,7 +10634,9 @@
     body +=
       '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';
     body +=
-      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guide (Arithmetic, Year 1), one card at a time: she thinks first, then answers and checks. This is now Emily’s Maths in her list.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btm:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btm:emma">Emma</button></div></div>';
+      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guide (Arithmetic, Year 1), one card at a time: she thinks first, then answers and checks. This is now Emily’s Maths in her list.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btm:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btm:emma">Emma</button></div>' +
+      btCodeHTML() +
+      '</div>';
     body +=
       '<div class="card"><h3>School days</h3><p class="small muted" style="margin:0 0 8px">' +
       (synced
@@ -18795,6 +18811,27 @@
       var d = cur();
       if (id && d && !doneToday(id)) addToday(id);
       else save();
+    },
+    // for the Beauty & Truth placement check (btp.js)
+    askPin: function (who, then) {
+      askPin(who, 'check', then);
+    },
+    hasPin: function (who) {
+      return hasPin(who);
+    },
+    openSheet: function (v) {
+      openSheet(v);
+    },
+    shrinkPhoto: function (f) {
+      return shrinkPhoto(f);
+    },
+    putFile: function (k, blob, path) {
+      return vput(k, blob).then(function () {
+        blobQueue(k, path);
+      });
+    },
+    getFile: function (k, ent) {
+      return blobLocal(k, ent);
     }
   };
   function handle(e) {
@@ -18817,6 +18854,10 @@
     }
     if (act.indexOf('bk-') === 0) {
       bkAct(act, v);
+      return;
+    }
+    if (act.indexOf('bp-') === 0) {
+      if (window.SDBTP) window.SDBTP.act(act, v, el);
       return;
     }
     if (act.indexOf('bt-') === 0) {
