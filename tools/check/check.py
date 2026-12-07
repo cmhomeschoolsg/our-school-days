@@ -2,11 +2,12 @@
 then each button inside it, and reports any error. Run after every change:
     python3 tools/check/check.py            (quick: every screen)
     python3 tools/check/check.py --deep     (also presses the buttons inside each screen)
-Needs Playwright and Chrome. Prints OK or the list of problems."""
+Needs Playwright and Chrome (set CHROME to use a Chrome at another place). Prints OK or the list of problems."""
 import asyncio, sys, os, re
 from playwright.async_api import async_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CHROME = os.environ.get('CHROME') or ('/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else None)
 URL = 'file://' + os.path.join(ROOT, 'index.html')
 DEEP = '--deep' in sys.argv
 # buttons a check must not press: they wipe, restore, sign out, record sound or open other pages
@@ -17,7 +18,7 @@ async def run():
     if subprocess.run(['node', os.path.join(ROOT, 'tools', 'build-app.js'), '--check']).returncode: sys.exit(1)
     problems = []; opened = 0; pressed = 0
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'])
+        b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'])
         for who, label in [('emma', "Emma's list"), ('emily', "Emily's list"), ('all', 'Everything')]:
             ctx = await b.new_context(viewport={'width': 820, 'height': 1180})
             pg = await ctx.new_page()

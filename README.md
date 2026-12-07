@@ -49,7 +49,8 @@ The parts share one set of variables, so they only work joined together.
 ## Making a change
 
 1. Edit the part in `src/app/` (or the data file).
-2. `node tools/build-app.js` to rebuild `app.js`.
+2. `node tools/build-app.js` to rebuild `app.js`. It also changes the `CACHE` name in `sw.js` whenever anything the iPads save has changed, so they fetch the new version.
 3. `python3 tools/check/check.py` opens every screen for Emma, Emily and Mum and reports any error.
    `python3 tools/check/check.py --deep` also presses the buttons inside each screen (about 3 minutes).
-4. Change the `CACHE` name in `sw.js`, so the iPads fetch the new version.
+
+GitHub runs the same check by itself on every change (see `.github/workflows/check.yml`); a red cross on a change means a screen broke or step 2 was missed. To run the slower `--deep` check there, open Actions, pick "Check every screen" and press "Run workflow" with deep ticked.
