@@ -1,7 +1,19 @@
 window.CONTENT = {
 "meta": {
 "brand": "Notes From Another Mother",
-"term": "Term until Christmas 2026"
+"term": "Term 1, January to March 2027"
+},
+"calSuggest": {
+"label": "Term 1, 2027",
+"note": "Suggested from the MOE 2027 school calendar and the 2027 public holidays. Change any date after adding.",
+"terms": {
+"t2027_1": { "name": "Term 1, 2027", "s": "2027-01-04", "e": "2027-03-26" }
+},
+"off": {
+"o2027_cny": { "why": "Chinese New Year", "s": "2027-02-08", "e": "2027-02-09" },
+"o2027_hrp": { "why": "Hari Raya Puasa", "s": "2027-03-10", "e": "2027-03-10" },
+"o2027_gf": { "why": "Good Friday", "s": "2027-03-26", "e": "2027-03-26" }
+}
 },
 "poets": {
 "emma": {
@@ -10051,11 +10063,11 @@ window.CONTENT = {
 "narration": true,
 "items": [
 {
-"id": "ln_greek",
+"id": "ln_greek6",
 "label": "Greek Mythology · Asgard to Athens",
 "icon": "🏛️",
 "mins": 30,
-"open": "book:a2aE"
+"open": "book:a2a6E"
 },
 {
 "id": "ln_sss",
@@ -10853,17 +10865,24 @@ window.CONTENT = {
 "name": "Narration · two a day",
 "items": [
 {
-"id": "lw_fables",
-"open": "book:aesop",
-"label": "Aesop's Fables",
-"icon": "🦊",
+"id": "lw_betsy",
+"open": "book:betsyM",
+"label": "Literature · Understood Betsy",
+"icon": "🐄",
 "mins": 15
 },
 {
-"id": "lw_tales",
-"open": "book:blue",
-"label": "Tales",
+"id": "lw_duke",
+"open": "book:dukeM",
+"label": "Biography · The Little Duke",
 "icon": "🏰",
+"mins": 15
+},
+{
+"id": "lw_burgess",
+"open": "book:burgessM",
+"label": "Nature Lore · The Burgess Animal Book",
+"icon": "🐇",
 "mins": 15
 },
 {
@@ -10877,6 +10896,13 @@ window.CONTENT = {
 "open": "book:island",
 "label": "British History",
 "icon": "👑",
+"mins": 15
+},
+{
+"id": "lw_worldhist",
+"open": "book:hillyerHM",
+"label": "World History · A Child’s History of the World",
+"icon": "🌍",
 "mins": 15
 },
 {

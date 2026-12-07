@@ -1111,6 +1111,38 @@
       '</div></div>'
     );
   }
+  // Suggested dates for the next term (CONTENT.calSuggest), added with one tap. Fixed ids, so adding twice does nothing.
+  function calSuggestMissing(c) {
+    var g = C.calSuggest,
+      miss = [];
+    if (!g) return miss;
+    ['terms', 'off'].forEach(function (k) {
+      Object.keys(g[k] || {}).forEach(function (id) {
+        if (!(c[k] || {})[id] && !((c.skipSuggest || {})[id])) miss.push({ k: k, id: id, v: g[k][id] });
+      });
+    });
+    return miss;
+  }
+  function calSuggestHTML(c) {
+    var miss = calSuggestMissing(c);
+    if (!miss.length) return '';
+    return (
+      '<div class="cal-suggest" style="border:1px dashed var(--line,#ccc);border-radius:10px;padding:8px 10px;margin:0 0 8px">' +
+      '<p class="small" style="margin:0 0 4px"><b>Suggested: ' +
+      esc(C.calSuggest.label || 'next term') +
+      '</b></p>' +
+      miss
+        .map(function (m) {
+          var v = m.v,
+            when = fmtDate(v.s) + (v.e && v.e !== v.s ? ' to ' + fmtDate(v.e) : '');
+          return '<p class="small" style="margin:0">' + esc(m.k === 'terms' ? v.name : 'Day off · ' + v.why) + ': ' + esc(when) + '</p>';
+        })
+        .join('') +
+      (C.calSuggest.note ? '<p class="small muted" style="margin:4px 0 0">' + esc(C.calSuggest.note) + '</p>' : '') +
+      '<div class="btns"><button class="btn small" data-act="calsuggest">Add these dates</button>' +
+      '<button class="btn ghost small" data-act="calnosuggest">Not now</button></div></div>'
+    );
+  }
   function calCardHTML() {
     var c = S.cal || {},
       T = calTerms(),
@@ -1139,7 +1171,8 @@
         })
         .join('') +
       '</div>' +
-      '<p class="small" style="margin:12px 0 4px"><b>Terms</b></p>';
+      '<p class="small" style="margin:12px 0 4px"><b>Terms</b></p>' +
+      calSuggestHTML(c);
     var Tall = Object.keys(c.terms || {})
       .map(function (id) {
         return { id: id, name: c.terms[id].name || '', s: c.terms[id].s || '', e: c.terms[id].e || '' };
@@ -1272,6 +1305,23 @@
           s: s,
           e: isoAdd(s, 7 * 10 - 3)
         };
+        save();
+        refreshSheet();
+        break;
+      case 'calsuggest':
+        calSuggestMissing(c).forEach(function (m) {
+          c[m.k][m.id] = JSON.parse(JSON.stringify(m.v));
+        });
+        save();
+        toast('Dates added');
+        refreshSheet();
+        render();
+        break;
+      case 'calnosuggest':
+        c.skipSuggest = c.skipSuggest || {};
+        calSuggestMissing(c).forEach(function (m) {
+          c.skipSuggest[m.id] = 1;
+        });
         save();
         refreshSheet();
         break;
