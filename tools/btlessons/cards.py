@@ -53,6 +53,7 @@ def title_list(x):
     return [re.sub(r'\s+', ' ', i.replace('⟦', '').replace('⟧', '')).strip() for i in x] if isinstance(x, list) else x
 def step_card(s, sec):
     c = {'sec': sec, 'n': s['n'], 't': prep(s['t']), 'subs': [], 'links': s.get('links', [])}
+    if s.get('tbl'): c['tbl'] = 1
     for x in s['subs']:
         c['subs'].append({'k': x['k'], 't': prep(x['t']), 'subs': [{'k': r['k'], 't': prep(r['t'])} for r in x['subs']]})
     blob = json.dumps(c, ensure_ascii=False)

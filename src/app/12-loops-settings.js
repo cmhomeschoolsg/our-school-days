@@ -180,7 +180,7 @@
     body +=
       '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';
     body +=
-      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guide (Arithmetic, Year 1), one card at a time: she thinks first, then answers and checks. This is now Emily’s Maths in her list.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btm:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btm:emma">Emma</button></div>' +
+      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guides. Emily: Arithmetic Year 1, day by day as the guide’s pace sets it, the step on the left and her table, sheets and board on the right; 🔊 Listen reads it to her. Emma: her placement check and Year 5 lessons.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btp:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btp:emma">Emma</button></div>' +
       btCodeHTML() +
       '</div>';
     body +=

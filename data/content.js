@@ -11210,7 +11210,7 @@ window.CONTENT = {
 "label": "Maths · Beauty & Truth",
 "icon": "🔢",
 "mins": 25,
-"open": "btm:emily"
+"open": "btp:emily"
 },
 {
 "id": "m_reading",

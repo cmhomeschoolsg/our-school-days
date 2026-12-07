@@ -7,7 +7,7 @@ SKIP = re.compile(r'^(TERM \d ●|PRINTABLES|CARDSTOCK PRINTABLES|PRINTABLES ANS
 def codes(lab):
     """'AR. Y5. T3. W5. L1., L4., & W7. L1.' -> ['T3W5L1','T3W5L4','T3W7L1']; 'W2. REVIEW' -> ['T3W2R']; IG weeks -> IGTxWyL1"""
     ig = lab.strip().startswith('IG') or tag.lower().startswith('ig')
-    lab = re.sub(r'\s+', '', lab).replace('AR.', '').replace('IG.', '')
+    lab = re.sub(r'\s+', '', lab).replace('AR.', '').replace('IG.', '').replace('Review', 'REVIEW')
     m = re.search(r'T(\d+)\.?', lab); 
     if not m: return []
     t = m.group(1); rest = lab[m.end():]; outc = []; w = None
@@ -21,7 +21,7 @@ def codes(lab):
     return outc
 idx = []; byt = {}; seen = set()
 def lab_split(t):
-    m = re.match(r'•\s*(.*?)\s*•\s*((?:IG|AR)?\.?\s*Y\d+\..*?)(?=©|\s(?:[A-Z][a-z]|\(|\d+\)|[A-Z]{2,}\s[A-Z]{2,})|(?<![&,])\s(?=\d)|$)', t)
+    m = re.match(r'•\s*(.*?)\s*•\s*((?:IG|AR)?\.?\s*Y\d+\.?\s.*?)(?=©|\s(?:(?!Review)[A-Z][a-z]|\(|\d+\)|[A-Z]{2,}\s[A-Z]{2,})|(?<![&,])\s(?=\d)|$)', t)
     return (m.group(1), codes(m.group(2))) if m else (t[:60], [])
 for arg in sys.argv[3:]:
     kind, path = arg.split('=', 1)

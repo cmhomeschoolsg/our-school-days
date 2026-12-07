@@ -43,7 +43,7 @@
   // Place value mat, as Year 1 teaches it: ten bundles on the left, units on the right,
   // "We always sort our numbers from biggest to smallest, so the ten bundles will go on the left."
   var TENS = { bundle: 1, chain: 1, dime: 1 }, UNITS = { stick: 1, bead: 1, penny: 1 }, HUND = { dollar: 1 };
-  function pvGet() { var S = A().S(); var m = (S.tbl[T.who] || {})['pv|' + T.key]; return m == null ? (T.set === 'y1' ? 2 : 0) : m; }
+  function pvGet() { var S = A().S(); var m = (S.tbl[T.who] || {})['pv|' + T.key]; return m == null ? (T.set === 'y1' && !/T1W[1-6]\D/.test(T.key) ? 2 : 0) : m; }   // Year 1 meets tens and units in Term 1, Week 7
   function cols(n) { return n === 3 ? ['Hundreds', 'Tens', 'Units'] : n === 2 ? ['Tens', 'Units'] : []; }
   function colOf(it, n) { var c = Math.floor((it.x + 3) / (100 / n)); return Math.max(0, Math.min(n - 1, c)); }
   function pvNote(items, n) {
@@ -65,20 +65,21 @@
     if (n === 3 && tens >= 10) m.push('Count your tens. Ten tens make one hundred, and a hundred goes in the <b>Hundreds</b>.');
     return m.length ? '<div class="tb-pvnote">' + m.map(function (x) { return '<p>💡 ' + x + '</p>'; }).join('') + '</div>' : '';
   }
-  function html(who, key, set) {
-    T.who = who; T.key = key; T.set = set || 'y5';
+  function html(who, key, set, opts) {
+    T.who = who; T.key = key; T.set = set || 'y5'; T.bgs = (opts && opts.bgs) || [];
     var items = store(), sel = T.sel != null && items[T.sel] ? items[T.sel] : null, set0 = SETS[T.set] || SETS.y5;
     var h = '<div class="tb-pal">' + set0.map(function (x) { return '<button class="tb-add" data-act="tb-add" data-v="' + x[0] + '">' + art({ k: x[0], v: 1 }) + '<small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>';
-    h += '<details class="tb-more"><summary>Cards and strips</summary><div class="tb-pal">' +
-      (T.set === 'y1' ? '<span class="small muted">Number cards</span>' + range(0, 20).map(function (n) { return '<button class="tb-add" data-act="tb-add" data-v="num:' + n + '">' + n + '</button>'; }).join('') +
+    h += '<details class="tb-more"' + (T.set === 'y1' ? ' open' : '') + '><summary>' + (T.set === 'y1' ? 'Cards' : 'Cards and strips') + '</summary><div class="tb-pal">' +
+      (T.set === 'y1' ? '<span class="small muted">Number &amp; operation cards</span>' + range(0, 9).concat(['+', '−', '=']).map(function (n) { return '<button class="tb-add" data-act="tb-add" data-v="num:' + n + '">' + n + '</button>'; }).join('') +
         '<span class="small muted">Dot cards</span>' + range(1, 10).map(function (n) { return '<button class="tb-add" data-act="tb-add" data-v="dots:' + n + '">' + n + '</button>'; }).join('') : '') +
-      '<span class="small muted">Fraction strips</span>' + [1, 2, 3, 4, 5, 6, 8, 10, 12].map(function (n) { return '<button class="tb-add" data-act="tb-add" data-v="frac:' + n + '">' + (n === 1 ? '1 whole' : '1/' + n) + '</button>'; }).join('') +
+      (T.set === 'y1' ? '' : '<span class="small muted">Fraction strips</span>' + [1, 2, 3, 4, 5, 6, 8, 10, 12].map(function (n) { return '<button class="tb-add" data-act="tb-add" data-v="frac:' + n + '">' + (n === 1 ? '1 whole' : '1/' + n) + '</button>'; }).join('')) +
       '<span class="small muted">Colours</span>' + BLOCKC.map(function (c, i) { return '<button class="tb-add" data-act="tb-col" data-v="' + i + '" style="background:' + c + ';width:28px;height:28px;border-radius:50%"></button>'; }).join('') + '</div></details>';
     h += '<div class="tb-tools">' + (sel ? selTools(sel) : '<span class="small muted">Tap a thing to add it. Drag things about. Tap one to choose it.</span>') +
       '<button class="bt-inkb" data-act="tb-clear">Clear the table</button></div>';
-    var n = pvGet();
+    var n = pvGet(), bgk = A().S().tbl[T.who]['bg|' + T.key] || '', bg = T.bgs.filter(function (b) { return b.id === bgk; })[0];
+    if (T.bgs.length) h += '<div class="tb-pvsw"><span class="small muted">Under:</span><button class="bl-chip' + (!bg ? ' on' : '') + '" data-act="tb-bg" data-v="">Nothing</button>' + T.bgs.map(function (b) { return '<button class="bl-chip' + (bg === b ? ' on' : '') + '" data-act="tb-bg" data-v="' + esc(b.id) + '">' + esc(b.title) + '</button>'; }).join('') + '</div>';
     h += '<div class="tb-pvsw"><span class="small muted">Mat:</span>' + [[0, 'Plain'], [2, 'Tens · Units'], [3, 'Hundreds · Tens · Units']].map(function (o) { return '<button class="bl-chip' + (o[0] === n ? ' on' : '') + '" data-act="tb-pv" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
-    h += pvNote(items, n) + '<div class="tb-mat" data-tbk="' + esc(key) + '">' + cols(n).map(function (c, i) { return '<div class="tb-col" style="left:' + (i * 100 / n) + '%;width:' + (100 / n) + '%"><span>' + c + '</span></div>'; }).join('') + items.map(function (it, i) { return '<span class="tb-it' + (i === T.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + it.x + '%;top:' + it.y + '%">' + art(it) + '</span>'; }).join('') + '</div>';
+    h += pvNote(items, n) + '<div class="tb-mat" data-tbk="' + esc(key) + '"' + (bg && bg.url ? ' style="background:#fff url(' + bg.url + ') center/contain no-repeat;height:auto;aspect-ratio:' + (1 / bg.ar) + '"' : '') + '>' + cols(n).map(function (c, i) { return '<div class="tb-col" style="left:' + (i * 100 / n) + '%;width:' + (100 / n) + '%"><span>' + c + '</span></div>'; }).join('') + items.map(function (it, i) { return '<span class="tb-it' + (i === T.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + it.x + '%;top:' + it.y + '%">' + art(it) + '</span>'; }).join('') + '</div>';
     setTimeout(init, 0);
     return h;
   }
@@ -106,7 +107,7 @@
     switch (a) {
       case 'tb-add':
         var kv = String(v).split(':'); p = place(items, kv[0]);
-        items.push({ k: kv[0], v: kv[1] ? +kv[1] : (kv[0] === 'die' ? 1 + Math.floor(Math.random() * 6) : 1), c: BLOCKC[COL], x: p.x, y: p.y });
+        items.push({ k: kv[0], v: kv[1] ? (isNaN(+kv[1]) ? kv[1] : +kv[1]) : (kv[0] === 'die' ? 1 + Math.floor(Math.random() * 6) : 1), c: BLOCKC[COL], x: p.x, y: p.y });
         T.sel = items.length - 1; break;
       case 'tb-col': COL = +v; if (it && (it.k === 'bead' || it.k === 'block' || it.k === 'chain')) it.c = BLOCKC[COL]; break;
       case 'tb-del': if (it) { items.splice(T.sel, 1); T.sel = null; } break;
@@ -129,6 +130,7 @@
         if (!items.length) return;
         if (T.sure !== 'clear') { T.sure = 'clear'; A().toast('Tap Clear the table again to take everything off.'); setTimeout(function () { T.sure = null; }, 4000); return; }
         T.sure = null; items.length = 0; T.sel = null; break;
+      case 'tb-bg': A().S().tbl[T.who]['bg|' + T.key] = v; if (v) A().S().tbl[T.who]['pv|' + T.key] = 0; break;
       case 'tb-pv': A().S().tbl[T.who]['pv|' + T.key] = +v; break;
       case 'tb-sel': T.sel = T.sel === +v ? null : +v; break;
     }
