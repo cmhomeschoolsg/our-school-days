@@ -174,6 +174,8 @@
         return window.SDBTP ? window.SDBTP.sheet(parts[1], tickId) : { title: '', body: '' };
       case 'num':
         return nmSheet(tickId, parts[1]);
+      case 'gap':
+        return gapSheet(parts[1] || 'gap_emma');
       case 'numq':
         return nqSheet(tickId, parts[1]);
       case 'zi':

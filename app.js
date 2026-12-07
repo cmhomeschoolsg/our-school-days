@@ -2435,6 +2435,8 @@
         return window.SDBTP ? window.SDBTP.sheet(parts[1], tickId) : { title: '', body: '' };
       case 'num':
         return nmSheet(tickId, parts[1]);
+      case 'gap':
+        return gapSheet(parts[1] || 'gap_emma');
       case 'numq':
         return nqSheet(tickId, parts[1]);
       case 'zi':
@@ -14845,7 +14847,7 @@
       '<p class="small muted" style="margin:8px 0 0">Not sure yet? Do the same lesson again tomorrow with the next exercises under "More practice".</p></div>';
     return h;
   }
-  function nmLessonView(tickId, who) {
+  function nmLessonView(tickId, who, foot) {
     var m = nmState(who);
     var s = nmCur(who);
     var i = nmIdx(s.id);
@@ -14859,17 +14861,14 @@
     var h =
       '<div class="card"><div class="kicker">' +
       esc(nmTag(s)) +
-      ' · step ' +
-      (i + 1) +
-      ' of ' +
-      NX.steps.length +
+      (foot ? '' : ' · step ' + (i + 1) + ' of ' + NX.steps.length) +
       '</div><h3>' +
       esc(s.name) +
       '</h3>' +
       '<p class="small" style="margin:0 0 6px"><b>Things to hand:</b> ' +
       esc(s.objects) +
       '</p>' +
-      (NX.steps[i + 1]
+      (NX.steps[i + 1] && !foot
         ? '<p class="small muted" style="margin:0 0 6px"><b>Coming up:</b> ' +
           NX.steps
             .slice(i + 1, i + 3)
@@ -14950,6 +14949,7 @@
           .join('') +
         '</ol>' +
         '<div class="btns"><button class="btn ghost small" data-act="nm-new">New sums</button></div></div>';
+    if (foot) return h + foot;
     h +=
       '<div class="card"><p class="small muted" style="margin:0 0 8px">About 20 minutes, then something restful. A step can take several days; move on when she does it easily (for the early steps, without the things in her hands).</p><div class="btns">' +
       tickButton(tickId, 'Lesson done', 'Lesson done today') +
@@ -15386,6 +15386,138 @@
     }
   }
 
+
+  // ---------- Maths topic (once a week): MOE topics that Beauty & Truth leaves out or teaches late ----------
+  // Kept apart from the Beauty & Truth lessons. Each is an existing Number step (above), done in the afternoon loop.
+  // y = the Beauty & Truth year when MOE wants it (B&T Year 2 = P1). Order and reasons: the "Beauty and Truth Math vs
+  // MOE Primary Maths" comparison (Dec 2026), made from B&T's topic lists and MOE's 2021 syllabus.
+  var GAPS = [
+    { y: 2, id: 'graph', why: 'MOE P1. Not in any Beauty & Truth topic list.' },
+    { y: 2, id: 'cm', why: 'MOE P1. Beauty & Truth lists the metric system only in Year 4.' },
+    { y: 2, id: 'clock', why: 'MOE P1. Beauty & Truth teaches time in Year 3.' },
+    { y: 2, id: 'money', why: 'MOE P1. Beauty & Truth\'s money is American (Year 1 lists pennies, nickels, dimes and quarters): here she learns Singapore money.' },
+    { y: 3, id: 'p2graph', why: 'MOE P2. Not in any Beauty & Truth topic list.' },
+    { y: 3, id: 'measures', why: 'MOE P2. Beauty & Truth lists the metric system only in Year 4.' },
+    { y: 3, id: 'shapes3d', why: 'MOE P2. Beauty & Truth comes to solids in Year 6.' },
+    { y: 3, id: 'p2money', why: 'MOE P2. Singapore money written with a point.' },
+    { y: 3, id: 'frac', why: 'MOE P2. Beauty & Truth adds fractions only in Year 5.' },
+    { y: 4, id: 'p3time', why: 'MOE P3. The 24-hour clock is not in any Beauty & Truth topic list.' },
+    { y: 4, id: 'p3angle', why: 'MOE P3. Beauty & Truth comes to angles in Year 5 geometry.' },
+    { y: 4, id: 'p3perp', why: 'MOE P3. Beauty & Truth comes to these lines in Year 5 and 6 geometry.' },
+    { y: 4, id: 'p3bar', why: 'MOE P3. Beauty & Truth comes to bar graphs in Year 6.' },
+    { y: 5, id: 'p4sym', why: 'MOE P4. Not in any Beauty & Truth topic list.' },
+    { y: 5, id: 'p4nets', why: 'MOE P4. Nets are not in any Beauty & Truth topic list.' },
+    { y: 5, id: 'p4rect', why: 'MOE P4. Beauty & Truth comes to quadrilaterals in Year 6 geometry.' },
+    { y: 5, id: 'p4graphs', why: 'MOE P4. Beauty & Truth has line graphs in Year 6 and pie charts only in Year 8, after the PSLE.' },
+    { y: 6, id: 'p5num', why: 'MOE P5. Beauty & Truth comes to large numbers in Year 7.' },
+    { y: 6, id: 'p5vol', why: 'MOE P5. Water in a tank and 1 litre = 1000 cm³ are not in any Beauty & Truth topic list.' },
+    { y: 6, id: 'p5interest', why: 'MOE P5. GST is Singapore\'s own; Beauty & Truth has interest but not GST or discounts.' },
+    { y: 7, id: 'p6circle', why: 'MOE P6. Beauty & Truth introduces circles but does not list their area and circumference.' }
+  ];
+  var GAP_FIRST = { emma: 4, emily: 2 }; // Emma is past the P1 and P2 ones
+  var GAP_BASE = { emma: 2021, emily: 2025 }; // B&T year by calendar year: Emma Year 5 in 2026, Emily Year 2 in 2027
+  function gapState(who) {
+    var g = S.gap || (S.gap = {});
+    var r = g[who] || (g[who] = {});
+    if (!r.done) r.done = {};
+    return r;
+  }
+  function gapYear(who) {
+    var r = gapState(who);
+    return r.yr || Math.max(1, +today().slice(0, 4) - GAP_BASE[who]);
+  }
+  function gapList(who) {
+    return GAPS.filter(function (x) {
+      return x.y >= GAP_FIRST[who] && nmIdx(x.id) >= 0;
+    });
+  }
+  function gapNext(who) {
+    var r = gapState(who),
+      y = gapYear(who);
+    return (
+      gapList(who).filter(function (x) {
+        return !r.done[x.id] && x.y <= y;
+      })[0] || null
+    );
+  }
+  function gapSheet(key) {
+    var who = key.replace(/^gap_/, '');
+    if (!GAP_BASE[who]) who = 'emma';
+    var r = gapState(who),
+      y = gapYear(who),
+      g = gapNext(who),
+      open = 'gap:gap_' + who;
+    ui.nm = ui.nm || {};
+    var h =
+      '<div class="card"><p class="small muted" style="margin:0">Once a week, about 20 minutes. These are the MOE topics that Beauty &amp; Truth leaves out or teaches later than school, taught the hands-on way. They are kept apart from her Beauty &amp; Truth lessons. ' +
+      nmName(who) +
+      ' is on Beauty &amp; Truth Year ' +
+      y +
+      (y < 2 ? ' (before P1)' : y > 7 ? ' (after P6)' : ' (MOE P' + (y - 1) + ')') +
+      '. <button class="btn ghost small" data-act="gap-yr" data-v="-1">−</button> <button class="btn ghost small" data-act="gap-yr" data-v="1">+</button></p></div>';
+    if (!g) {
+      var later = gapList(who).filter(function (x) {
+        return !r.done[x.id];
+      })[0];
+      h +=
+        '<div class="card"><h3>Nothing due this week</h3><p style="margin:0 0 8px">' +
+        (later
+          ? 'The next one, ' + esc(NX.steps[nmIdx(later.id)].name) + ', starts with Beauty &amp; Truth Year ' + later.y + '.'
+          : 'She has done them all.') +
+        '</p><div class="btns">' +
+        loopTickFor(open, 'Nothing this week ✓') +
+        '</div></div>';
+    } else {
+      var nm = nmState('gap_' + who);
+      if (nm.at !== g.id) {
+        nm.at = g.id;
+        ui.nm.sums = null;
+      }
+      var foot =
+        '<div class="card"><p class="small muted" style="margin:0 0 8px">A topic can take a few weeks. Move on when she does it easily.</p><div class="btns">' +
+        loopTickFor(open, 'Lesson done') +
+        '<button class="btn ghost" data-act="gap-done" data-v="' +
+        g.id +
+        '">She has it: next topic</button>' +
+        '<button class="btn ghost small" data-act="gap-knew" data-v="' +
+        g.id +
+        '">She knew it already</button></div></div>';
+      h +=
+        '<div class="card"><div class="kicker">Why this one</div><p style="margin:0">' +
+        esc(g.why) +
+        '</p></div>' +
+        nmLessonView(null, 'gap_' + who, foot);
+    }
+    h +=
+      '<details class="nm-about"><summary class="small muted">All the topics</summary><ol class="small">' +
+      gapList(who)
+        .map(function (x) {
+          var st = NX.steps[nmIdx(x.id)];
+          return (
+            '<li>' +
+            esc(st.name) +
+            ' <span class="muted">· B&amp;T Year ' +
+            x.y +
+            (r.done[x.id] ? ' · done ' + esc(String(r.done[x.id])) : '') +
+            '</span></li>'
+          );
+        })
+        .join('') +
+      '</ol></details>';
+    return { title: 'Maths topic · ' + nmName(who), who: who, body: h };
+  }
+  function gapAct(act, v) {
+    var who = ((ui.sheet || '').split(':')[1] || '').replace(/^gap_/, '');
+    if (!GAP_BASE[who]) return;
+    var r = gapState(who);
+    if (act === 'gap-yr') r.yr = Math.max(1, Math.min(8, gapYear(who) + +v));
+    else if (act === 'gap-done') r.done[v] = today();
+    else if (act === 'gap-knew') r.done[v] = 'knew it ' + today();
+    ui.nm = ui.nm || {};
+    ui.nm.sums = null;
+    save();
+    refreshSheet(true);
+  }
   // ---------- Maths: facts trainer, daily practice by syllabus topic, PSLE heuristics (questions come from math.js) ----------
   var MX = window.SDMath || { topics: [], heuristics: [], facts: [] };
   var MT_WHO = 'emma',
@@ -20256,6 +20388,10 @@
       if (window.SDBTM) window.SDBTM.act(act, v, el);
       return;
     }
+    if (act.indexOf('gap-') === 0) {
+      gapAct(act, v);
+      return;
+    }
     if (act.indexOf('nm-') === 0 || act.indexOf('nq-') === 0) {
       nmAct(act, v, el);
       return;
@@ -21564,7 +21700,7 @@
         } else wdd[v] = cd2.n;
         save();
         render();
-        if (ui.sheet && /^(reciteone|loop:|lang:)/.test(ui.sheet)) refreshSheet();
+        if (ui.sheet && /^(reciteone|loop:|lang:|gap:)/.test(ui.sheet)) refreshSheet();
         break;
       case 'stayweek':
         S.stayWeek = true;

@@ -10588,7 +10588,7 @@ window.CONTENT = {
 ]
 },
 "L_eextra": {
-"name": "Malay, object lesson, physical geography · one a day",
+"name": "Malay, object lesson, physical geography, maths topic · one a day",
 "items": [
 {
 "id": "elk_malay",
@@ -10608,6 +10608,13 @@ window.CONTENT = {
 "label": "Physical Geography",
 "icon": "🌋",
 "mins": 20
+},
+{
+"id": "elk_mtopic",
+"label": "Maths topic (MOE)",
+"icon": "📏",
+"mins": 20,
+"open": "gap:gap_emma"
 }
 ]
 },
@@ -10767,7 +10774,7 @@ window.CONTENT = {
 ]
 },
 "L_mextra": {
-"name": "Malay, object lesson, physical geography · one a day",
+"name": "Malay, object lesson, physical geography, maths topic · one a day",
 "items": [
 {
 "id": "mlk_malay",
@@ -10787,6 +10794,13 @@ window.CONTENT = {
 "label": "Physical Geography",
 "icon": "🌋",
 "mins": 20
+},
+{
+"id": "mlk_mtopic",
+"label": "Maths topic (MOE)",
+"icon": "📏",
+"mins": 20,
+"open": "gap:gap_emily"
 }
 ]
 },
@@ -11103,7 +11117,7 @@ window.CONTENT = {
 "id": "e_p_extra",
 "pick": "L_eextra",
 "n": 1,
-"label": "Malay / Object lesson / Physical geography",
+"label": "Malay / Object lesson / Physical geography / Maths topic",
 "icon": "🌋"
 },
 {
@@ -11295,7 +11309,7 @@ window.CONTENT = {
 "id": "m_p_extra",
 "pick": "L_mextra",
 "n": 1,
-"label": "Malay / Object lesson / Physical geography",
+"label": "Malay / Object lesson / Physical geography / Maths topic",
 "icon": "🌋"
 },
 {

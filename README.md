@@ -40,7 +40,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | 12-loops-settings | loops and settings |
 | 13-emily-reading | Emily's reading lessons |
 | 14-shizi | 识字: characters, strokes, flash cards |
-| 15-number | Emily's number lessons |
+| 15-number | Emily's number lessons; the weekly "Maths topic" (MOE topics Beauty & Truth leaves out or teaches late) |
 | 16-maths-trainer | facts, daily practice, PSLE heuristics |
 | 17-btm-book | the maths book: weeks, lessons, record and report |
 | 17b-work-exams | Their work (Mum looks over, notes, ⭐), the report with its appendix, end-of-term exams |

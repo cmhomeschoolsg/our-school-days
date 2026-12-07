@@ -216,6 +216,10 @@
       if (window.SDBTM) window.SDBTM.act(act, v, el);
       return;
     }
+    if (act.indexOf('gap-') === 0) {
+      gapAct(act, v);
+      return;
+    }
     if (act.indexOf('nm-') === 0 || act.indexOf('nq-') === 0) {
       nmAct(act, v, el);
       return;
@@ -1524,7 +1528,7 @@
         } else wdd[v] = cd2.n;
         save();
         render();
-        if (ui.sheet && /^(reciteone|loop:|lang:)/.test(ui.sheet)) refreshSheet();
+        if (ui.sheet && /^(reciteone|loop:|lang:|gap:)/.test(ui.sheet)) refreshSheet();
         break;
       case 'stayweek':
         S.stayWeek = true;
