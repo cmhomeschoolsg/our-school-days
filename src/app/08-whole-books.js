@@ -149,6 +149,17 @@
       e0 = zhEnT(key, t0);
     return t0 + (e0 ? ' · ' + e0 : '');
   }
+  // "Here in Singapore": notes beside the book's text (data/local-notes.js), never in place of it
+  function localHTML(key, i) {
+    var L = window.LOCAL && window.LOCAL[key] && window.LOCAL[key][i];
+    if (!L || !L.notes || !L.notes.length) return '';
+    return (
+      '<div class="card"><div class="kicker">Here in Singapore</div>' +
+      L.notes.map(function (n) { return '<h3 style="font-size:18px;margin-top:10px">' + esc(n.title) + '</h3><p style="margin:0">' + esc(n.text) + '</p>'; }).join('') +
+      (L.refs && L.refs.length ? '<p class="small muted" style="margin-top:10px">Checked against: ' + esc(L.refs.join('; ')) + '.</p>' : '') +
+      '</div>'
+    );
+  }
   function blockHTML(b) {
     if (b.p != null) return '<p style="margin:0">' + esc(b.p) + '</p>';
     if (b.verse != null)
@@ -349,7 +360,8 @@
       '</h3>' +
       '<div class="bible-text" style="display:flex;flex-direction:column;gap:10px">' +
       it.blocks.map(blockHTML).join('') +
-      '</div></div>';
+      '</div></div>' +
+      localHTML(key, i);
     return (
       body +
       narrBtn('book:' + key + ':' + i, B.label + ' · ' + it.title) +
