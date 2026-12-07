@@ -10,7 +10,8 @@ salt = base64.b64decode(open(os.path.join(OUT, 'salt.txt')).read().strip())
 A = AESGCM(PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=200000).derive(code.encode()))
 def enc(b): iv = os.urandom(12); return iv + A.encrypt(iv, b, None)
 D = json.load(open(sys.argv[1])); name = sys.argv[2]; png = sys.argv[3]
-if len(sys.argv) > 4: D['sheets'] = json.load(open(sys.argv[4]))   # the printables index (sheets.py); its pictures must be in the png folder
+if len(sys.argv) > 4: D['sheets'] = json.load(open(sys.argv[4]))
+if len(sys.argv) > 5: D['links'] = json.load(open(sys.argv[5]))   # what each outside link is (video or website), for the notes shown in its place   # the printables index (sheets.py); its pictures must be in the png folder
 D['pages'] = sorted(int(os.path.basename(f)[5:-4]) for f in glob.glob(png + '/su2p-*.png'))
 D['answers'] = sorted(int(os.path.basename(f)[5:-4]) for f in glob.glob(png + '/su2a-*.png'))
 open(os.path.join(OUT, name + '.bin'), 'wb').write(enc(json.dumps(D, ensure_ascii=False).encode()))

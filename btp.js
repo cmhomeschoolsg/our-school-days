@@ -312,13 +312,27 @@
     if (GEO) (t.match(/\bCh\.\s*[IVX]+\b/g) || []).forEach(function (m) { var c2 = m.replace(/^Ch\.\s*/, ''); if (HSCH[c2]) push({ hs: 1, n: HSCH[c2] }); });
     return out;
   }
+  // Links in the guide: a page we have brought into the app opens on the right; a video or website the girls' tablets
+  // can't open becomes a plain note (Mum's view keeps the link).
+  var LD0 = null;
+  function linkNotes(links) {
+    var Dl = LD0 || {}, kinds = Dl.links || {}, ext = (Dl.sheets || []).concat((geoData() || {}).sheets || []), mum = isMum(), out = '';
+    links.forEach(function (u) {
+      if (ext.some(function (e) { return e.url === u; })) { out += '<p class="bl-ext">📄 It is on the right.</p>'; return; }
+      var k = kinds[u] || ['web', 'A website'];
+      if (k[0] === 'skip' || (k[0] === 'mum' && !mum)) return;
+      var t = k[0] === 'video' ? '📺 A video goes with this: ' + esc(k[1]) + '. Watch it with Mum another time, or skip it.' : '🌐 ' + esc(k[1]) + '. Look at it with Mum another time, or skip it.';
+      out += '<p class="bl-ext">' + t + (mum ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">Open</a>' : '') + '</p>';
+    });
+    return out;
+  }
   function stepHTML(c, show, pages) {
     BL.n = 0;
     var h = '<div class="bl-step"><p class="bp-q">' + rt(c.t, show, pages) + '</p>';
     if (c.subs.length) h += '<ol class="bl-subs" type="a">' + c.subs.map(function (x) {
       return '<li value="' + (x.k.charCodeAt(0) - 96) + '">' + rt(x.t, show, pages) + (x.subs.length ? '<ol type="i">' + x.subs.map(function (r) { return '<li>' + rt(r.t, show, pages) + '</li>'; }).join('') + '</ol>' : '') + '</li>';
     }).join('') + '</ol>';
-    if (c.links && c.links.length) h += '<div class="btns" style="margin-top:6px">' + c.links.map(function (u, i) { return '<a class="btn ghost small" href="' + esc(u) + '" target="_blank" rel="noopener">🔗 ' + (c.links.length > 1 ? 'Link ' + (i + 1) : 'Open the link') + '</a>'; }).join('') + '</div>';
+    if (c.links && c.links.length) h += linkNotes(c.links);
     return h + '</div>';
   }
   function lessonsHome(Dl) {
@@ -361,7 +375,7 @@
   function lessonView(Dl) {
     var P = findL(Dl, U.lcode); if (!P) { if (/^IG/.test(U.lcode || '') && !geoData()) return '<p class="muted">Opening…</p>'; U.view = 'home'; return homeView(); }
     var L = P.L, ci = Math.min(U.ci || 0, L.cards.length - 1), c = L.cards[ci], s = cst(L.code, ci), mum = isMum(), pages = P.geo ? 'hs' : (Dl.pages || []);
-    GEO = !!P.geo; SUP = Dl.pages || []; BL.s = s; BL.ans = stepAnswers(c);
+    GEO = !!P.geo; SUP = Dl.pages || []; LD0 = Dl; BL.s = s; BL.ans = stepAnswers(c);
     var left = '<div class="btns"><button class="btn ghost small" data-act="bp-lweek" data-v="' + P.t + ',' + P.w + '">‹ Week ' + P.W.week + '</button></div>';
     left += '<div class="bt-prog">' + L.cards.map(function (x, j) { return '<i class="' + (j < ci ? 'past' : j === ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
     left += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · ' + (P.geo ? 'Geometry' : 'Lesson ' + L.l) + ' · ' + esc(L.title) + '</div>';
@@ -387,7 +401,7 @@
   }
   function side(Dl, P, c, ci) {
     var key = P.L.code + '|' + ci, pg = stepPages(c), lp = lessonPages(P.L), w = 'L|' + P.L.code + '|' + ci;
-    var shs0 = sheetsFor(P, c), shOwn = shs0.filter(function (e) { return (e.codes || []).indexOf(P.L.code) >= 0 || (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase().indexOf(sheetMatch(e)) >= 0; });
+    var shs0 = sheetsFor(P, c), shOwn = shs0.filter(function (e) { return e.url || (e.codes || []).indexOf(P.L.code) >= 0 || (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase().indexOf(sheetMatch(e)) >= 0; });
     if (!U.side || U.side.key !== key) U.side = { key: key, tab: pg.length ? 'book' : shOwn.length ? 'sheet' : BL.ans.length ? 'board' : (lp.length ? 'book' : 'board'), pg: (pg[0] || lp[0] || null), sh: shOwn.length ? shOwn[0].id : null };
     var S = U.side, tabs = [];
     var shs = sheetsFor(P, c);
@@ -413,7 +427,8 @@
   function sheetMatch(e) { return e.title.toLowerCase().replace(/ (page|and formulas|all about decimals)$/, '').replace(/,? set$/, '').trim(); }
   function sheetsFor(P, c) {
     var list = (P.D && P.D.sheets) || [], code = P.L.code, txt = [P.L.mat, P.L.res, P.L.prep, (P.W.ref || []).join(' '), (P.W.materials || []).join(' '), c.t].concat(c.subs.map(function (x) { return x.t; })).join(' ').toLowerCase();
-    return list.filter(function (e) { return e.kind !== 'key' && ((e.codes || []).indexOf(code) >= 0 || (!(e.codes || []).length && txt.indexOf(sheetMatch(e)) >= 0)); });
+    var links = c.links || [];
+    return list.filter(function (e) { return e.kind !== 'key' && (e.url ? links.indexOf(e.url) >= 0 : ((e.codes || []).indexOf(code) >= 0 || (!(e.codes || []).length && txt.indexOf(sheetMatch(e)) >= 0))); });
   }
   function sheetView(P, list, S) {
     var e = list.filter(function (x) { return x.id === S.sh; })[0] || list[0], pi = Math.min(S.shp || 0, e.pages.length - 1), h = '';
