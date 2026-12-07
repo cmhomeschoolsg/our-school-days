@@ -11009,10 +11009,10 @@ window.CONTENT = {
 },
 {
 "id": "e_mathtr",
-"label": "Mental maths",
-"icon": "🧮",
-"mins": 10,
-"open": "math:emma"
+"label": "Maths · Beauty & Truth",
+"icon": "🔢",
+"mins": 30,
+"open": "btp:emma"
 },
 {
 "id": "e_p_eng",
