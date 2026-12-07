@@ -21,8 +21,10 @@ def answers(t):
             while j < len(t) and d:
                 d += {'(': 1, ')': -1}.get(t[j], 0); j += 1
             inner = t[i + 1:j - 1]; before = out.rstrip()
-            ans = before.endswith('?') or ('=' in inner and not re.match(r'\s*(e\.g\.|such as)', inner))
-            if ans and inner.strip() and not re.fullmatch(r'\s*(pp?\.|page).*', inner): out += '⟨' + inner.strip() + '⟩'
+            st = inner.strip()
+            skip = re.match(r'(top|bottom|middle|exercise|printable|pp?\.|pages?\b|see\b|excluding|optional|e\.g\.|i\.e\.|such as|or\b|from\b|based on|prgm|wkst|worksheet|ex\.)', st, re.I)
+            if re.match(r'(the|your) student', st, re.I): out += ' ⟦' + st + '⟧ '
+            elif st and not skip and (before.endswith('?') or '=' in st or (re.search(r'\d', st) and len(st) <= 40)): out += '⟨' + st + '⟩'
             else: out += t[i:j]
             i = j; continue
         out += c; i += 1
