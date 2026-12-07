@@ -156,6 +156,8 @@
       h += '<p class="bp-wait"><b>' + esc(resultText(r)) + '</b><br><span class="small">Checked ' + esc(r.done || '') + '</span></p>';
     } else h += '<p class="small muted">Mum starts the check.</p>';
     h += '</div>';
+    var Dl = lessonsData();
+    if (lkey()) h += Dl ? lessonsHome(Dl) + (isMum() ? mumList(Dl) : '') : '<p class="muted">Opening the lessons…</p>';
     h += mumBox();
     return h;
   }
@@ -189,7 +191,7 @@
         n++; var k = i + '-' + j, w = wk(r, T.id, k), m = x.m[k];
         h += '<div class="bt-page bp-prob"><p class="bp-q"><b>' + n + '.</b> ' + fr(p.q) + '</p>';
         if (mark || isMum()) {
-          h += '<div class="bt-mum small"><b>Answer</b><p>' + fr(p.a) + '</p>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '<p class="muted">' + esc(p.src) + (p.by === 'ours' ? ' · answer worked out by us and checked twice' : p.by === 'guide' ? ' · answer from the Beauty & Truth guide' : ' · answer from Beauty & Truth’s answer key') + '</p></div>';
+          h += '<div class="bt-mum small"><b>Answer</b><p>' + fr(p.a) + '</p>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '<p class="muted">' + esc(p.src) + (p.by === 'ours' ? ' · answer worked out by us and checked twice' : p.by === 'guide' ? ' · answer from the Beauty & Truth guide' : p.by === 'su' ? ' · answer from Strayer-Upton’s answer pages' : ' · answer from Beauty & Truth’s answer key') + '</p></div>';
         }
         if (mark) {
           h += board(w, true) + photo(w, true);
@@ -207,13 +209,135 @@
     else h += '<p class="bp-wait">Done! Mum will mark this.</p>';
     return h;
   }
+  // ======================= Emma's lessons: Beauty & Truth, Arithmetic Year 5 =======================
+  // One numbered step of the guide per screen, whole. The guide's answers stay hidden until she has shown her
+  // working (on the board or in a photo) and taps Check. Mum's view (PIN) shows the teacher notes and answers.
+  var LES = { who: { emma: 'ar5' } }, LD = {}, LDL = {}, IMG = {};
+  function lkey() { return LES.who[U.who] || null; }
+  function lessonsData() {
+    var k = lkey(); if (!k || !KEY) return null; if (LD[k]) return LD[k];
+    if (!LDL[k]) {
+      LDL[k] = 1;
+      fetch('data/bt/' + k + '.bin', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+        .then(function (buf) { var u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, KEY, u.slice(12)); })
+        .then(function (p) { LD[k] = JSON.parse(new TextDecoder().decode(p)); refresh(); }).catch(function () { LDL[k] = 0; });
+    }
+    return null;
+  }
+  function img(name) {
+    if (IMG[name] !== undefined) return IMG[name];
+    IMG[name] = null;
+    fetch('data/bt/' + name + '.bin', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
+      .then(function (buf) { var u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, KEY, u.slice(12)); })
+      .then(function (p) { IMG[name] = URL.createObjectURL(new Blob([p], { type: 'image/png' })); refresh(); }, function () { IMG[name] = false; refresh(); });
+    return null;
+  }
+  function lrec() { var R = rec(); R.les = R.les || { done: {}, pos: null, st: {} }; R.les.st = R.les.st || {}; return R.les; }
+  function allLessons(Dl) { var out = []; Dl.terms.forEach(function (T, t) { T.weeks.forEach(function (W, w) { W.lessons.forEach(function (L, l) { out.push({ t: t, w: w, l: l, L: L, T: T, W: W }); }); }); }); return out; }
+  function findL(Dl, code) { var a = allLessons(Dl); for (var i = 0; i < a.length; i++) if (a[i].L.code === code) return a[i]; return null; }
+  // text of the guide: {n/d}, ⟦for Mum⟧, ⟪italics⟫, ⟨answers⟩, and page numbers of Strayer-Upton as buttons
+  function rt(t, show, pages) {
+    var mum = isMum(), h = fr(t);
+    h = h.replace(/⟦([^⟧]*)⟧/g, function (m, x) { return mum ? '<span class="bl-mum">For Mum: ' + x + '</span>' : ''; });
+    h = h.replace(/⟪([^⟫]*)⟫/g, '<i>$1</i>');
+    h = h.replace(/⟨([^⟩]*)⟩/g, function (m, x) { return mum || show ? ' <span class="bl-ans">' + x + '</span>' : ' <span class="bl-hid">?</span>'; });
+    if (pages) h = h.replace(/\b(pp?\.|pages?)(\s*)((?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&amp;)\s*)?)+)/g, function (m, w, sp, nums) {
+      return w + sp + nums.replace(/\d+/g, function (n) { return pages.indexOf(+n) >= 0 ? '<button class="bl-pg" data-act="bp-supg" data-v="' + n + '">' + n + '</button>' : n; });
+    });
+    return h;
+  }
+  function stepHTML(c, show, pages) {
+    var h = '<div class="bl-step"><p class="bp-q">' + rt(c.t, show, pages) + '</p>';
+    if (c.subs.length) h += '<ol class="bl-subs" type="a">' + c.subs.map(function (x) {
+      return '<li value="' + (x.k.charCodeAt(0) - 96) + '">' + rt(x.t, show, pages) + (x.subs.length ? '<ol type="i">' + x.subs.map(function (r) { return '<li>' + rt(r.t, show, pages) + '</li>'; }).join('') + '</ol>' : '') + '</li>';
+    }).join('') + '</ol>';
+    if (c.links && c.links.length) h += '<div class="btns" style="margin-top:6px">' + c.links.map(function (u, i) { return '<a class="btn ghost small" href="' + esc(u) + '" target="_blank" rel="noopener">🔗 ' + (c.links.length > 1 ? 'Link ' + (i + 1) : 'Open the link') + '</a>'; }).join('') + '</div>';
+    return h + '</div>';
+  }
+  function lessonsHome(Dl) {
+    var R = lrec(), all = allLessons(Dl), h = '<h3 style="margin:16px 0 6px">Lessons: Arithmetic, Year ' + Dl.year + '</h3>';
+    var nxt = null; for (var i = 0; i < all.length; i++) if (!R.done[all[i].L.code] && !all[i].L.optional) { nxt = all[i]; break; }
+    var P = R.pos && findL(Dl, R.pos.code);
+    if (P && !R.done[P.L.code]) h += '<button class="bt-continue" data-act="bp-lopen" data-v="' + P.L.code + '"><b>Continue: ' + esc(P.L.title) + '</b><span>Term ' + P.T.term + ', Week ' + P.W.week + ', Lesson ' + P.L.l + '</span></button>';
+    else if (nxt) h += '<button class="bt-continue" data-act="bp-lopen" data-v="' + nxt.L.code + '"><b>Next: ' + esc(nxt.L.title) + '</b><span>Term ' + nxt.T.term + ', Week ' + nxt.W.week + ', Lesson ' + nxt.L.l + '</span></button>';
+    Dl.terms.forEach(function (T, t) {
+      h += '<details class="bt-mumbox"' + (nxt && nxt.t === t ? ' open' : '') + '><summary><b>Term ' + T.term + '</b></summary>';
+      T.weeks.forEach(function (W, w) {
+        var n = W.lessons.filter(function (L) { return R.done[L.code]; }).length;
+        h += '<button class="bt-wkrow" data-act="bp-lweek" data-v="' + t + ',' + w + '"><b>Week ' + W.week + ': ' + esc(((W.lessons[0] || {}).title || '').replace(/,? Pt\. \d+$/, '')) + '</b><span>' + n + ' of ' + W.lessons.length + ' lessons done</span></button>';
+      });
+      h += '</details>';
+    });
+    return h;
+  }
+  function weekView(Dl) {
+    var T = Dl.terms[U.lt], W = T.weeks[U.lw], R = lrec(), pages = Dl.pages || [], mum = isMum();
+    var h = '<div class="btns"><button class="btn ghost small" data-act="bp-home">‹ Back</button></div><h3 style="margin:6px 0">Term ' + T.term + ', Week ' + W.week + '</h3>';
+    W.lessons.forEach(function (L) {
+      h += '<button class="bt-day" data-act="bp-lopen" data-v="' + L.code + '"><b>' + (R.done[L.code] ? '✓ ' : '') + 'Lesson ' + L.l + ': ' + esc(L.title) + (L.optional ? ' (optional)' : '') + '</b><small>' + (R.done[L.code] ? 'Done ' + esc(R.done[L.code]) : L.cards.length + ' steps') + '</small></button>';
+    });
+    if (W.review.length || W.mental.length) {
+      h += '<div class="bt-page" style="min-height:0"><b>Review day</b><p class="small" style="margin:4px 0">Practice from Strayer-Upton, Book 2. Do some problems from each, not all of them.</p><ul>' +
+        W.review.map(function (x) { return '<li>' + rt(x.replace(/:\s*([\d,\s\-–&and]+)$/, ': pp. $1'), false, pages) + '</li>'; }).join('') + '</ul>' +
+        (W.mental.length ? '<p class="small" style="margin:4px 0">Mental maths: p. ' + W.mental.map(function (n) { return pages.indexOf(+n) >= 0 ? '<button class="bl-pg" data-act="bp-supg" data-v="' + n + '">' + n + '</button>' : n; }).join(', ') + '</p>' : '') + '</div>';
+    }
+    if (mum) {
+      h += '<div class="bt-mumbox"><b>For Mum: this week</b>' + (W.overview ? '<p>' + rt(W.overview) + '</p>' : '') +
+        (W.big.length ? '<p><b>Big ideas needed:</b> ' + esc(W.big.join(', ')) + '</p>' : '') + (W.materials.length ? '<p><b>Special materials:</b> ' + esc(W.materials.join('; ')) + '</p>' : '') +
+        (W.ref.length ? '<p><b>Reference pages:</b> ' + esc(W.ref.join('; ')) + '</p>' : '') + (W.pace.length ? '<p><b>Suggested pace:</b> ' + esc(W.pace.join(' · ')) + '</p>' : '') + '</div>';
+    }
+    return h;
+  }
+  function cst(code, i) { var R = lrec(), k = code + '|' + i; return R.st[k] = R.st[k] || {}; }
+  function lessonView(Dl) {
+    var P = findL(Dl, U.lcode); if (!P) { U.view = 'home'; return homeView(); }
+    var L = P.L, ci = Math.min(U.ci || 0, L.cards.length - 1), c = L.cards[ci], s = cst(L.code, ci), mum = isMum(), pages = Dl.pages || [];
+    var h = '<div class="btns"><button class="btn ghost small" data-act="bp-lweek" data-v="' + P.t + ',' + P.w + '">‹ Week ' + P.W.week + '</button></div>';
+    h += '<div class="bt-prog">' + L.cards.map(function (x, j) { return '<i class="' + (j < ci ? 'past' : j === ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
+    h += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · Lesson ' + L.l + ' · ' + esc(L.title) + '</div>';
+    if (ci === 0 && (L.mat || (mum && (L.obj || L.note || L.prep || L.res)))) {
+      h += (L.mat ? '<p class="small"><b>You need:</b> ' + rt(L.mat) + '</p>' : '');
+      if (mum) h += '<div class="bt-mum small"><b>For Mum</b>' + (L.obj ? '<p>' + rt(L.obj) + '</p>' : '') + (L.res ? '<p>Resources: ' + rt(L.res, false, pages) + '</p>' : '') + (L.note ? '<p>' + rt(L.note) + '</p>' : '') + (L.prep ? '<p>Teacher prep: ' + rt(L.prep) + '</p>' : '') + '</div>';
+    }
+    h += '<p class="small muted" style="margin:6px 0 2px">' + (c.sec === 'resp' ? 'Your work' : c.sec === 'acts' ? 'Review activity' : 'Step ' + c.n) + '</p>';
+    h += stepHTML(c, s.chk, pages);
+    if (c.ans) {
+      var w = 'L|' + L.code + '|' + ci, worked = inkVisible(inkOps(w)).length || rec().ph[w];
+      h += '<div class="bp-work">' + board(w) + ' ' + photo(w) + '</div>';
+      if (!s.chk) h += worked ? '<div class="btns"><button class="btn" data-act="bp-lchk">Check</button></div>' : '<p class="small muted">Show your working on the board or in a photo first. Then you can check.</p>';
+      else if (s.res == null) h += '<p style="margin:8px 0 4px"><b>Look at the answers in green. Did yours match?</b></p><div class="btns"><button class="btn" data-act="bp-lres" data-v="1">Yes, mine matched</button><button class="btn ghost" data-act="bp-lres" data-v="0">Mine was different</button></div>';
+      else if (s.res === 1) h += '<p class="bp-wait">Well done.</p>';
+      else if (!s.stuck) h += '<p class="bp-wait">Look over your working. Where did it go a different way? Fix it on your board or paper.</p><div class="btns"><button class="btn" data-act="bp-lfix" data-v="1">I fixed it</button><button class="btn ghost" data-act="bp-lfix" data-v="0">I am still stuck</button></div>';
+      else h += '<p class="bp-wait">' + (s.stuck === 1 ? 'Good. You found it.' : 'Bring this one to Mum. It is marked for her.') + '</p>';
+    }
+    h += '</div>';
+    var last = ci === L.cards.length - 1;
+    h += '<div class="bt-nav"><button class="btn ghost" data-act="bp-lgo" data-v="' + (ci - 1) + '"' + (ci ? '' : ' disabled') + '>‹ Back</button>' + (last ? '<button class="btn" data-act="bp-ldone">Finish the lesson</button>' : '<button class="btn" data-act="bp-lgo" data-v="' + (ci + 1) + '">Next ›</button>') + '</div>';
+    return h;
+  }
+  function pageView(Dl) {
+    var n = U.supg, a = img('su2p-' + n), h = '<div class="btns"><button class="btn ghost small" data-act="bp-supgclose">‹ Back</button></div><p class="small muted">Strayer-Upton, Book 2, page ' + n + '</p>';
+    h += a ? '<img class="bt-gpage" src="' + a + '" alt="Page ' + n + '">' : a === false ? '<p>This page is not in the app.</p>' : '<p class="muted">Opening…</p>';
+    if (isMum() && (Dl.answers || []).indexOf(+n) >= 0) { var b = img('su2a-' + n); h += '<div class="bt-mum small"><b>For Mum: the book’s answers</b></div>' + (b ? '<img class="bt-gpage" src="' + b + '" alt="Answers">' : '<p class="muted">Opening…</p>'); }
+    return h;
+  }
+  function mumList(Dl) {
+    var R = lrec(), out = [];
+    Object.keys(R.st).forEach(function (k) { var s = R.st[k]; if (s.stuck === 2) { var p = k.split('|'), P = findL(Dl, p[0]); if (P) out.push({ k: k, P: P, ci: +p[1] }); } });
+    if (!out.length) return '';
+    return '<div class="bt-mumbox"><b>Brought to Mum</b>' + out.map(function (o) { return '<button class="bt-wkrow" data-act="bp-lopen" data-v="' + o.P.L.code + ',' + o.ci + '"><b>' + esc(o.P.L.title) + ', step ' + (o.ci + 1) + '</b><span>Term ' + o.P.T.term + ', Week ' + o.P.W.week + '</span></button>'; }).join('') + '</div>';
+  }
   function sheet(who, tickId) {
     if (who && who !== U.who) U = { who: who, view: 'home', mum: 0, open: {}, sure: '', tick: null };
     if (tickId) U.tick = tickId;
     if (U.view === 'mark' && !isMum()) U.view = 'home';
     var title = 'Maths, Beauty & Truth';
     if (!D) return { title: title, who: U.who, body: lockView() };
-    var body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : homeView();
+    var Dl = lessonsData(), body;
+    if (U.supg && Dl) body = pageView(Dl);
+    else if (U.view === 'lweek' && Dl) body = weekView(Dl);
+    else if (U.view === 'lesson' && Dl) body = lessonView(Dl);
+    else body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : homeView();
     setTimeout(initBoards, 0);
     return { title: title, who: U.who, body: body };
   }
@@ -227,7 +351,16 @@
     if (!D) return;
     var r = active(); if (isMum()) U.mum = Date.now();
     switch (a) {
-      case 'bp-home': U.view = 'home'; refresh(true); break;
+      case 'bp-home': U.view = 'home'; U.supg = null; refresh(true); break;
+      case 'bp-lweek': var pw = v.split(','); U.lt = +pw[0]; U.lw = +pw[1]; U.view = 'lweek'; U.supg = null; refresh(true); break;
+      case 'bp-lopen': var po = v.split(','); U.lcode = po[0]; var LR = lrec(); U.ci = po.length > 1 ? +po[1] : (LR.pos && LR.pos.code === po[0] ? LR.pos.ci : 0); LR.pos = { code: U.lcode, ci: U.ci }; A().save(); U.view = 'lesson'; U.supg = null; refresh(true); break;
+      case 'bp-lgo': U.ci = Math.max(0, +v); lrec().pos = { code: U.lcode, ci: U.ci }; A().save(); refresh(true); break;
+      case 'bp-lchk': var sc = cst(U.lcode, U.ci); sc.chk = A().today(); A().save(); refresh(); break;
+      case 'bp-lres': var sr = cst(U.lcode, U.ci); sr.res = +v; A().save(); refresh(); break;
+      case 'bp-lfix': var sf = cst(U.lcode, U.ci); sf.stuck = v === '1' ? 1 : 2; A().save(); refresh(); break;
+      case 'bp-ldone': lrec().done[U.lcode] = A().today(); if (U.tick) A().tick(U.tick); else A().save(); A().toast('Lesson done ✓'); var Dd = lessonsData(), Pd = Dd && findL(Dd, U.lcode); if (Pd) { U.lt = Pd.t; U.lw = Pd.w; U.view = 'lweek'; } else U.view = 'home'; refresh(true); break;
+      case 'bp-supg': U.supg = v; refresh(true); break;
+      case 'bp-supgclose': U.supg = null; refresh(true); break;
       case 'bp-go': U.view = 'check'; refresh(true); break;
       case 'bp-mum': mumThen(function () {}); break;
       case 'bp-lock': U.mum = 0; if (U.view === 'mark') U.view = 'home'; refresh(true); break;
