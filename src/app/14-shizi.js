@@ -18,6 +18,9 @@
     if (!z.log) z.log = {};
     if (!z.nr) z.nr = ZW === 'emma' ? 5 : 3;
     if (!z.nw) z.nw = ZW === 'emma' ? 3 : 2;
+    // Most reviews in one day's session: reading, then writing. The rest wait for the next school day.
+    if (z.vr == null) z.vr = ZW === 'emma' ? 30 : 8;
+    if (z.vw == null) z.vw = ZW === 'emma' ? 12 : 4;
     return z;
   }
   var ZORD = {};
@@ -305,7 +308,7 @@
       day = ziDay(),
       q = [];
     ziDue(z.r, day)
-      .slice(0, 30)
+      .slice(0, z.vr)
       .forEach(function (c) {
         q.push({ k: 'rr', c: c });
       });
@@ -339,11 +342,28 @@
       wp++;
     }
     ziDue(z.w, day)
-      .slice(0, 12)
+      .slice(0, z.vw)
       .forEach(function (c) {
         q.push({ k: 'wr', c: c });
       });
-    return { q: q, i: 0, shown: false, again: [], got: 0, miss: 0, nNew: n, nWrite: m };
+    return { q: q, i: 0, shown: false, again: [], got: 0, miss: 0, nNew: n, nWrite: m, capped: 1 };
+  }
+  // A session made before the review limit was set: keep the cards already done, the new characters and the
+  // ones coming back, and drop reviews beyond the limit. Those are still due and come on the next school day.
+  function ziCapRun(z, R) {
+    if (!R || R.capped) return;
+    var lim = { rr: z.vr, wr: z.vw },
+      used = { rr: 0, wr: 0 };
+    R.q = R.q.filter(function (x, idx) {
+      if (!(x.k in lim) || x.again) return true;
+      if (idx < R.i || used[x.k] < lim[x.k]) {
+        used[x.k]++;
+        return true;
+      }
+      return false;
+    });
+    R.capped = 1;
+    save();
   }
   function ziNeed(c) {
     if (!HZ[c]) {
@@ -470,6 +490,8 @@
       delete z.run;
       save();
     }
+    ziCapRun(z, z.run);
+    if (R && R !== z.run) ziCapRun(z, R);
     if (!z.placed && !Object.keys(z.r).length && !ui.ziNoPlace)
       return '<div class="card"><h3>Before you start</h3><p style="margin:0 0 10px">Know some characters already? A quick check finds where to begin.</p><div class="btns"><button class="btn" data-act="zi-view" data-v="place">Do the check</button><button class="btn ghost" data-act="zi-noplace">Start from the beginning</button></div></div>';
     if (!R && z.run) {
@@ -501,7 +523,7 @@
         '</b> new characters to read, <b>' +
         z.nw +
         '</b> to write, and <b>' +
-        (Math.min(dr, 30) + Math.min(dw, 12)) +
+        (Math.min(dr, z.vr) + Math.min(dw, z.vw)) +
         '</b> to review.</p>' +
         '<p class="small muted" style="margin:0 0 10px">Have your Chinese book and pencil ready. About 10–15 minutes. If a new character is one you already know, tap "I already know this" and the next one takes its place.</p><button class="btn" data-act="zi-start">Start</button></div>' +
         '<p class="small muted">Already know many? In <b>Characters</b>, choose "✓ I can read it" or "✍️ I can write it" and tap them off, or tick a whole half-year at once.</p>'
@@ -965,6 +987,8 @@
       '<div class="card"><div class="kicker">For Mum</div><ul class="list">' +
       row('New characters to read each day', 'nr', z.nr) +
       row('New characters to write each day', 'nw', z.nw) +
+      row('Most reviews to read each day', 'vr', z.vr) +
+      row('Most reviews to write each day', 'vw', z.vw) +
       '<li><span>PSLE expected</span><span class="btns"><button class="btn ghost small" data-act="zi-psle" data-v="-1">−</button><b style="min-width:5em;text-align:center">' +
       (ziPsle(z) ? ziMon(ziPsle(z)) : '—') +
       '</b><button class="btn ghost small" data-act="zi-psle" data-v="1">+</button></span></li>' +
@@ -999,7 +1023,7 @@
       ' <button class="btn ghost small" data-act="zi-say" data-v="大">🔊 Try it</button></p>' +
       '<p class="small muted">List: ' +
       esc((Z.lists[z.list] || {}).name || '') +
-      '. Reviews come back after 1, 2, 4, 8, 16, 32 and 64 school days; a character missed starts again at one day.</p>' +
+      '. Reviews come back after 1, 2, 4, 8, 16, 32 and 64 school days; a character missed starts again at one day. Reviews beyond the daily limit wait for the next school day, oldest first.</p>' +
       '<div class="kicker" style="margin-top:10px">Start again</div><div class="btns">' +
       [
         ['r', 'Reset reading (识读)'],
