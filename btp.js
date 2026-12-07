@@ -498,23 +498,23 @@
     var c = { t: (L.res || '') + ' ' + (L.mat || ''), subs: [] }; return stepPages(c);
   }
   function side(Dl, P, c, ci) {
-    var key = P.L.code + '|' + ci, pg = stepPages(c), lp = lessonPages(P.L), w = 'L|' + P.L.code + '|' + ci;
+    var key = P.L.code + '|' + ci, pg = stepPages(c), w = 'L|' + P.L.code + '|' + ci;
     var shs0 = sheetsFor(P, c), shOwn = shs0.filter(function (e) { return e.url || (e.urls || []).some(function (u) { return (c.links || []).indexOf(u) >= 0; }) || (e.codes || []).indexOf(P.L.code) >= 0 || sheetHit(e, (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase()); });
     // Year 1: a step that uses sticks, beads, counters, coins or the number cards opens the table
     var stepTxt = (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase(), handsOn = Y1() && !P.L.practice && /popsicle|stick|bead|counter|penn|nickel|dime|quarter|coin|number card|operation card|dot card|candy|cookie|bundle|ten frame/.test(stepTxt);
     var shTxt = shOwn.filter(function (e) { return e.kind !== 'ca' && !/^(Number Chart|Ten Frame|Two Ten Frames|Dot Chart)$/.test(e.title) || sheetHit(e, stepTxt); });
-    if (!U.side || U.side.key !== key) U.side = { key: key, tab: pg.length ? 'book' : (Y1() && shTxt.length && !handsOn) ? 'sheet' : handsOn ? 'table' : (!Y1() && shOwn.length) ? 'sheet' : BL.ans.length ? 'board' : (lp.length ? 'book' : 'board'), pg: (pg[0] || lp[0] || null), sh: (Y1() ? shTxt : shOwn).length ? (Y1() ? shTxt : shOwn)[0].id : null };
+    if (!U.side || U.side.key !== key) U.side = { key: key, tab: pg.length ? 'book' : (Y1() && shTxt.length && !handsOn) ? 'sheet' : handsOn ? 'table' : (!Y1() && shOwn.length) ? 'sheet' : 'board', pg: (pg[0] || null), sh: (Y1() ? shTxt : shOwn).length ? (Y1() ? shTxt : shOwn)[0].id : null };
     var S = U.side, tabs = [];
     var shs = sheetsFor(P, c);
     if (shs.length) tabs.push(['sheet', '📄 ' + (shs.length === 1 ? esc(shs[0].title.length > 22 ? 'Sheet' : shs[0].title) : 'Sheets')]);
-    if (pg.length || lp.length || S.pg) tabs.push(['book', '📖 Book']);
+    if (pg.length || S.pg) tabs.push(['book', '📖 Book']);  // only when this step names a page, or she tapped one
     tabs.push(['board', '✏️ Board'], ['table', '🧮 Table'], ['paper', '📷 Paper']);
     var ansPg = !P.geo && S.pg && !S.pg.hs && (Dl.answers || []).indexOf(S.pg.n) >= 0 ? S.pg.n : null;
     if (ansPg) tabs.push(['ans', '✅ Book answers']);
     var h = '<div class="bl-tabs">' + '<button class="bl-tab bl-big" data-act="bp-big">' + (U.big ? '‹ Back to the step' : '⤢ Bigger') + '</button>' + tabs.map(function (t) { return '<button class="bl-tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="bp-tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
     if (S.tab === 'sheet' && shs.length) h += sheetView(P, shs, S);
     else if (S.tab === 'book' && S.pg) {
-      var all = pg.concat(lp.filter(function (o) { return !pg.some(function (q) { return q.hs === o.hs && q.n === o.n; }); }));
+      var all = pg.length ? pg : [S.pg];
       if (all.length > 1) h += '<div class="bl-pgs">' + all.map(function (o) { return '<button class="bl-chip' + (o.n === S.pg.n && !!o.hs === !!S.pg.hs ? ' on' : '') + '" data-act="bp-sidepg" data-v="' + (o.hs ? 'h' : 's') + o.n + '">p. ' + (o.from || o.n) + '</button>'; }).join('') + '</div>';
       h += bookPage(Dl, S.pg);
     } else if (S.tab === 'ans' && ansPg) {
