@@ -318,7 +318,7 @@
   function linkNotes(links) {
     var Dl = LD0 || {}, kinds = Dl.links || {}, ext = (Dl.sheets || []).concat((geoData() || {}).sheets || []), mum = isMum(), out = '';
     links.forEach(function (u) {
-      if (ext.some(function (e) { return e.url === u; })) { out += '<p class="bl-ext">📄 It is on the right.</p>'; return; }
+      if (ext.some(function (e) { return e.url === u || (e.urls || []).indexOf(u) >= 0; })) { out += '<p class="bl-ext">📄 It is on the right.</p>'; return; }
       var k = kinds[u] || ['web', 'A website'];
       if (k[0] === 'skip' || (k[0] === 'mum' && !mum)) return;
       var t = k[0] === 'video' ? '📺 A video goes with this: ' + esc(k[1]) + '. Watch it with Mum another time, or skip it.' : '🌐 ' + esc(k[1]) + '. Look at it with Mum another time, or skip it.';
@@ -388,7 +388,8 @@
     if (W.review.length || W.mental.length) {
       h += '<div class="bt-page" style="min-height:0"><b>Review day</b><p class="small" style="margin:4px 0">Practice from Strayer-Upton, Book 2. Do some problems from each, not all of them.</p><ul>' +
         W.review.map(function (x) { return '<li>' + rt(x.replace(/:\s*([\d,\s\-–&and]+)$/, ': pp. $1'), false, pages) + '</li>'; }).join('') + '</ul>' +
-        (W.mental.length ? '<p class="small" style="margin:4px 0">Mental maths: p. ' + W.mental.map(function (n) { return pages.indexOf(+n) >= 0 ? '<button class="bl-pg" data-act="bp-supg" data-v="' + n + '">' + n + '</button>' : n; }).join(', ') + '</p>' : '') + '</div>';
+        weekSheets(Dl, T, W) +
+        (W.mental.length && T.term !== 2 ? '<p class="small" style="margin:4px 0">Mental maths: p. ' + W.mental.map(function (n) { return pages.indexOf(+n) >= 0 ? '<button class="bl-pg" data-act="bp-supg" data-v="' + n + '">' + n + '</button>' : n; }).join(', ') + '</p>' : '') + '</div>';
     }
     if (mum) {
       h += '<div class="bt-mumbox"><b>For Mum: this week</b>' + (W.overview ? '<p>' + rt(W.overview) + '</p>' : '') +
@@ -396,6 +397,19 @@
         (W.ref.length ? '<p><b>Reference pages:</b> ' + esc(W.ref.join('; ')) + '</p>' : '') + (W.pace.length ? '<p><b>Suggested pace:</b> ' + esc(W.pace.join(' · ')) + '</p>' : '') + '</div>';
     }
     return h;
+  }
+  // sheets the week's review day and mental maths name (worksheets from other sites, our own versions, the guide's printables)
+  function weekSheetList(Dl, T, W) {
+    var txt = (W.review || []).join(' ').toLowerCase() + (T.term === 2 ? ' ' + (W.mental || []).map(function (n) { return 'mental math: sheet ' + n; }).join(' ') : '');
+    return (Dl.sheets || []).filter(function (e) { return e.kind !== 'key' && !e.url && (e.kind === 'ext' ? sheetHit(e, txt) : txt.indexOf(sheetMatch(e) + ' (') >= 0); });
+  }
+  function weekSheets(Dl, T, W) {
+    var l = weekSheetList(Dl, T, W); if (!l.length) return '';
+    return '<p class="small" style="margin:6px 0 2px"><b>Sheets for this week' + (T.term === 2 && W.mental.length ? ' (including mental maths)' : '') + '</b></p><div class="bl-pgs">' + l.map(function (e) { return '<button class="bl-chip" data-act="bp-wsh" data-v="' + e.id + '">' + esc(e.title) + '</button>'; }).join('') + '</div>';
+  }
+  function wsheetView(Dl) {
+    var T = Dl.terms[U.lt], W = T.weeks[U.lw], l = weekSheetList(Dl, T, W); U.wside = U.wside || {}; U.wside.sh = U.wsh;
+    return '<div class="btns"><button class="btn ghost small" data-act="bp-wshclose">‹ Week ' + W.week + '</button></div>' + (l.length ? sheetView({ D: Dl }, l, U.wside) : '');
   }
   function cst(code, i) { var R = lrec(), k = code + '|' + i; return R.st[k] = R.st[k] || {}; }
   function lessonView(Dl) {
@@ -429,7 +443,7 @@
   }
   function side(Dl, P, c, ci) {
     var key = P.L.code + '|' + ci, pg = stepPages(c), lp = lessonPages(P.L), w = 'L|' + P.L.code + '|' + ci;
-    var shs0 = sheetsFor(P, c), shOwn = shs0.filter(function (e) { return e.url || (e.codes || []).indexOf(P.L.code) >= 0 || (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase().indexOf(sheetMatch(e)) >= 0; });
+    var shs0 = sheetsFor(P, c), shOwn = shs0.filter(function (e) { return e.url || (e.urls || []).some(function (u) { return (c.links || []).indexOf(u) >= 0; }) || (e.codes || []).indexOf(P.L.code) >= 0 || sheetHit(e, (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase()); });
     if (!U.side || U.side.key !== key) U.side = { key: key, tab: pg.length ? 'book' : shOwn.length ? 'sheet' : BL.ans.length ? 'board' : (lp.length ? 'book' : 'board'), pg: (pg[0] || lp[0] || null), sh: shOwn.length ? shOwn[0].id : null };
     var S = U.side, tabs = [];
     var shs = sheetsFor(P, c);
@@ -452,17 +466,19 @@
     return h;
   }
   // the guide's printables, cut-apart cards and reference pages that this lesson uses
+  function sheetHit(e, txt) { return e.match ? e.match.some(function (m) { return txt.indexOf(m) >= 0; }) : txt.indexOf(sheetMatch(e)) >= 0; }
   function sheetMatch(e) { return e.title.toLowerCase().replace(/ (page|and formulas|all about decimals)$/, '').replace(/,? set$/, '').trim(); }
   function sheetsFor(P, c) {
     var list = (P.D && P.D.sheets) || [], code = P.L.code, txt = [P.L.mat, P.L.res, P.L.prep, (P.W.ref || []).join(' '), (P.W.materials || []).join(' '), c.t].concat(c.subs.map(function (x) { return x.t; })).join(' ').toLowerCase();
     var links = c.links || [];
-    return list.filter(function (e) { return e.kind !== 'key' && (e.url ? links.indexOf(e.url) >= 0 : ((e.codes || []).indexOf(code) >= 0 || txt.indexOf(sheetMatch(e)) >= 0)); });
+    return list.filter(function (e) { return e.kind !== 'key' && ((e.urls || []).some(function (u) { return links.indexOf(u) >= 0; }) || (e.url ? links.indexOf(e.url) >= 0 : ((e.codes || []).indexOf(code) >= 0 || sheetHit(e, txt)))); });
   }
   function sheetView(P, list, S) {
     var e = list.filter(function (x) { return x.id === S.sh; })[0] || list[0], pi = Math.min(S.shp || 0, e.pages.length - 1), h = '';
     if (list.length > 1) h += '<div class="bl-pgs">' + list.map(function (x) { return '<button class="bl-chip' + (x === e ? ' on' : '') + '" data-act="bp-sh" data-v="' + x.id + '">' + esc(x.title) + '</button>'; }).join('') + '</div>';
     else h += '<p class="small muted" style="margin:0 0 4px">' + esc(e.title) + '</p>';
     if (e.pages.length > 1) h += '<div class="bl-pgs">' + e.pages.map(function (x, j) { return '<button class="bl-chip' + (j === pi ? ' on' : '') + '" data-act="bp-shp" data-v="' + j + '">Page ' + (j + 1) + '</button>'; }).join('') + '</div>';
+    if (e.src) h += '<p class="small muted" style="margin:0 0 4px">' + (e.ours ? '' : 'From ') + esc(e.src) + '</p>';
     if (e.about) h += '<details class="bl-about" open><summary>About this page</summary><p>' + esc(e.about) + '</p></details>';
     var u = img(e.pages[pi]), k = 'S|' + e.pages[pi];
     U.open[k] = true;
@@ -509,11 +525,12 @@
     var Dl = lessonsData(), body; REFS = null;
     if (U.hspg) body = hsView();
     else if (U.supg && Dl) body = pageView(Dl);
+    else if (U.view === 'wsheet' && Dl) body = wsheetView(Dl);
     else if (U.view === 'lweek' && Dl) body = weekView(Dl);
     else if (U.view === 'lesson' && Dl) body = lessonView(Dl);
     else body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : homeView();
     setTimeout(initBoards, 0);
-    return { title: title, who: U.who, body: body, wide: U.view === 'lesson' && !U.supg && !U.hspg };
+    return { title: title, who: U.who, body: body, wide: (U.view === 'lesson' || U.view === 'wsheet') && !U.supg && !U.hspg };
   }
   function mumThen(f) {
     if (isMum()) { U.mum = Date.now(); f(); return; }
@@ -536,9 +553,11 @@
       case 'bp-supg': if (U.view === 'lesson') { U.side = U.side || {}; U.side.tab = 'book'; U.side.pg = { n: +v }; refresh(); break; } U.supg = v; refresh(true); break;
       case 'bp-tab': U.side.tab = v; refresh(); break;
       case 'bp-ansok': U.side.ansok = 1; refresh(); break;
-      case 'bp-keyok': U.side.keyok = 1; refresh(); break;
-      case 'bp-sh': U.side.sh = v; U.side.shp = 0; U.side.keyok = 0; U.side.tab = 'sheet'; refresh(); break;
-      case 'bp-shp': U.side.shp = +v; refresh(); break;
+      case 'bp-keyok': if (U.view === 'wsheet') { U.wside.keyok = 1; refresh(); break; } U.side.keyok = 1; refresh(); break;
+      case 'bp-wsh': U.wsh = v; U.wside = { sh: v }; U.view = 'wsheet'; refresh(true); break;
+      case 'bp-wshclose': U.view = 'lweek'; refresh(true); break;
+      case 'bp-sh': if (U.view === 'wsheet') { U.wsh = v; U.wside = { sh: v }; refresh(); break; } U.side.sh = v; U.side.shp = 0; U.side.keyok = 0; U.side.tab = 'sheet'; refresh(); break;
+      case 'bp-shp': if (U.view === 'wsheet') { U.wside.shp = +v; refresh(); break; } U.side.shp = +v; refresh(); break;
       case 'bp-big': U.big = !U.big; refresh(true); break;
       case 'bp-sidepg': var hs = v[0] === 'h', nn = +v.slice(1); if (!hs && SUP.indexOf(nn) < 0 && nn < 300) { var dir = nn > U.side.pg.n ? 1 : -1; while (nn > 0 && nn < 300 && SUP.indexOf(nn) < 0) nn += dir; if (SUP.indexOf(nn) < 0) break; } U.side.pg = { hs: hs ? 1 : 0, n: nn }; U.side.tab = 'book'; refresh(); break;
       case 'bp-bl': var sb = cst(U.lcode, U.ci); BL.s = sb; bst(+v); sb.open = +v; refresh(); break;

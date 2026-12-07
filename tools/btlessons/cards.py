@@ -105,6 +105,19 @@ def fixcodes(out):
                     W['lessons'].remove(L); L['code'] = 'T3W8L1'; L['l'] = 1; wk[(3, 8)]['lessons'].insert(0, L)
                 if L['code'] == 'T2W11L2' and L['title'].endswith('Pt. 3'): L['code'] = 'T2W11L3'; L['l'] = 3
 if out.get('year', G.get('year')) == 5: fixcodes(out)
+# Year 5, Term 3, Weeks 7 and 8: the week page's two columns ran together, so the review list landed in the mental maths list.
+# Set them as the guide prints them (Term 3 pages 52 and 57).
+if out.get('year') == 5:
+    for T in out['terms']:
+        for W in T['weeks']:
+            if T['term'] == 3 and W['week'] == 7:
+                W['mental'] = ['111', '112']
+                W['review'] = ['Decimals (AR.Y5.T3.W6): 347, 348', 'Dividing Fractions (AR.Y5.T2.W7): 148', 'Mixed Review: 283',
+                               'Prime Factors & Multiples (AR.Y5.T1.W7): Prime Factors Online Practice; Factors and Multiples Online Practice', 'Problem-Solving: 250']
+            if T['term'] == 3 and W['week'] == 8:
+                W['mental'] = ['30']
+                W['review'] = ['Decimals (AR.Y5.T3.W7): 349', 'Dividing Fractions (AR.Y5.T2.W8): 153', 'Fractions (AR.Y5.T1.W8): 287',
+                               'Mixed Review: 283 ○ Best Math Game Ever', 'Problem-Solving: 251']
 # think-again prompts written for each step from the guide's own questions (kept privately, beside the bought text)
 if len(sys.argv) > 3:
     HN = json.load(open(sys.argv[3]))
