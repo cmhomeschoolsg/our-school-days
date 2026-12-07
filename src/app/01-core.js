@@ -777,7 +777,7 @@
           : ui.full
             ? '<div class="btns" style="margin:0 0 10px"><button class="btn ghost small" data-act="fullview">‹ Back to today</button></div>' +
               listHTML(ui.tab, day.w, false)
-            : planHTML(ui.tab, day.w);
+            : examBanner(ui.tab) + planHTML(ui.tab, day.w);
     }
     if (isoD(today()).getDay() === 0 && lists.indexOf('emma') >= 0) html = html.replace('<main>', '<main>' + sundayHTML());
     html += '</main><footer class="brand">' + esc(C.meta.brand) + '</footer>';

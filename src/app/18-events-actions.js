@@ -192,6 +192,14 @@
       mtAct(act, v, el);
       return;
     }
+    if (act.indexOf('wk-') === 0) {
+      wkAct(act, v, el);
+      return;
+    }
+    if (act.indexOf('ex-') === 0) {
+      exAct(act, v, el);
+      return;
+    }
     if (act.indexOf('bk-') === 0) {
       bkAct(act, v);
       return;
@@ -425,7 +433,8 @@
           }
           var all = S.narrT || (S.narrT = {}),
             T = all[v] || (all[v] = {});
-          T[String(Date.now())] = { d: today(), t: t };
+          var ne = (T[String(Date.now())] = { d: today(), t: t });
+          if (curKid()) ne.w = curKid(); // whose narration it is, for the report
           ui.narrDraft = null;
           save();
           toast('Written narration saved');
@@ -642,6 +651,7 @@
             .then(function () {
               entry.photo = true;
               artUrls['art_' + entry.t] = URL.createObjectURL(pb);
+              artShare(entry.t);
               finish();
             })
             .catch(function () {
@@ -1556,7 +1566,7 @@
           var B = BK[bk];
           if (!B) return;
           var i0 = bookIndex(bk);
-          readMap(bk)[i0] = 1;
+          readMap(bk)[i0] = today(); // the date it was read (older ticks are 1)
           setPtr('book_' + bk, i0 + 1, B.items.length);
           refreshSheet(1);
           render();
@@ -1584,7 +1594,7 @@
         (function () {
           var m = readMap(el.getAttribute('data-k'));
           if (m[v]) delete m[v];
-          else m[v] = 1;
+          else m[v] = today();
           save();
           refreshSheet();
           render();

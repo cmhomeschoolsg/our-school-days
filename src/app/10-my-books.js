@@ -606,7 +606,7 @@
     var P = (window.PROMPTS || {})[ubNorm(b.t)],
       pr = P && P.ch && P.ch[c];
     body +=
-      '<div class="card"><div class="kicker">End of the chapter · tell it back</div><p style="margin:2px 0 8px;font-size:18px">' +
+      '<div class="card"><div class="kicker">End of the chapter · tell it back' + (pr ? srcTag('question by Claude', 'Written by Claude after reading this chapter; not the author’s words') : '') + '</div><p style="margin:2px 0 8px;font-size:18px">' +
       esc(
         pr ||
           'Close the book and tell this chapter back in your own words: what happened, in order, with the names and the best parts.'

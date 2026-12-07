@@ -376,6 +376,7 @@
             .then(function () {
               S.rec = S.rec || {};
               (S.rec[key] || (S.rec[key] = {}))[id] = { t: t };
+              if (curKid()) S.rec[key][id].w = curKid();
               recUrl[id] = URL.createObjectURL(blob);
               save();
               blobQueue('rec_' + id, ['rec', key, id]);
@@ -902,7 +903,7 @@
       body +=
         '<div style="margin-top:12px"><p style="margin:0 0 8px">' +
         esc(p.more || '') +
-        '</p><p style="margin:0 0 4px"><b>Look for:</b></p><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">' +
+        '</p><p style="margin:0 0 4px"><b>Look for:</b>' + srcTag('by Claude', 'Notes and questions written by Claude, not the painter or a CM source') + '</p><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">' +
         p.look
           .map(function (x) {
             return '<li>' + esc(x) + '</li>';
@@ -1303,10 +1304,13 @@
         (cls === 'thumb' ? '' : ' style="border-radius:8px"') +
         '>'
       );
-    vget(id).then(function (b) {
-      artUrls[id] = b ? URL.createObjectURL(b) : 'none';
-      refreshSheet();
-    });
+    if (artUrls[id] === undefined) {
+      artUrls[id] = '';
+      blobLocal(id, artEnt(t)).then(function (b) {
+        artUrls[id] = b ? URL.createObjectURL(b) : 'none';
+        refreshSheet();
+      });
+    }
     return '<span class="small muted" style="padding:6px;display:block">Loading…</span>';
   }
   function shrinkPhoto(file) {
@@ -1357,6 +1361,7 @@
             artUrls['art_' + t] = URL.createObjectURL(b);
             var m = (S.craftPics = S.craftPics || {});
             (m[PF.k] = m[PF.k] || []).push({ who: PF.who, t: t, n: cur() ? cur().n : 0 });
+            artShare(t);
             save();
             toast('Photo saved');
             refreshSheet();

@@ -175,6 +175,7 @@
         : 'Until this device is signed in, its ticks stay on this device only.') +
       '</p></div>' +
       pinCardHTML();
+    body += workCardHTML();
     body += calCardHTML() + pyCard();
     body += ubCardHTML();
     body +=

@@ -1337,7 +1337,7 @@
       moral = /^(zh|cy)/.test(key);
     var two = poem ? [PQ[i % PQ.length], PQ[(i + 2) % PQ.length]] : [ZN, moral && i % 2 ? ZM : ZQ[i % ZQ.length]];
     var h =
-      '<div class="card"><div class="kicker">读后想一想</div><p class="small muted" style="margin:0 0 8px">' +
+      '<div class="card"><div class="kicker">读后想一想' + srcTag('by Claude', 'Questions written by Claude, not the book’s own') + '</div><p class="small muted" style="margin:0 0 8px">' +
       (poem ? '先把诗读给自己听，再说一说。' : '先讲故事，再回答。') +
       ' Say it aloud, or write it in your book.</p>';
     two.forEach(function (q, k) {

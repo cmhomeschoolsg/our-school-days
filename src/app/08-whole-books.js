@@ -167,7 +167,7 @@
     var L = window.LOCAL && window.LOCAL[key] && window.LOCAL[key][i];
     if (!L || !L.notes || !L.notes.length) return '';
     return (
-      '<div class="card"><div class="kicker">Here in Singapore</div>' +
+      '<div class="card"><div class="kicker">Here in Singapore' + srcTag('note by Claude', 'Written by Claude for this book, checked against the sources named below') + '</div>' +
       L.notes.map(function (n) { return '<h3 style="font-size:18px;margin-top:10px">' + esc(n.title) + '</h3><p style="margin:0">' + esc(n.text) + '</p>'; }).join('') +
       (L.refs && L.refs.length ? '<p class="small muted" style="margin-top:10px">Checked against: ' + esc(L.refs.join('; ')) + '.</p>' : '') +
       '</div>'

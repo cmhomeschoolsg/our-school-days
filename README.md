@@ -11,6 +11,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | The lists, poems, songs, Bible and term plans | `data/content.js` |
 | The books with their full text | `data/books.js` (both girls), `data/books-emma.js` (Emma's Year 5 books), `data/books-2027.js` (January 2027 term books) |
 | Chinese characters, 作文, oral, listening, news, grammar | `data/zi.js`, `data/zuowen.js`, `data/oral.js`, `data/listen.js`, `data/news.js`, `data/grammar.js` |
+| End-of-term exam questions (word for word from PNEU exam papers, matched to our chapters and Bible lessons) | `data/exams.js` |
 | Maths lessons and questions | `lessons.js`, `math.js`, `number.js`, `btm.js` (Beauty & Truth lessons), `btp.js` (Beauty & Truth placement check, and Emma's lessons: the guide's step on the left; the book page, printable sheet, board or photo on the right) |
 | Beauty & Truth, locked with the family code | `data/bt/` (made by `tools/btguide/`, `tools/btplace/` and `tools/btlessons/`: extract → parse → cards → sheets (printables), isw (student work), ours (our own sheets where an outside page can't open) → lock) |
 | Hall & Stevens, Lessons in Experimental and Practical Geometry (1911, out of copyright), page pictures | `img/hs/` |
@@ -42,6 +43,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | 15-number | Emily's number lessons |
 | 16-maths-trainer | facts, daily practice, PSLE heuristics |
 | 17-btm-book | the maths book: weeks, lessons, record and report |
+| 17b-work-exams | Their work (Mum looks over, notes, ⭐), the report with its appendix, end-of-term exams |
 | 18-events-actions | what every button does |
 
 The parts share one set of variables, so they only work joined together.

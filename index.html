@@ -435,6 +435,22 @@ textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .vpop-body{overflow:auto;-webkit-overflow-scrolling:touch;margin-top:8px;white-space:normal}
 .sp.mk{background:color-mix(in srgb,var(--gold) 22%,transparent);box-shadow:-4px 0 0 var(--gold);padding:4px 6px}
 .sp.mk::before{content:"📍 We stopped here · ";font-weight:800;color:var(--warn)}
+.srctag{display:inline-block;margin-left:8px;font-size:10px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);opacity:.7;vertical-align:1px}
+.srcline{margin:0 0 6px;font-size:11px;color:var(--muted);opacity:.85}
+.wk-photo{display:block;max-width:100%;max-height:520px;border-radius:10px;margin-top:6px;border:1px solid var(--line)}
+.wk-note{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--gold);background:var(--sunk)}
+.wk-table{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}.wk-table th,.wk-table td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}.wk-table td+td,.wk-table th+th{text-align:right;white-space:nowrap}
+.wk-piece audio{width:100%;margin-top:6px}.print-only{display:none}.ex-done{opacity:.85}
+@media print{
+  body.printing #app,body.printing .scrim>.sheet>.sheet-head,body.printing .no-print,body.printing footer,body.printing .toast{display:none!important}
+  body.printing .print-only{display:block}
+  body.printing .scrim{position:static;background:none;display:block}
+  body.printing .sheet{max-height:none;max-width:none;width:auto;border-radius:0;overflow:visible;display:block;background:#fff}
+  body.printing .sheet-body{overflow:visible;display:block;padding:0}
+  body.printing .card{break-inside:avoid;margin:0 0 10px;border-color:#bbb}
+  body.printing .wk-appendix{break-before:page}
+  body.printing .wk-photo{max-height:600px}
+}
 </style>
 </head>
 <body>
@@ -455,6 +471,7 @@ textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 <script src="data/kantu.js"></script>
 <script src="data/listen.js"></script>
 <script src="data/prompts.js"></script>
+<script src="data/exams.js"></script>
 <script src="math.js"></script>
 <script src="number.js"></script>
 <script src="lessons.js"></script>

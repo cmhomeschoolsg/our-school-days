@@ -154,6 +154,12 @@
         return pickSheet(arg.pick, arg.list);
       case 'settings':
         return settingsSheet();
+      case 'work':
+        return workSheet();
+      case 'report':
+        return reportSheet();
+      case 'exam':
+        return examSheet(parts[1]);
       case 'pin':
         return pinSheet();
       case 'rd':
