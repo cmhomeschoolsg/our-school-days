@@ -38,8 +38,33 @@
   // what can go on the table: the guides' everyday things for each year
   var SETS = {
     y1: [['penny', 'Penny'], ['nickel', 'Nickel'], ['dime', 'Dime'], ['quarter', 'Quarter'], ['half', 'Half dollar'], ['dollar', '$1 bill'], ['stick', 'Stick'], ['bundle', 'Bundle of 10'], ['bead', 'Bead'], ['chain', 'Chain of 10'], ['counter', 'Counter'], ['die', 'Die']],
-    y5: [['counter', 'Counter'], ['bead', 'Bead'], ['die', 'Die'], ['block', 'Block'], ['penny', 'Penny'], ['dime', 'Dime'], ['quarter', 'Quarter'], ['dollar', '$1 bill']]
+    y5: [['counter', 'Counter'], ['bead', 'Bead'], ['die', 'Die'], ['block', 'Block'], ['stick', 'Stick'], ['bundle', 'Bundle of 10'], ['penny', 'Penny'], ['dime', 'Dime'], ['quarter', 'Quarter'], ['dollar', '$1 bill']]
   };
+  // Place value mat, as Year 1 teaches it: ten bundles on the left, units on the right,
+  // "We always sort our numbers from biggest to smallest, so the ten bundles will go on the left."
+  var TENS = { bundle: 1, chain: 1, dime: 1 }, UNITS = { stick: 1, bead: 1, penny: 1 }, HUND = { dollar: 1 };
+  function pvGet() { var S = A().S(); var m = (S.tbl[T.who] || {})['pv|' + T.key]; return m == null ? (T.set === 'y1' ? 2 : 0) : m; }
+  function cols(n) { return n === 3 ? ['Hundreds', 'Tens', 'Units'] : n === 2 ? ['Tens', 'Units'] : []; }
+  function colOf(it, n) { var c = Math.floor((it.x + 3) / (100 / n)); return Math.max(0, Math.min(n - 1, c)); }
+  function pvNote(items, n) {
+    if (!n) return '';
+    var names = cols(n), U = n - 1, Tn = n - 2, wrongT = 0, wrongU = 0, wrongH = 0, loose = {}, tens = 0;
+    items.forEach(function (it) {
+      var c = colOf(it, n);
+      if (!it.m) { if (UNITS[it.k] && c === U) loose[it.k] = (loose[it.k] || 0) + 1; return; }   // not moved yet: no reminder
+      if (TENS[it.k]) { if (c !== Tn) wrongT++; else tens++; }
+      else if (UNITS[it.k]) { if (c !== U) wrongU++; else loose[it.k] = (loose[it.k] || 0) + 1; }
+      else if (HUND[it.k] && n === 3 && c !== 0) wrongH++;
+    });
+    var m = [];
+    if (wrongT) m.push('A ten (a bundle, a chain of ten or a dime) goes in the <b>Tens</b>' + (n === 2 ? ', on the left' : '') + '. We always sort our numbers from biggest to smallest.');
+    if (wrongU) m.push('One stick, one bead or one penny is a unit. Units go in the <b>Units</b>, on the right.');
+    if (wrongH) m.push('A dollar is one hundred cents. It goes in the <b>Hundreds</b>, on the left.');
+    var big = Object.keys(loose).filter(function (k) { return loose[k] >= 10; })[0];
+    if (big) m.push('Count your units. Is there a group of ten? Whenever we have a group of ten, we bundle it up' + (big === 'penny' ? ' (ten pennies make a dime)' : '') + ', and the ten goes in the <b>Tens</b>.');
+    if (n === 3 && tens >= 10) m.push('Count your tens. Ten tens make one hundred, and a hundred goes in the <b>Hundreds</b>.');
+    return m.length ? '<div class="tb-pvnote">' + m.map(function (x) { return '<p>💡 ' + x + '</p>'; }).join('') + '</div>' : '';
+  }
   function html(who, key, set) {
     T.who = who; T.key = key; T.set = set || 'y5';
     var items = store(), sel = T.sel != null && items[T.sel] ? items[T.sel] : null, set0 = SETS[T.set] || SETS.y5;
@@ -51,7 +76,9 @@
       '<span class="small muted">Colours</span>' + BLOCKC.map(function (c, i) { return '<button class="tb-add" data-act="tb-col" data-v="' + i + '" style="background:' + c + ';width:28px;height:28px;border-radius:50%"></button>'; }).join('') + '</div></details>';
     h += '<div class="tb-tools">' + (sel ? selTools(sel) : '<span class="small muted">Tap a thing to add it. Drag things about. Tap one to choose it.</span>') +
       '<button class="bt-inkb" data-act="tb-clear">Clear the table</button></div>';
-    h += '<div class="tb-mat" data-tbk="' + esc(key) + '">' + items.map(function (it, i) { return '<span class="tb-it' + (i === T.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + it.x + '%;top:' + it.y + '%">' + art(it) + '</span>'; }).join('') + '</div>';
+    var n = pvGet();
+    h += '<div class="tb-pvsw"><span class="small muted">Mat:</span>' + [[0, 'Plain'], [2, 'Tens · Units'], [3, 'Hundreds · Tens · Units']].map(function (o) { return '<button class="bl-chip' + (o[0] === n ? ' on' : '') + '" data-act="tb-pv" data-v="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    h += pvNote(items, n) + '<div class="tb-mat" data-tbk="' + esc(key) + '">' + cols(n).map(function (c, i) { return '<div class="tb-col" style="left:' + (i * 100 / n) + '%;width:' + (100 / n) + '%"><span>' + c + '</span></div>'; }).join('') + items.map(function (it, i) { return '<span class="tb-it' + (i === T.sel ? ' sel' : '') + '" data-i="' + i + '" style="left:' + it.x + '%;top:' + it.y + '%">' + art(it) + '</span>'; }).join('') + '</div>';
     setTimeout(init, 0);
     return h;
   }
@@ -64,9 +91,12 @@
     if (it.k === 'die') h += '<button class="bt-inkb" data-act="tb-roll">Roll</button>';
     return h + '<button class="bt-inkb" data-act="tb-copy">One more</button><button class="bt-inkb" data-act="tb-copy10">Ten more</button><button class="bt-inkb" data-act="tb-del">Take away</button>';
   }
-  function place(items) {   // a free spot, in rows from the top left
-    for (var y = 4; y < 90; y += 12) for (var x = 3; x < 90; x += 9) {
-      if (!items.some(function (it) { return Math.abs(it.x - x) < 7 && Math.abs(it.y - y) < 9; })) return { x: x, y: y };
+  function place(items, k) {   // a free spot, in rows from the top left; on a place value mat, in that thing's own column
+    var n = pvGet(), x0 = 3, x1 = 90, c = -1;
+    if (n && k) c = TENS[k] ? n - 2 : UNITS[k] ? n - 1 : HUND[k] && n === 3 ? 0 : -1;
+    if (c >= 0) { x0 = c * 100 / n + 2; x1 = (c + 1) * 100 / n - 6; }
+    for (var y = 9; y < 85; y += 18) for (var x = x0; x < x1; x += 6) {
+      if (!items.some(function (it) { return Math.abs(it.x - x) < 5 && Math.abs(it.y - y) < 15; })) return { x: x, y: y };
     }
     return { x: 5 + Math.random() * 80, y: 5 + Math.random() * 80 };
   }
@@ -75,30 +105,31 @@
     var items = store(), it = T.sel != null ? items[T.sel] : null, p;
     switch (a) {
       case 'tb-add':
-        var kv = String(v).split(':'); p = place(items);
+        var kv = String(v).split(':'); p = place(items, kv[0]);
         items.push({ k: kv[0], v: kv[1] ? +kv[1] : (kv[0] === 'die' ? 1 + Math.floor(Math.random() * 6) : 1), c: BLOCKC[COL], x: p.x, y: p.y });
         T.sel = items.length - 1; break;
       case 'tb-col': COL = +v; if (it && (it.k === 'bead' || it.k === 'block' || it.k === 'chain')) it.c = BLOCKC[COL]; break;
       case 'tb-del': if (it) { items.splice(T.sel, 1); T.sel = null; } break;
-      case 'tb-copy': if (it) { p = place(items); items.push({ k: it.k, v: it.v, c: it.c, f: it.f, x: p.x, y: p.y }); T.sel = items.length - 1; } break;
-      case 'tb-copy10': if (it) { for (var j = 0; j < 10; j++) { p = place(items); items.push({ k: it.k, v: it.k === 'die' ? 1 + Math.floor(Math.random() * 6) : it.v, c: it.c, f: it.f, x: p.x, y: p.y }); } } break;
+      case 'tb-copy': if (it) { p = place(items, it.k); items.push({ k: it.k, v: it.v, c: it.c, f: it.f, x: p.x, y: p.y }); T.sel = items.length - 1; } break;
+      case 'tb-copy10': if (it) { for (var j = 0; j < 10; j++) { p = place(items, it.k); items.push({ k: it.k, v: it.k === 'die' ? 1 + Math.floor(Math.random() * 6) : it.v, c: it.c, f: it.f, x: p.x, y: p.y }); } } break;
       case 'tb-flip': if (it) it.f = !it.f; break;
       case 'tb-roll': if (it) it.v = 1 + Math.floor(Math.random() * 6); break;
       case 'tb-break':
-        if (it) { var one = it.k === 'bundle' ? 'stick' : 'bead', x0 = it.x, y0 = it.y, c0 = it.c; items.splice(T.sel, 1); for (var i = 0; i < 10; i++) items.push({ k: one, c: c0, x: Math.min(95, x0 + (i % 5) * 4), y: Math.min(92, y0 + Math.floor(i / 5) * 8) }); T.sel = null; }
+        if (it) { var one = it.k === 'bundle' ? 'stick' : 'bead', x0 = it.x, y0 = it.y, c0 = it.c; items.splice(T.sel, 1); for (var i = 0; i < 10; i++) items.push({ k: one, c: c0, m: 1, x: Math.min(95, x0 + (i % 5) * 4), y: Math.min(92, y0 + Math.floor(i / 5) * 8) }); T.sel = null; }
         break;
       case 'tb-ten':
         if (it) {
           var same = []; items.forEach(function (o, i) { if (o.k === it.k && same.length < 10) same.push(i); });
           if (same.length < 10) { A().toast('You need 10 ' + (it.k === 'stick' ? 'sticks' : 'beads') + ' on the table to tie them together.'); return; }
           var x1 = it.x, y1 = it.y, c1 = it.c; same.sort(function (a, b) { return b - a; }).forEach(function (i) { items.splice(i, 1); });
-          items.push({ k: it.k === 'stick' ? 'bundle' : 'chain', c: c1, x: x1, y: y1 }); T.sel = items.length - 1;
+          items.push({ k: it.k === 'stick' ? 'bundle' : 'chain', c: c1, m: 1, x: x1, y: y1 }); T.sel = items.length - 1;
         }
         break;
       case 'tb-clear':
         if (!items.length) return;
         if (T.sure !== 'clear') { T.sure = 'clear'; A().toast('Tap Clear the table again to take everything off.'); setTimeout(function () { T.sure = null; }, 4000); return; }
         T.sure = null; items.length = 0; T.sel = null; break;
+      case 'tb-pv': A().S().tbl[T.who]['pv|' + T.key] = +v; break;
       case 'tb-sel': T.sel = T.sel === +v ? null : +v; break;
     }
     save(); A().refresh();
@@ -123,10 +154,10 @@
       var up = function () {
         if (!drag) return;
         var items = store(), it = items[drag.i];
-        if (it) { it.x = parseFloat(drag.el.style.left); it.y = parseFloat(drag.el.style.top); }
+        if (it) { it.x = parseFloat(drag.el.style.left); it.y = parseFloat(drag.el.style.top); if (drag.moved) it.m = 1; }
         var wasTap = !drag.moved; drag = null;
-        save();
         if (wasTap) act('tb-sel', String(items.indexOf(it)));
+        else { save(); if (pvGet()) A().refresh(); }
       };
       mat.addEventListener('pointerup', up); mat.addEventListener('pointercancel', up);
     });
