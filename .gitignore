@@ -1,1 +1,6 @@
 __pycache__/
+
+# bought books' text stays off GitHub
+tools/btplace/place_data.py
+tools/btguide/su_sets.py
+tools/btplace/__pycache__/
