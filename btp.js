@@ -306,7 +306,7 @@
   function blankPanel(c, ci) {
     var s = BL.s, i = s.open; if (i == null || !s.b || !s.b[i]) return '';
     var b = s.b[i], x = BL.ans[i] && BL.ans[i].x; if (x == null || b.ok || b.shown) return '';
-    var num = isNumAns(x), h = '<div class="bl-try"><b>Answer ' + (BL.ans.length > 1 ? (i + 1) + ' ' : '') + '</b>';
+    var num = isNumAns(x), h = '<div class="bl-try"><button class="btn ghost small" style="float:right" data-act="bp-blhide" data-v="' + i + '">' + (b.said ? 'Hide the answer' : 'Close') + '</button><b>Answer ' + (BL.ans.length > 1 ? (i + 1) + ' ' : '') + '</b>';
     if (b.tries && (num || b.said)) h += '<div class="bl-think"><b>Think again</b>' + (Y1() ? ' <button class="bl-key bl-sayb" data-act="bp-sayt" data-v="' + esc(hintFor(c, i).slice(0, 1 + b.tries).join(' ')) + '">🔊</button>' : '') + '<ul>' + hintFor(c, i).slice(0, 1 + b.tries).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
     if (num && Y1()) h += '<div class="bl-in"><input id="bl-in" readonly autocomplete="off" placeholder="Your answer" value=""></div><div class="bl-keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✓'].map(function (k) { return k === '✓' ? '<button class="btn" data-act="bp-bltry" data-v="' + i + '">Check</button>' : '<button class="bl-key" data-act="bp-key" data-v="' + k + '">' + k + '</button>'; }).join('') + '</div>' + (b.tries >= 2 ? '<button class="btn ghost small" data-act="bp-blshow" data-v="' + i + '">Show me the answer</button>' : '');
     else if (num) h += '<div class="bl-in"><input id="bl-in" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="' + esc(b.last || '') + '"><button class="btn" data-act="bp-bltry" data-v="' + i + '">Check</button></div>' + (b.tries >= 2 ? '<button class="btn ghost small" data-act="bp-blshow" data-v="' + i + '">Show me the answer</button>' : '');
@@ -355,8 +355,9 @@
       if (ext.some(function (e) { return e.url === u || (e.urls || []).indexOf(u) >= 0; })) { out += '<p class="bl-ext">📄 It is on the right.</p>'; return; }
       var k = kinds[u] || ['web', 'A website'];
       if (k[0] === 'skip' || (k[0] === 'mum' && !mum)) return;
-      var t = k[0] === 'video' ? '📺 A video goes with this: ' + esc(k[1]) + '. Watch it with Mum another time, or skip it.' : '🌐 ' + esc(k[1]) + '. Look at it with Mum another time, or skip it.';
-      out += '<p class="bl-ext">' + t + (mum ? ' <a href="' + esc(u) + '" target="_blank" rel="noopener">Open</a>' : '') + '</p>';
+      // the link shows for the girls too: on their own tablets Google Family Link asks Mum before a new site opens (Mum's choice, Dec 2026)
+      var t = k[0] === 'video' ? '📺 A video goes with this: ' + esc(k[1]) + '.' : '🌐 ' + esc(k[1]) + '.';
+      out += '<p class="bl-ext">' + t + ' <a class="btn ghost small" href="' + esc(u) + '" target="_blank" rel="noopener">' + (k[0] === 'video' ? 'Watch the video' : 'Open it') + '</a></p>';
     });
     return out;
   }
@@ -472,6 +473,7 @@
     var left = '<div class="btns"><button class="btn ghost small" data-act="bp-lweek" data-v="' + P.t + ',' + P.w + '">‹ Week ' + P.W.week + '</button>' + (Y1() ? '<button class="btn small bl-say" data-act="bp-say">🔊 Listen</button>' : '') + '</div>';
     left += '<div class="bt-prog">' + L.cards.map(function (x, j) { return '<i class="' + (j < ci ? 'past' : j === ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
     left += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · ' + lname(L, P.geo) + ' · ' + esc(L.title) + '</div>';
+    if (A().mnoteHTML) { if (mum) A().mumSeen(); left += A().mnoteHTML('m|' + U.who + '|' + L.code + '|' + ci, true); }   // Mum's note for this step (she adds it when the For Mum part is open)
     if (ci === 0) {
       left += (L.mat ? '<p class="small"><b>Get ready:</b> ' + rt(L.mat) + '</p>' : '');
       if (L.obj || L.note || L.prep) left += '<div class="bl-note small">' + (L.obj ? '<p>' + rt(L.obj) + '</p>' : '') + (L.note ? '<p>' + rt(L.note) + '</p>' : '') + (L.prep ? '<p>Before the lesson: ' + rt(L.prep) + '</p>' : '') + '</div>';
@@ -546,6 +548,8 @@
     if (e.src) h += '<p class="small muted" style="margin:0 0 4px">' + (e.ours ? '' : 'From ') + esc(e.src) + '</p>';
     if (e.about) h += '<details class="bl-about" open><summary>About this page</summary><p>' + esc(e.about) + '</p></details>';
     var u = img(e.pages[pi]), k = 'S|' + e.pages[pi];
+    // Mum's choice (Dec 2026): the year's vocabulary list lives on paper, in her maths notebook, so this page is shown to look at, not to write on
+    if (/^Math Vocabulary Page$/.test(e.title)) return h + '<p class="bp-wait">✏️ Keep your vocabulary list in your maths notebook, not on the screen. Set out a page in your notebook like this one, and add to it all year.</p>' + (u ? '<img class="bt-gpage" src="' + u + '" alt="' + esc(e.title) + '" data-act="zoompic">' : '<p class="muted">Opening…</p>');
     U.open[k] = true;
     h += u ? board(k, false, u, (e.h / e.w) || 1.294).replace(/<button class="bt-inkb" data-act="bp-board"[^>]*>Close the board<\/button>/, '') : u === false ? '<p>This sheet is not in the app.</p>' : '<p class="muted">Opening…</p>';
     if (e.keys && e.keys.length) {
@@ -648,6 +652,7 @@
         if (nv != null && wv != null && Math.abs(nv - wv) < 1e-9 * Math.max(1, Math.abs(wv))) { bb.ok = 1; st2.open = null; A().toast('Yes ✓'); }
         else { bb.tries = (bb.tries || 0) + 1; }
         A().save(); refresh(); break;
+      case 'bp-blhide': var s9 = cst(U.lcode, U.ci); BL.s = s9; var b9 = bst(+v); b9.said = 0; s9.open = null; A().save(); refresh(); break;   // closes the panel; the ? hides the guide's answer again
       case 'bp-blshow': var s3 = cst(U.lcode, U.ci); BL.s = s3; bst(+v).shown = 1; s3.open = null; A().save(); refresh(); break;
       case 'bp-blsaid': var s4 = cst(U.lcode, U.ci); BL.s = s4; var b4 = bst(+v); if (b4.tries && !b4.said2) { b4.said2 = 1; } b4.said = 1; A().save(); refresh(); break;
       case 'bp-blsame':

@@ -150,6 +150,19 @@
     return t0 + (e0 ? ' · ' + e0 : '');
   }
   // "Here in Singapore": notes beside the book's text (data/local-notes.js), never in place of it
+  // Mum's notes, comments and reminders for a girl on one page (a maths step or a book chapter). Mum writes them
+  // behind her PIN; the girl sees them on that page. key names the girl and the page.
+  function mnRec() { S.mnote = S.mnote || {}; return S.mnote; }
+  function mumFresh() { return ui.mumAt && Date.now() - ui.mumAt < 30 * 60000; }
+  function mnoteHTML(key, showAdd) {
+    var t = mnRec()[key];
+    if (ui.mnEdit === key)
+      return '<div class="card" style="background:#fff7d6;border-color:#e8c96a"><div class="kicker">Note from Mum</div><textarea id="mn-text" class="input" rows="3" style="width:100%;font-size:17px" placeholder="A comment, a reminder, something to look out for…">' + esc(t || '') + '</textarea>' +
+        '<div class="btns" style="margin-top:6px"><button class="btn small" data-act="mn-save" data-v="' + esc(key) + '">Save</button><button class="btn ghost small" data-act="mn-cancel">Cancel</button>' + (t ? '<button class="btn ghost small" data-act="mn-del" data-v="' + esc(key) + '">Remove the note</button>' : '') + '</div></div>';
+    if (t)
+      return '<div class="card" style="background:#fff7d6;border-color:#e8c96a"><div class="kicker">📝 Note from Mum</div><p style="margin:0;white-space:pre-wrap;font-size:17px">' + esc(t) + '</p>' + (showAdd ? '<button class="btn ghost small" style="margin-top:6px" data-act="mn-edit" data-v="' + esc(key) + '">Change</button>' : '') + '</div>';
+    return showAdd ? '<p style="margin:6px 0"><button class="btn ghost small" data-act="mn-edit" data-v="' + esc(key) + '">📝 Mum: add a note here</button></p>' : '';
+  }
   function localHTML(key, i) {
     var L = window.LOCAL && window.LOCAL[key] && window.LOCAL[key][i];
     if (!L || !L.notes || !L.notes.length) return '';
@@ -361,7 +374,8 @@
       '<div class="bible-text" style="display:flex;flex-direction:column;gap:10px">' +
       it.blocks.map(blockHTML).join('') +
       '</div></div>' +
-      localHTML(key, i);
+      localHTML(key, i) +
+      mnoteHTML('b|' + S.profile + '|' + key + '|' + i, true);
     return (
       body +
       narrBtn('book:' + key + ':' + i, B.label + ' · ' + it.title) +

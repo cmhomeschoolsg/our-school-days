@@ -151,6 +151,8 @@
       else save();
     },
     // for the Beauty & Truth placement check (btp.js)
+    mnoteHTML: function (key, showAdd) { return mnoteHTML(key, showAdd); },
+    mumSeen: function () { ui.mumAt = Date.now(); },
     askPin: function (who, then) {
       askPin(who, 'check', then);
     },
@@ -227,6 +229,17 @@
       return;
     }
     switch (act) {
+      case 'mn-edit':
+        if (mumFresh() || !hasPin('mum')) { ui.mumAt = Date.now(); ui.mnEdit = v; refreshSheet(); break; }
+        (function (sh, sa, k) { askPin('mum', 'check', function () { ui.mumAt = Date.now(); ui.mnEdit = k; openSheet(sh, sa); }); })(ui.sheet, ui.sheetArg, v);
+        break;
+      case 'mn-save':
+        var mnT = document.getElementById('mn-text');
+        mnRec()[v] = ((mnT && mnT.value) || '').trim();
+        ui.mnEdit = null; save(); refreshSheet(); toast(mnRec()[v] ? 'Note saved' : 'Note removed');
+        break;
+      case 'mn-del': mnRec()[v] = ''; ui.mnEdit = null; save(); refreshSheet(); toast('Note removed'); break;
+      case 'mn-cancel': ui.mnEdit = null; refreshSheet(); break;
       case 'setprofile':
         (function () {
           var go = function () {
