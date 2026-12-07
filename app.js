@@ -1123,6 +1123,19 @@
     });
     return miss;
   }
+  // Add the suggested dates by themselves, once: after that they are Mum's to change or delete (skipSuggest keeps them from coming back).
+  function calAutoSuggest() {
+    var c = calObj(),
+      miss = calSuggestMissing(c);
+    if (!miss.length) return;
+    c.skipSuggest = c.skipSuggest || {};
+    miss.forEach(function (m) {
+      c[m.k][m.id] = JSON.parse(JSON.stringify(m.v));
+      c.skipSuggest[m.id] = 1;
+    });
+    save();
+    render();
+  }
   function calSuggestHTML(c) {
     var miss = calSuggestMissing(c);
     if (!miss.length) return '';
@@ -4740,6 +4753,7 @@
   }
   setTimeout(function () {
     ui.calReady = true;
+    if (S.profile) calAutoSuggest();
     if (S.profile && !S.poemOne) {
       unifyPoems();
       render();

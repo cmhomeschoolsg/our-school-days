@@ -172,6 +172,7 @@
   }
   setTimeout(function () {
     ui.calReady = true;
+    if (S.profile) calAutoSuggest();
     if (S.profile && !S.poemOne) {
       unifyPoems();
       render();
