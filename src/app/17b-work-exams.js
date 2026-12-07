@@ -845,16 +845,27 @@
       qs = [],
       seenBook = {};
     qs = qs.concat(bibleQs(form, 2));
-    // a question or two on each book she narrates from
+    // a question or two on each book she narrates from: the books on her list, books read on dates in this term,
+    // and (for terms before dates were kept) the books the next term's lists replaced
+    var cands = [];
     Object.keys(J).forEach(function (id) {
       var j = J[id],
         m = /^book:(.+)$/.exec(j.open || '');
-      if (j.who !== who || !m || seenBook[m[1]] || !BK[m[1]]) return;
-      if (ZH_BOOK.test(m[1])) return;
-      var key = m[1];
+      if (j.who === who && m) cands.push([m[1], j.label]);
+    });
+    Object.keys(BK).forEach(function (key) {
+      var rm = (S.ptr['read_' + key] || {}).m || {};
+      if (bookWho(key) === who && Object.keys(rm).some(function (i) { return /^\d{4}-/.test(rm[i]) && rm[i] >= T.s && rm[i] <= T.e; }))
+        cands.push([key, BK[key].label]);
+    });
+    var BF = EXAMS.before || {};
+    if (T.e <= (BF.until || '')) cands = cands.concat(BF[who] || []);
+    cands.forEach(function (c) {
+      if (seenBook[c[0]] || !BK[c[0]] || ZH_BOOK.test(c[0])) return;
+      var key = c[0];
       seenBook[key] = 1;
       var B = BK[key],
-        head = j.label,
+        head = c[1],
         list;
       if (key === 'aesop' || key === 'blue') {
         if (seenBook._tales) return;

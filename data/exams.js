@@ -160,4 +160,11 @@ window.EXAMS = {
     ]
   }
 };
+// Books read in Sep–Dec 2026 that the January 2027 lists replaced. Reading dates were not kept then, so the exam for
+// that term needs to be told about them.
+window.EXAMS.before = {
+  until: '2026-12-31',
+  emma: [['a2aE', 'Greek Mythology · Asgard to Athens']],
+  emily: [['aesop', 'Aesop’s Fables'], ['blue', 'Tales']]
+};
 window.EXAMS.books.islandE = window.EXAMS.books.island;
