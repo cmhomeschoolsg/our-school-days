@@ -257,7 +257,7 @@
     } else if (pages) h = h.replace(/\b(pp?\.|pages?)(\s*)((?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&amp;)\s*)?)+)/g, function (m, w, sp, nums) {
       return w + sp + nums.replace(/\d+/g, function (n) { return pages.indexOf(+n) >= 0 ? '<button class="bl-pg" data-act="bp-supg" data-v="' + n + '">' + n + '</button>' : n; });
     });
-    return h;
+    return refsHTML(h);
   }
   // ---------- answers: each (answer) in the guide is a blank she fills in herself ----------
   // A number answer: she types hers and the app compares. A spoken or written answer: she says or writes hers, then looks.
@@ -326,6 +326,32 @@
     });
     return out;
   }
+  // Names of the guide's own pages in the text become buttons that open that page on the right; 'Step #3' goes to that step.
+  var REFS = null;
+  function refsHTML(h) {
+    if (!REFS) return h;
+    var inBtn = false;
+    return h.split(/(<[^>]+>)/).map(function (part) {
+      if (part.charAt(0) === '<') { if (/^<button/.test(part)) inBtn = true; else if (/^<\/button/.test(part)) inBtn = false; return part; }
+      if (inBtn || !part) return part;
+      var marks = [];
+      var put = function (act, v, t) { marks.push('<button class="bl-ref" data-act="' + act + '" data-v="' + v + '">' + t + '</button>'); return '\u0001' + (marks.length - 1) + '\u0002'; };
+      REFS.forEach(function (r) { part = part.replace(r.re, function (m) { return put('bp-sh', r.id, m); }); });
+      part = part.replace(/\b(Step #?)(\d+)\b/g, function (m, a, n) { return REFS.steps[n] != null ? put('bp-lgo', REFS.steps[n], m) : m; });
+      return part.replace(/\u0001(\d+)\u0002/g, function (m, k) { return marks[+k]; });
+    }).join('');
+  }
+  function setRefs(P, Dl) {
+    var list = ((P.D && P.D.sheets) || []).filter(function (e) { return e.kind !== 'key' && !e.url; }), seen = {};
+    REFS = [];
+    list.forEach(function (e) {
+      var t = e.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (seen[e.title.toLowerCase()]) return; seen[e.title.toLowerCase()] = 1;
+      REFS.push({ id: e.id, re: new RegExp('\\b' + t.replace(/ Page$/, '') + '(?: Page| Pages| \\(printable\\))?', 'g') });
+    });
+    REFS.sort(function (a, b) { return b.re.source.length - a.re.source.length; });
+    REFS.steps = {}; P.L.cards.forEach(function (x, j) { if (x.n && x.sec !== 'resp' && REFS.steps[x.n] == null) REFS.steps[x.n] = j; });
+  }
   function stepHTML(c, show, pages) {
     BL.n = 0;
     var h = '<div class="bl-step"><p class="bp-q">' + rt(c.t, show, pages) + '</p>';
@@ -375,7 +401,7 @@
   function lessonView(Dl) {
     var P = findL(Dl, U.lcode); if (!P) { if (/^IG/.test(U.lcode || '') && !geoData()) return '<p class="muted">Opening…</p>'; U.view = 'home'; return homeView(); }
     var L = P.L, ci = Math.min(U.ci || 0, L.cards.length - 1), c = L.cards[ci], s = cst(L.code, ci), mum = isMum(), pages = P.geo ? 'hs' : (Dl.pages || []);
-    GEO = !!P.geo; SUP = Dl.pages || []; LD0 = Dl; BL.s = s; BL.ans = stepAnswers(c);
+    GEO = !!P.geo; SUP = Dl.pages || []; LD0 = Dl; setRefs(P, Dl); BL.s = s; BL.ans = stepAnswers(c);
     var left = '<div class="btns"><button class="btn ghost small" data-act="bp-lweek" data-v="' + P.t + ',' + P.w + '">‹ Week ' + P.W.week + '</button></div>';
     left += '<div class="bt-prog">' + L.cards.map(function (x, j) { return '<i class="' + (j < ci ? 'past' : j === ci ? 'now' : '') + '"></i>'; }).join('') + '</div>';
     left += '<div class="bt-page"><div class="kicker">Term ' + P.T.term + ' · Week ' + P.W.week + ' · ' + (P.geo ? 'Geometry' : 'Lesson ' + L.l) + ' · ' + esc(L.title) + '</div>';
@@ -385,6 +411,8 @@
     }
     left += '<p class="small muted" style="margin:6px 0 2px">' + (c.sec === 'resp' ? 'Your work' : c.sec === 'acts' ? 'Review activity' : 'Step ' + c.n) + '</p>';
     left += stepHTML(c, mum, pages);
+    var isw = (Dl === P.D ? Dl.isw : (P.D && P.D.isw)) || {}, firstResp = L.cards.map(function (x) { return x.sec; }).indexOf('resp');
+    if (c.sec === 'resp' && ci === firstResp && isw[L.code]) left += '<div class="bl-isw"><b>Your own work, as Beauty & Truth writes it for you</b>' + isw[L.code].map(function (x) { var u = img(x[0]); return u ? '<img src="' + u + '" alt="Your work" style="aspect-ratio:' + x[1] + '/' + x[2] + '">' : '<p class="muted">Opening…</p>'; }).join('') + '</div>';
     if (BL.ans.length && !mum) {
       var left0 = BL.ans.filter(function (x, i) { var b = (s.b || {})[i]; return !(b && (b.ok || b.shown)); }).length;
       left += blankPanel(c, ci) || (left0 ? '<p class="small muted">Work each one out first. Then tap a <span class="bl-hid">?</span> to check your answer.</p>' : '<p class="bp-wait">All checked. If one was different, fix your working so it matches, and see why.</p>');
@@ -428,13 +456,14 @@
   function sheetsFor(P, c) {
     var list = (P.D && P.D.sheets) || [], code = P.L.code, txt = [P.L.mat, P.L.res, P.L.prep, (P.W.ref || []).join(' '), (P.W.materials || []).join(' '), c.t].concat(c.subs.map(function (x) { return x.t; })).join(' ').toLowerCase();
     var links = c.links || [];
-    return list.filter(function (e) { return e.kind !== 'key' && (e.url ? links.indexOf(e.url) >= 0 : ((e.codes || []).indexOf(code) >= 0 || (!(e.codes || []).length && txt.indexOf(sheetMatch(e)) >= 0))); });
+    return list.filter(function (e) { return e.kind !== 'key' && (e.url ? links.indexOf(e.url) >= 0 : ((e.codes || []).indexOf(code) >= 0 || txt.indexOf(sheetMatch(e)) >= 0)); });
   }
   function sheetView(P, list, S) {
     var e = list.filter(function (x) { return x.id === S.sh; })[0] || list[0], pi = Math.min(S.shp || 0, e.pages.length - 1), h = '';
     if (list.length > 1) h += '<div class="bl-pgs">' + list.map(function (x) { return '<button class="bl-chip' + (x === e ? ' on' : '') + '" data-act="bp-sh" data-v="' + x.id + '">' + esc(x.title) + '</button>'; }).join('') + '</div>';
     else h += '<p class="small muted" style="margin:0 0 4px">' + esc(e.title) + '</p>';
     if (e.pages.length > 1) h += '<div class="bl-pgs">' + e.pages.map(function (x, j) { return '<button class="bl-chip' + (j === pi ? ' on' : '') + '" data-act="bp-shp" data-v="' + j + '">Page ' + (j + 1) + '</button>'; }).join('') + '</div>';
+    if (e.about) h += '<details class="bl-about" open><summary>About this page</summary><p>' + esc(e.about) + '</p></details>';
     var u = img(e.pages[pi]), k = 'S|' + e.pages[pi];
     U.open[k] = true;
     h += u ? board(k, false, u, (e.h / e.w) || 1.294).replace(/<button class="bt-inkb" data-act="bp-board"[^>]*>Close the board<\/button>/, '') : u === false ? '<p>This sheet is not in the app.</p>' : '<p class="muted">Opening…</p>';
@@ -477,7 +506,7 @@
     if (U.view === 'mark' && !isMum()) U.view = 'home';
     var title = 'Maths, Beauty & Truth';
     if (!D) return { title: title, who: U.who, body: lockView() };
-    var Dl = lessonsData(), body;
+    var Dl = lessonsData(), body; REFS = null;
     if (U.hspg) body = hsView();
     else if (U.supg && Dl) body = pageView(Dl);
     else if (U.view === 'lweek' && Dl) body = weekView(Dl);
@@ -528,7 +557,8 @@
         else { b5.tries = 1; b5.diff = 1; }   // different: think it through beside the guide's answer, then fix
         A().save(); refresh(); break;
       case 'bp-supgclose': U.supg = null; refresh(true); break;
-      case 'bp-hspg': var hv = String(v).split(','); U.hspg = Math.max(1, Math.min(HSN, +hv[0])); U.hsfrom = hv[1] || null; refresh(true); break;
+      case 'bp-hspg': if (U.view === 'lesson' && !U.hspg) { var hv0 = String(v).split(','); U.side = U.side || {}; U.side.tab = 'book'; U.side.pg = { hs: 1, n: +hv0[0], from: hv0[1] ? +hv0[1] : null }; refresh(); break; }
+        var hv = String(v).split(','); U.hspg = Math.max(1, Math.min(HSN, +hv[0])); U.hsfrom = hv[1] || null; refresh(true); break;
       case 'bp-hsclose': U.hspg = null; refresh(true); break;
       case 'bp-go': U.view = 'check'; refresh(true); break;
       case 'bp-mum': mumThen(function () {}); break;
