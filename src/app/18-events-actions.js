@@ -194,6 +194,10 @@
       bkAct(act, v);
       return;
     }
+    if (act.indexOf('tb-') === 0) {
+      if (window.SDTBL) window.SDTBL.act(act, v, el);
+      return;
+    }
     if (act.indexOf('bp-') === 0) {
       if (window.SDBTP) window.SDBTP.act(act, v, el);
       return;

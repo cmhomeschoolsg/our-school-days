@@ -449,7 +449,7 @@
     var shs = sheetsFor(P, c);
     if (shs.length) tabs.push(['sheet', '📄 ' + (shs.length === 1 ? esc(shs[0].title.length > 22 ? 'Sheet' : shs[0].title) : 'Sheets')]);
     if (pg.length || lp.length || S.pg) tabs.push(['book', '📖 Book']);
-    tabs.push(['board', '✏️ Board'], ['paper', '📷 Paper']);
+    tabs.push(['board', '✏️ Board'], ['table', '🧮 Table'], ['paper', '📷 Paper']);
     var ansPg = !P.geo && S.pg && !S.pg.hs && (Dl.answers || []).indexOf(S.pg.n) >= 0 ? S.pg.n : null;
     if (ansPg) tabs.push(['ans', '✅ Book answers']);
     var h = '<div class="bl-tabs">' + '<button class="bl-tab bl-big" data-act="bp-big">' + (U.big ? '‹ Back to the step' : '⤢ Bigger') + '</button>' + tabs.map(function (t) { return '<button class="bl-tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="bp-tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
@@ -461,7 +461,8 @@
     } else if (S.tab === 'ans' && ansPg) {
       if (!S.ansok && !isMum()) h += '<p>The answers at the back of the book, for page ' + ansPg + '.</p><p class="small">Finish your working first, then check each answer and fix any that are different.</p><button class="btn" data-act="bp-ansok">I have finished. Show the answers</button>';
       else { var b2 = img('su2a-' + ansPg); h += '<p class="small muted">Answers for page ' + ansPg + ' (find the ones for this page)</p>' + (b2 ? '<img class="bt-gpage" src="' + b2 + '" alt="Answers" data-act="zoompic">' : '<p class="muted">Opening…</p>'); }
-    } else if (S.tab === 'paper') h += '<p class="small muted">Worked it in your notebook? Take a photo of it.</p>' + photo(w);
+    } else if (S.tab === 'table' && window.SDTBL) h += window.SDTBL.html(U.who, 'L|' + P.L.code, P.geo ? 'y5' : (Dl.year === 1 ? 'y1' : 'y5'));
+    else if (S.tab === 'paper') h += '<p class="small muted">Worked it in your notebook? Take a photo of it.</p>' + photo(w);
     else { U.open[w] = true; h += board(w).replace(/<button class="bt-inkb" data-act="bp-board"[^>]*>Close the board<\/button>/, ''); }
     return h;
   }
