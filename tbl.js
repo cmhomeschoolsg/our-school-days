@@ -40,8 +40,8 @@
     y1: [['penny', 'Penny'], ['nickel', 'Nickel'], ['dime', 'Dime'], ['quarter', 'Quarter'], ['half', 'Half dollar'], ['dollar', '$1 bill'], ['stick', 'Stick'], ['bundle', 'Bundle of 10'], ['bead', 'Bead'], ['chain', 'Chain of 10'], ['counter', 'Counter'], ['die', 'Die']],
     y5: [['counter', 'Counter'], ['bead', 'Bead'], ['die', 'Die'], ['block', 'Block'], ['stick', 'Stick'], ['bundle', 'Bundle of 10'], ['penny', 'Penny'], ['dime', 'Dime'], ['quarter', 'Quarter'], ['dollar', '$1 bill']]
   };
-  // Place value mat, as Year 1 teaches it: ten bundles on the left, units on the right,
-  // "We always sort our numbers from biggest to smallest, so the ten bundles will go on the left."
+  // Place value mat, as Year 1 teaches it: ten bundles on the left, units on the right.
+  // The reminders are in our own words: the guide's wording is bought text and stays off GitHub.
   var TENS = { bundle: 1, chain: 1, dime: 1 }, UNITS = { stick: 1, bead: 1, penny: 1 }, HUND = { dollar: 1 };
   function pvGet() { var S = A().S(); var m = (S.tbl[T.who] || {})['pv|' + T.key]; return m == null ? (T.set === 'y1' && !/T1W[1-6]\D/.test(T.key) ? 2 : 0) : m; }   // Year 1 meets tens and units in Term 1, Week 7
   function cols(n) { return n === 3 ? ['Hundreds', 'Tens', 'Units'] : n === 2 ? ['Tens', 'Units'] : []; }
@@ -57,11 +57,11 @@
       else if (HUND[it.k] && n === 3 && c !== 0) wrongH++;
     });
     var m = [];
-    if (wrongT) m.push('A ten (a bundle, a chain of ten or a dime) goes in the <b>Tens</b>' + (n === 2 ? ', on the left' : '') + '. We always sort our numbers from biggest to smallest.');
+    if (wrongT) m.push('A ten (a bundle, a chain of ten or a dime) goes in the <b>Tens</b>' + (n === 2 ? ', on the left' : '') + '. The bigger place is always on the left.');
     if (wrongU) m.push('One stick, one bead or one penny is a unit. Units go in the <b>Units</b>, on the right.');
     if (wrongH) m.push('A dollar is one hundred cents. It goes in the <b>Hundreds</b>, on the left.');
     var big = Object.keys(loose).filter(function (k) { return loose[k] >= 10; })[0];
-    if (big) m.push('Count your units. Is there a group of ten? Whenever we have a group of ten, we bundle it up' + (big === 'penny' ? ' (ten pennies make a dime)' : '') + ', and the ten goes in the <b>Tens</b>.');
+    if (big) m.push('Count your units. Do you have ten? Ten units make one ten, so bundle them together' + (big === 'penny' ? ' (ten pennies make a dime)' : '') + ', and the ten goes in the <b>Tens</b>.');
     if (n === 3 && tens >= 10) m.push('Count your tens. Ten tens make one hundred, and a hundred goes in the <b>Hundreds</b>.');
     return m.length ? '<div class="tb-pvnote">' + m.map(function (x) { return '<p>💡 ' + x + '</p>'; }).join('') + '</div>' : '';
   }

@@ -10879,6 +10879,20 @@ window.CONTENT = {
 "name": "Narration · two a day",
 "items": [
 {
+"id": "lw_fables",
+"open": "book:aesop",
+"label": "Aesop's Fables",
+"icon": "🦊",
+"mins": 15
+},
+{
+"id": "lw_tales",
+"open": "book:blue",
+"label": "Tales",
+"icon": "🏰",
+"mins": 15
+},
+{
 "id": "lw_betsy",
 "open": "book:betsyM",
 "label": "Literature · Understood Betsy",
@@ -11040,14 +11054,6 @@ window.CONTENT = {
 "open": "zi:emma"
 },
 {
-"id": "e_p_math",
-"pick": "L_emath",
-"n": 1,
-"label": "Maths lesson",
-"icon": "🔢",
-"mins": 30
-},
-{
 "id": "e_mathtr",
 "label": "Maths · Beauty & Truth",
 "icon": "🔢",
@@ -11177,14 +11183,6 @@ window.CONTENT = {
 "open": "stretch"
 },
 {
-"id": "m_p_rhythm",
-"pick": "L_mrhythm",
-"n": 1,
-"label": "Rhythm",
-"icon": "🥁",
-"mins": 15
-},
-{
 "id": "m_p_sing",
 "pick": "L_msing",
 "n": 1,
@@ -11229,7 +11227,7 @@ window.CONTENT = {
 "id": "m_copy",
 "label": "Copywork",
 "icon": "✒️",
-"mins": 15,
+"mins": 10,
 "open": "copy:emily"
 },
 {
@@ -11256,7 +11254,7 @@ window.CONTENT = {
 "id": "m_reading",
 "label": "Reading lessons",
 "icon": "📖",
-"mins": 20,
+"mins": 15,
 "open": "rd"
 },
 {
@@ -11265,7 +11263,7 @@ window.CONTENT = {
 "n": 1,
 "label": "Recitation Loop",
 "icon": "🗣️",
-"mins": 10,
+"mins": 5,
 "row": "recite"
 },
 {
@@ -11274,7 +11272,7 @@ window.CONTENT = {
 "n": 1,
 "label": "Chinese Recitation Loop",
 "icon": "🗣️",
-"mins": 10,
+"mins": 5,
 "row": "recite"
 },
 {
@@ -11298,6 +11296,14 @@ window.CONTENT = {
 {
 "name": "Afternoon",
 "items": [
+{
+"id": "m_p_rhythm",
+"pick": "L_mrhythm",
+"n": 1,
+"label": "Rhythm",
+"icon": "🥁",
+"mins": 15
+},
 {
 "id": "m_p_creative",
 "pick": "L_mcreative",
