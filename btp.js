@@ -10,7 +10,7 @@
   var A = function () { return window.SDapp; };
   var D = null, KEY = null, LOADING = false, ERR = '';
   var U = { who: 'emma', view: 'home', mum: 0, open: {}, sure: '', tick: null };
-  var FIRST = { emma: 'y4t3' }; // where each girl's first check starts (Mum can change it): the end of Year 4, so a pass means ready for Year 5
+  var FIRST = { emma: 'y4' }; // where each girl's first check starts (Mum can change it): the end of Year 4, so a pass means ready for Year 5
   function esc(s) { return A().esc(s); }
   // Mum's view stays open for 30 minutes after she last used it, then needs the PIN again
   function isMum() { return U.mum && Date.now() - U.mum < 30 * 60000; }
@@ -26,7 +26,7 @@
     }).then(function (k) { KEY = k; return fetch('data/bt/place.bin', { cache: 'no-cache' }); }).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); })
       .then(function (buf) { var u = new Uint8Array(buf); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, KEY, u.slice(12)); })
       .then(function (plain) {
-        D = JSON.parse(new TextDecoder().decode(plain)); D.terms.forEach(function (T) { T.id = 'y' + T.y + 't' + T.t; });
+        D = JSON.parse(new TextDecoder().decode(plain)); D.terms.forEach(function (T) { T.id = 'y' + T.y + 't' + T.t; }); D.years = D.years || []; D.years.forEach(function (Y) { Y.id = 'y' + Y.y; Y.year = 1; });
         try { localStorage.setItem('btcode', code); } catch (e) {}
         LOADING = false; refresh();
       }).catch(function () { LOADING = false; KEY = null; ERR = 'That code did not open it. Check it and try again.'; try { localStorage.removeItem('btcode'); } catch (e) {} refresh(); });
@@ -50,9 +50,13 @@
     h = h.replace(/\{\{(.*?)\|(.*?)\}\}/g, '<span class="bp-fr"><span>$1</span><span>$2</span></span>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
     return h.replace(/⟬(@?)([\w-]+)⟭/g, function (m, big, n) { var u = img(n); return u ? '<img class="' + (big ? 'bl-gd' : 'bl-gdi') + '" src="' + u + '" alt="From the guide">' : '<span class="muted">(picture)</span>'; });
   }
-  function term(id) { for (var i = 0; i < D.terms.length; i++) if (D.terms[i].id === id) return D.terms[i]; return null; }
-  function idx(id) { for (var i = 0; i < D.terms.length; i++) if (D.terms[i].id === id) return i; return -1; }
-  function name(id) { var m = /^y(\d+)t(\d+)$/.exec(id || ''); return m ? 'Year ' + m[1] + ', Term ' + m[2] : ''; }
+  // a whole-year check has the id 'y4'; it sorts with the end of that year
+  function isYear(id) { return /^y\d+$/.test(id || ''); }
+  function term(id) { var L = isYear(id) ? D.years || [] : D.terms; for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+  function idx(id) { if (isYear(id)) { var e = -1; D.terms.forEach(function (T, i) { if (T.y === +id.slice(1)) e = i; }); return e; } for (var i = 0; i < D.terms.length; i++) if (D.terms[i].id === id) return i; return -1; }
+  function name(id) { var m = /^y(\d+)t(\d+)$/.exec(id || ''); if (m) return 'Year ' + m[1] + ', Term ' + m[2]; m = /^y(\d+)$/.exec(id || ''); return m ? 'Year ' + m[1] + ' check' : ''; }
+  function firstFor(who) { var f = FIRST[who]; return f && term(f) ? f : f === 'y4' && term('y4t3') ? 'y4t3' : D.terms[0].id; }
+  function startOpts(sel) { return D.years.concat(D.terms).map(function (T) { return '<option value="' + T.id + '"' + (T.id === sel ? ' selected' : '') + '>' + name(T.id) + (T.year ? ' (whole year)' : '') + '</option>'; }).join(''); }
   function rec() { var S = A().S(); S.btp = S.btp || {}; S.btp[U.who] = S.btp[U.who] || { runs: [], ink: {}, ph: {} }; var R = S.btp[U.who]; R.ink = R.ink || {}; R.ph = R.ph || {};
     // 8 Dec 2026: Emma's check moved from Year 5 Term 1 to Year 4 Term 3 (end of Year 4). Once: an old saved start and a first
     // check that has nothing answered yet move with it. A check she has answered in is left exactly as it is.
@@ -62,11 +66,17 @@
       if (r0 && !r0.place && !r0.redo && r0.start === 'y5t1' && r0.cur === 'y5t1' && emptyRun(r0)) { r0.start = r0.cur = 'y4t3'; r0.res = {}; }
       A().save();
     }
+    if (U.who === 'emma' && !R.yr4 && D && term('y4')) {
+      R.yr4 = 1; if (R.first === 'y4t3') R.first = 'y4';
+      var r1 = R.runs.length === 1 ? R.runs[0] : null;
+      if (r1 && !r1.place && !r1.redo && r1.start === 'y4t3' && r1.cur === 'y4t3' && emptyRun(r1)) { r1.start = r1.cur = 'y4'; r1.res = {}; }
+      A().save();
+    }
     return R; }
   function run() { var R = rec(); return R.runs.length ? R.runs[R.runs.length - 1] : null; }
   function active() { var r = run(); return r && !r.place ? r : null; }
   function inRun(r, T, i) { return !(r && r.only) || (r.only[T.id] || []).indexOf(i) >= 0; }
-  function probs(T, r) { var out = []; T.ideas.forEach(function (I, i) { if (!inRun(r, T, i)) return; I.probs.forEach(function (p, j) { out.push({ k: i + '-' + j, p: p, idea: I.name }); }); }); return out; }
+  function probs(T, r) { var out = []; T.ideas.forEach(function (I, i) { if (!inRun(r, T, i)) return; I.probs.forEach(function (p, j) { out.push({ k: i + '-' + j, p: p, idea: I.name, i: i, must: !!I.must }); }); }); return out; }
   function wk(r, tid, k) { return r.id + '|' + tid + '|' + k; }
   // ---------- the board: one per problem; strokes kept as ['d', colour, x, y, x, y…] on a 2000-wide page ----------
   var INKC = ['#2b2b2b', '#d62828', '#1d4ed8'], PEN = { c: 0, er: false };
@@ -162,6 +172,16 @@
   // (unless the one below was passed, or there is nothing below). The place is the first term she has not got yet.
   function step(r) {
     if (r.redo) { var o = r.order || [], n = o.indexOf(r.cur) + 1; if (n < o.length) r.cur = o[n]; else r.place = 'redo'; return; }
+    if (isYear(r.cur)) {
+      // Passed: start the next year. Not passed: if one or two must-know topics are "not yet", reteach those first and still start
+      // the next year; if more, go back into the year, to the earliest term a missed must-know topic comes from.
+      var Y = term(r.cur), m = r.res[r.cur].m || {}, gaps = [], nxt = 'y' + (Y.y + 1) + 't1';
+      Y.ideas.forEach(function (I, i) { if (I.must && I.probs.some(function (p, j) { return m[i + '-' + j] === 'x'; })) gaps.push(I); });
+      r.gaps = gaps.length;
+      if (gaps.length <= 2) { r.place = idx(nxt) >= 0 ? nxt : 'done'; return; }
+      var first = null; gaps.forEach(function (I) { I.probs.forEach(function (p) { if (p.from && idx(p.from) >= 0 && (!first || idx(p.from) < idx(first))) first = p.from; }); });
+      r.place = first || 'y' + Y.y + 't1'; return;
+    }
     var res = r.res[r.cur], i = idx(r.cur);
     if (res.pass) {
       var nx = D.terms[i + 1];
@@ -206,6 +226,10 @@
   function emptyRun(x) { return !Object.keys(x.res).some(function (t) { var y = x.res[t]; return y.marked || y.ready || Object.keys(y.ans || {}).length || Object.keys(y.m || {}).length || (y.log || []).length; }); }
   function judge(T, m, r) {
     var ps = probs(T, r), all = ps.every(function (q) { return m[q.k]; }), no = ps.filter(function (q) { return m[q.k] === 'x'; }).length, sl = ps.filter(function (q) { return m[q.k] === 's'; }).length;
+    if (T.year) {   // whole year (ours, agreed with Mum 9 Dec 2026): nothing "not yet" on a must-know topic, at most two "not yet" on the others
+      var mx = ps.filter(function (q) { return q.must && m[q.k] === 'x'; }).length;
+      return { all: all, pass: mx === 0 && no - mx <= 2, no: no, sl: sl, mx: mx };
+    }
     return { all: all, pass: no === 0 && sl <= 1, no: no, sl: sl };
   }
   // ---------- the score, the move up or down, and the topics to revise ----------
@@ -256,8 +280,8 @@
         if (!inRun(r, T, i)) return;
         var c = { r: 0, s: 0, x: 0 }; I.probs.forEach(function (p, j) { var v = m[i + '-' + j]; if (c[v] != null) c[v]++; });
         var n = c.r + c.s + c.x; if (!n) return;
-        var cat = c.x ? (!r.redo && r.place && r.place !== 'done' && r.place !== 'redo' && idx(tid) > idx(r.place) ? 'later' : 'teach') : c.s ? 'practice' : 'good';
-        out.push({ tid: tid, i: i, name: I.name, cat: cat, c: c, n: n, les: I.les || [], su: I.su || [] });
+        var cat = T.year && c.x ? (I.must ? 'teach' : 'catchup') : c.x ? (!r.redo && r.place && r.place !== 'done' && r.place !== 'redo' && idx(tid) > idx(r.place) ? 'later' : 'teach') : c.s ? 'practice' : 'good';
+        out.push({ tid: tid, i: i, name: I.name, must: !!I.must, why: I.why || '', cat: cat, c: c, n: n, les: I.les || [], su: I.su || [] });
       });
     });
     return out;
@@ -283,6 +307,10 @@
     else if (pi > ci) h = 'Move ahead: ' + (pl === 'done' ? 'she has passed every term to the end of Year 6' : 'she can go on to ' + name(pl)) + '. (Her lessons are at ' + name(cur) + ' now.)';
     else if (pi === ci) h = 'Stay: carry on in ' + name(cur) + ', where her lessons are now.';
     else h = 'Go back to ' + name(pl) + '. (Her lessons are at ' + name(cur) + ' now.)';
+    if (isYear(rp.start) && !rp.redo) {
+      var Yy = +rp.start.slice(1);
+      h = rp.res[rp.start] && rp.res[rp.start].pass ? 'Ready for Year ' + (Yy + 1) + '. ' + h : rp.gaps && rp.gaps <= 2 ? 'Nearly ready for Year ' + (Yy + 1) + ': reteach the must-know topics below first. ' + h : 'Not ready for Year ' + (Yy + 1) + ' yet: too many must-know topics need teaching. ' + h;
+    }
     var out = '<p class="bp-wait" style="margin:0 0 10px"><b>' + esc(h) + '</b></p>';
     if (mum && lrec().posBack) out += '<p style="margin:0 0 10px"><button class="btn ghost small" data-act="bp-lback">↶ Undo: put her lessons back where they were</button></p>';
     if (mum && pl !== 'done' && pl !== cur) {
@@ -296,6 +324,7 @@
     ['good', 'Good', 'Every problem on this topic was right.'],
     ['practice', 'More practice', 'Only small slips. A few short problems each day from the pages below, then go on.'],
     ['teach', 'Teach carefully', 'A problem marked “not yet”. Go slowly through these lessons; the check-again button below re-checks them once the lessons are done.'],
+    ['catchup', 'Catch up as she goes', 'Not yet, but not a must-know topic: the next year reviews it, so she can go on and catch up when it comes.'],
     ['later', 'Not taught yet', 'From a term above where she starts, so this is expected. Her lessons will teach it.']
   ];
   function adviceCard(r) {
@@ -303,7 +332,7 @@
     var ad = advice(r); if (!ad.length) return '';
     var mum = isMum(), h = '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 8px">What the check shows</h3>';
     if (!mum) {
-      var good = ad.filter(function (e) { return e.cat === 'good'; }), work = ad.filter(function (e) { return e.cat === 'teach' || e.cat === 'practice'; });
+      var good = ad.filter(function (e) { return e.cat === 'good'; }), work = ad.filter(function (e) { return e.cat === 'teach' || e.cat === 'practice' || e.cat === 'catchup'; });
       var nm = function (l) { var o = []; l.forEach(function (e) { if (o.indexOf(e.name) < 0) o.push(e.name); }); return esc(o.join('; ')); };
       if (good.length) h += '<p style="margin:0 0 8px"><b>What you know well:</b> ' + nm(good) + '</p>';
       if (work.length) h += '<p style="margin:0 0 8px"><b>What we’ll work on:</b> ' + nm(work) + '</p>';
@@ -314,16 +343,18 @@
     if (r.redo) h += '<p class="small muted" style="margin:0 0 8px">These are the results of checking again (' + esc(r.id) + '). “Teach carefully” here means still not right.</p>';
     CATS.forEach(function (C) {
       var l = ad.filter(function (e) { return e.cat === C[0]; }); if (!l.length) return;
-      h += '<h4 class="bp-idea" style="margin:12px 0 2px">' + C[1] + '</h4><p class="small muted" style="margin:0 0 4px">' + C[2] + '</p>';
+      var yr = term(r.cur) && term(r.cur).year || isYear(l[0].tid);
+      h += '<h4 class="bp-idea" style="margin:12px 0 2px">' + C[1] + '</h4><p class="small muted" style="margin:0 0 4px">' + (yr && C[0] === 'teach' ? 'A must-know topic marked “not yet”. Reteach these lessons before going on; the check-again button below re-checks them afterwards.' : C[2]) + '</p>';
       l.forEach(function (e) {
         h += '<div class="bt-recrow" style="padding:6px 0"><b>' + esc(e.name) + '</b> <span class="small muted">' + name(e.tid) + ' · ' + e.c.r + ' of ' + e.n + ' right' + (e.c.s ? ', ' + e.c.s + ' slip' + (e.c.s > 1 ? 's' : '') : '') + '</span>';
-        if ((C[0] === 'teach' || C[0] === 'later') && e.les.length) h += '<small>Lessons: ' + esc(lesText(e.les)) + '</small>';
+        if (e.must) h += '<small>Must-know: ' + esc(e.why || 'the next year builds on it') + '</small>';
+        if ((C[0] === 'teach' || C[0] === 'later' || C[0] === 'catchup') && e.les.length) h += '<small>Lessons: ' + esc(lesText(e.les)) + '</small>';
         if ((C[0] === 'practice' || C[0] === 'teach') && e.su.length) h += '<small>Practice: ' + esc(suText(e.su)) + '</small>';
         h += '</div>';
       });
     });
     h += '<p class="small muted" style="margin:10px 0 0">Most topics have only one to three problems, so this is a rough guide. You can change any mark with “Undo the last move” below.</p>';
-    if (!active() && r === run() && ad.some(function (e) { return e.cat === 'teach' || e.cat === 'practice'; }))
+    if (!active() && r === run() && ad.some(function (e) { return e.cat === 'teach' || e.cat === 'practice' || e.cat === 'catchup'; }))
       h += '<p style="margin:10px 0 0"><button class="btn ghost small" data-act="bp-redo">Check these topics again</button> <span class="small muted">Only the “more practice” and “teach carefully” topics, with the same problems. Best once those lessons are done.</span></p>';
     return h + '</div>';
   }
@@ -345,7 +376,7 @@
       h += '<button class="bt-continue" data-act="bp-go"><b>' + (ra.ready ? 'Look at my check' : 'Go to my check') + ': ' + name(a.cur) + (a.redo ? ' (checking again)' : '') + '</b><span>' + probs(term(a.cur), a).length + (probs(term(a.cur), a).length === 1 ? ' problem' : ' problems') + '</span></button>';
     } else if (r && r.place) {
       h += '<p class="small muted" style="margin:0">Checked ' + esc(r.done || '') + '</p>';
-    } else { var f0 = rec().first || FIRST[U.who] || D.terms[0].id; h += '<button class="bt-continue" data-act="bp-start"><b>Start my check: ' + name(f0) + '</b><span>' + probs(term(f0)).length + ' problems</span></button>'; }
+    } else { var f0 = rec().first || firstFor(U.who); if (!term(f0)) f0 = firstFor(U.who); h += '<button class="bt-continue" data-act="bp-start"><b>Start my check: ' + name(f0) + '</b><span>' + probs(term(f0)).length + ' problems</span></button>'; }
     h += '</div>';
     var shown = r && r.redo && !r.place ? lastPlaced() : r;   // while checking again, the last placement's results stay in view
     if (shown) h += scoreCard(shown) + adviceCard(shown);
@@ -358,9 +389,9 @@
     var R = rec(), a = active(), r = run();
     var h = '<details class="bt-mumbox"' + (isMum() ? ' open' : '') + '><summary><b>For Mum</b></summary>';
     if (!isMum()) return h + '<p class="small">Marking, answers and starting a check are here, behind your PIN.</p><button class="btn small" data-act="bp-mum">Open with my PIN</button></details>';
-    var first = (R.first || FIRST[U.who] || D.terms[0].id);
+    var first = (R.first || firstFor(U.who));
     h += '<p class="small" style="margin:6px 0">The check starts at one term. When every problem has a mark, the app scores it: if she gets it, it moves up a term; if not, down a term. A wrong answer the app marked may only be a small slip: use “Undo the last move” to change it. It stops at the first term she has not got yet, and that is where she starts. Pass: nothing marked “not yet”, and at most one small slip (our rule; Beauty & Truth has no placement test).</p>';
-    h += '<p style="margin:8px 0 4px"><b>Start the check at</b></p><select class="input" data-bpsel="first" style="font-size:16px;padding:6px">' + D.terms.map(function (T) { return '<option value="' + T.id + '"' + (T.id === first ? ' selected' : '') + '>' + name(T.id) + '</option>'; }).join('') + '</select>';
+    h += '<p style="margin:8px 0 4px"><b>Start the check at</b></p><select class="input" data-bpsel="first" style="font-size:16px;padding:6px">' + startOpts(first) + '</select>';
     h += '<div class="btns" style="margin-top:8px">' + (a ? '<button class="btn small" data-act="bp-mark">Mark ' + name(a.cur) + '</button>' : '') +
       (r && r.hist && r.hist.length && r.place !== 'stopped' ? '<button class="btn ghost small" data-act="bp-unmove">' + (U.sure === 'unmove' ? 'Tap again to undo' : 'Undo the last move (' + name(r.hist[r.hist.length - 1]) + ') and change its marks') + '</button>' : '') +
       (a && emptyRun(a) && R.runs.length > 1 ? '<button class="btn ghost small" data-act="bp-cancel">↶ Cancel this new check (nothing answered yet)</button>' : '') +
@@ -372,14 +403,14 @@
         h += '<div class="bt-recrow"><b>' + esc(x.id) + (x.redo ? ' (checking again)' : '') + '</b>' + (x.place ? ': ' + esc(resultText(x)) : ' (still going: ' + name(x.cur) + ')') + '<small>' + (line ? 'Tap a term to see the problems, her answers and the answer key: ' + line : 'Nothing answered yet') + '</small></div>';
       });
     }
-    h += '<p style="margin:12px 0 4px"><b>Problems and answers for any term</b></p><select class="input" data-bpsel="rev" style="font-size:16px;padding:6px">' + D.terms.map(function (T) { return '<option value="' + T.id + '"' + (T.id === first ? ' selected' : '') + '>' + name(T.id) + '</option>'; }).join('') + '</select> <button class="btn ghost small" data-act="bp-revsel">Show</button>';
+    h += '<p style="margin:12px 0 4px"><b>Problems and answers for any check</b></p><select class="input" data-bpsel="rev" style="font-size:16px;padding:6px">' + startOpts(first) + '</select> <button class="btn ghost small" data-act="bp-revsel">Show</button>';
     return h + '<p style="margin:10px 0 0"><button class="btn ghost small" data-act="bp-lock">Lock the Mum part</button></p></details>';
   }
   function checkView(mark) {
     var r = active(); if (!r) { U.view = 'home'; return homeView(); }
     var T = term(r.cur), x = marks(r, T.id), n = 0, h = '<div class="btns"><button class="btn ghost small" data-act="bp-home">‹ Back</button></div>';
     h += '<h3 style="margin:6px 0 2px">' + (mark ? 'Marking: ' : r.redo ? 'Checking again: ' : 'Placement check: ') + name(T.id) + '</h3>';
-    if (!mark) h += '<p class="small muted" style="margin:0 0 10px">Show all your working, on paper or on the board. Then type your answer in the box and tap Check. Take a photo of your paper when you finish each one.</p>';
+    if (!mark) h += '<p class="small muted" style="margin:0 0 10px">Show all your working, on paper or on the board. Then type your answer in the box and tap Check. Take a photo of your paper when you finish each one.' + (T.year ? ' This is the whole year, so you can stop any time and carry on tomorrow: your answers are kept.' : '') + '</p>';
     else h += '<p class="small muted" style="margin:0 0 10px">Mark each one. ✓ right, ½ a small slip (right idea, a small mistake), ✗ not yet. Where she typed a number, the app has marked it already: look at her working and change any mark you want (a ✗ may only be a small slip). You can talk her through a problem afterwards, but mark what she did on her own.' + (T.note ? ' ' + esc(T.note) : '') + '</p>';
     T.ideas.forEach(function (I, i) {
       if (!inRun(r, T, i)) return;
@@ -965,14 +996,14 @@
       case 'bp-hsclose': U.hspg = null; refresh(true); break;
       case 'bp-go': U.view = 'check'; refresh(true); break;
       case 'bp-start': // the first check can be started by the girl herself; a new one after that stays with Mum
-        var R0 = rec(); if (R0.runs.length) break; var f1 = R0.first || FIRST[U.who] || D.terms[0].id;
+        var R0 = rec(); if (R0.runs.length) break; var f1 = R0.first || firstFor(U.who);
         R0.runs.push({ id: A().today(), start: f1, cur: f1, res: {} }); A().save(); U.view = 'check'; refresh(true); break;
       case 'bp-mum': mumThen(function () {}); break;
       case 'bp-lock': U.mum = 0; if (U.view === 'mark') U.view = 'home'; refresh(true); break;
       case 'bp-mark': mumThen(function () { U.view = 'mark'; }); refresh(true); break;
       case 'bp-new':
         if (U.sure !== 'new') { U.sure = 'new'; refresh(); setTimeout(function () { if (U.sure === 'new') { U.sure = ''; refresh(); } }, 4000); break; }
-        U.sure = ''; var R = rec(), sel = document.querySelector('[data-bpsel="first"]'), first = (sel && sel.value) || R.first || FIRST[U.who] || D.terms[0].id;
+        U.sure = ''; var R = rec(), sel = document.querySelector('[data-bpsel="first"]'), first = (sel && sel.value) || R.first || firstFor(U.who);
         R.first = first; if (r) { r.place = 'stopped'; r.done = A().today(); r.byNew = 1; }
         R.runs.push({ id: A().today() + (R.runs.some(function (x) { return x.id.indexOf(A().today()) === 0; }) ? ' (' + (R.runs.length + 1) + ')' : ''), start: first, cur: first, res: {} });
         A().save(); A().toast('Check started at ' + name(first)); refresh(); break;
@@ -1013,7 +1044,7 @@
       case 'bp-redo': // Mum: check again only the topics that need work, with the same problems
         if (!isMum() || active()) break; var rl = run(), rp = rl && rl.place && rl.place !== 'stopped' ? rl : lastPlaced(); if (!rp) break;
         var only = {}, order = [];
-        advice(rp).forEach(function (e) { if (e.cat !== 'teach' && e.cat !== 'practice') return; (only[e.tid] = only[e.tid] || []).push(e.i); if (order.indexOf(e.tid) < 0) order.push(e.tid); });
+        advice(rp).forEach(function (e) { if (e.cat !== 'teach' && e.cat !== 'practice' && e.cat !== 'catchup') return; (only[e.tid] = only[e.tid] || []).push(e.i); if (order.indexOf(e.tid) < 0) order.push(e.tid); });
         if (!order.length) break; order.sort(function (p, q) { return idx(p) - idx(q); });
         var Rr = rec(); Rr.runs.push({ id: A().today() + (Rr.runs.some(function (x) { return x.id.indexOf(A().today()) === 0; }) ? ' (' + (Rr.runs.length + 1) + ')' : ''), redo: 1, of: rp.of || rp.id, only: only, order: order, start: order[0], cur: order[0], res: {} });
         A().save(); A().toast('Check again started: ' + order.map(name).join(', ')); refresh(true); break;
