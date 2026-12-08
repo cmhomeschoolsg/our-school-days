@@ -130,7 +130,9 @@
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1, 'bp-fing': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
-    'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1, 'bp-rev': 1, 'bp-revsel': 1
+    'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1, 'bp-rev': 1, 'bp-revsel': 1,
+    // Strayer-Upton answers (btp.js): every entry is kept; "I typed it wrong" is their own way to type again
+    'su-chk': 1, 'su-undo': 1, 'su-rev': 1, 'su-revclose': 1
   };
   var undo = { at: 0, act: '', snap: null, pre: null, post: null, bar: null, timer: null, busy: false };
   function undoArm(e) {
@@ -21514,7 +21516,7 @@
       if (window.SDTBL) window.SDTBL.act(act, v, el);
       return;
     }
-    if (act.indexOf('bp-') === 0) {
+    if (act.indexOf('bp-') === 0 || act.indexOf('su-') === 0) {
       if (window.SDBTP) window.SDBTP.act(act, v, el);
       return;
     }

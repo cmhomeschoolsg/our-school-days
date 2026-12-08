@@ -649,7 +649,7 @@
     if (!Y1() && (W.review.length || W.mental.length)) {
       h += '<div class="bt-page" style="min-height:0"><b>Review day</b><p class="small" style="margin:4px 0">Practice from Strayer-Upton, Book 2. Do some problems from each, not all of them.</p><ul>' +
         W.review.map(function (x) { return '<li>' + rt(x.replace(/:\s*([\d,\s\-–&and]+)$/, ': pp. $1'), false, pages) + '</li>'; }).join('') + '</ul>' +
-        weekSheets(Dl, T, W) +
+        weekSheets(Dl, T, W) + (function () { var sr = suReview(W); return sr.length ? '<p class="small" style="margin:6px 0 2px"><b>✍️ Type your answers</b></p><div class="bl-pgs">' + sr.map(function (o) { var Pg = suData().pages[o.p]; return '<button class="bl-chip" data-act="su-rev" data-v="' + o.p + '">p. ' + o.p + ': ' + esc(Pg.title) + '</button>'; }).join('') + '</div>' : ''; })() +
         (W.mental.length && T.term !== 2 ? '<p class="small" style="margin:4px 0">Mental maths: p. ' + W.mental.map(function (n) { return pages.indexOf(+n) >= 0 ? '<button class="bl-pg" data-act="bp-supg" data-v="' + n + '">' + n + '</button>' : n; }).join(', ') + '</p>' : '') + '</div>';
     }
     if (mum) {
@@ -744,18 +744,21 @@
     // Year 1: a step that uses sticks, beads, counters, coins or the number cards opens the table
     var stepTxt = (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase(), handsOn = Y1() && !P.L.practice && /popsicle|stick|bead|counter|penn|nickel|dime|quarter|coin|number card|operation card|dot card|candy|cookie|bundle|ten frame/.test(stepTxt);
     var shTxt = shOwn.filter(function (e) { return e.kind !== 'ca' && !/^(Number Chart|Ten Frame|Two Ten Frames|Dot Chart)$/.test(e.title) || sheetHit(e, stepTxt); });
-    if (!U.side || U.side.key !== key) U.side = { key: key, tab: pg.length ? 'book' : (Y1() && shTxt.length && !handsOn) ? 'sheet' : handsOn ? 'table' : (!Y1() && shOwn.length) ? 'sheet' : 'board', pg: (pg[0] || null), sh: (Y1() ? shTxt : shOwn).length ? (Y1() ? shTxt : shOwn)[0].id : null };
+    if (!U.side || U.side.key !== key) U.side = { key: key, tab: suTasks(c).some(function (t) { return !t.oral; }) ? 'su' : pg.length ? 'book' : (Y1() && shTxt.length && !handsOn) ? 'sheet' : handsOn ? 'table' : (!Y1() && shOwn.length) ? 'sheet' : 'board', pg: (pg[0] || null), sh: (Y1() ? shTxt : shOwn).length ? (Y1() ? shTxt : shOwn)[0].id : null };
     var S = U.side, tabs = [];
     var shs = sheetsFor(P, c);
     // a page she opened from its name in the text shows even if this step's list doesn't hold it
     if (S.sh && !shs.some(function (e) { return e.id === S.sh; })) { var shx = ((P.D && P.D.sheets) || []).filter(function (e) { return e.id === S.sh; })[0]; if (shx) shs = shs.concat([shx]); }
     if (shs.length) tabs.push(['sheet', '📄 ' + (shs.length === 1 ? esc(shs[0].title.length > 22 ? 'Sheet' : shs[0].title) : 'Sheets')]);
+    var sut = suTasks(c);
+    if (sut.length) tabs.unshift(['su', '✍️ Problems']);
     if (pg.length || S.pg) tabs.push(['book', '📖 Book']);  // only when this step names a page, or she tapped one
     tabs.push(['board', '✏️ Board'], ['table', '🧮 Table'], ['paper', '📷 Paper']);
     var ansPg = !P.geo && S.pg && !S.pg.hs && (Dl.answers || []).indexOf(S.pg.n) >= 0 ? S.pg.n : null;
     if (ansPg) tabs.push(['ans', '✅ Book answers']);
     var h = '<div class="bl-tabs">' + '<button class="bl-tab bl-big" data-act="bp-big">' + (U.big ? '‹ Back to the step' : '⤢ Bigger') + '</button>' + tabs.map(function (t) { return '<button class="bl-tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="bp-tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    if (S.tab === 'sheet' && shs.length) h += sheetView(P, shs, S);
+    if (S.tab === 'su' && sut.length) h += suSide(sut);
+    else if (S.tab === 'sheet' && shs.length) h += sheetView(P, shs, S);
     else if (S.tab === 'book' && S.pg) {
       var all = pg.length ? pg : [S.pg];
       if (all.length > 1) h += '<div class="bl-pgs">' + all.map(function (o) { return '<button class="bl-chip' + (o.n === S.pg.n && !!o.hs === !!S.pg.hs ? ' on' : '') + '" data-act="bp-sidepg" data-v="' + (o.hs ? 'h' : 's') + o.n + '">p. ' + (o.from || o.n) + '</button>'; }).join('') + '</div>';
@@ -881,6 +884,7 @@
     if (U.hspg) body = hsView();
     else if (U.supg && Dl) body = pageView(Dl);
     else if (U.view === 'wsheet' && Dl) body = wsheetView(Dl);
+    else if (U.view === 'supr' && Dl && suData()) body = suReviewView(Dl);
     else if (U.view === 'lweek' && Dl) body = weekView(Dl);
     else if (U.view === 'lesson' && Dl) body = lessonView(Dl);
     else body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : U.view === 'review' ? reviewView() : homeView();
@@ -895,6 +899,7 @@
   function act(a, v) {
     if (a === 'bp-unlock') { var el = document.getElementById('bp-code'); unlock(((el && el.value) || '').trim().toLowerCase()); return; }
     if (!D) return;
+    if (/^su-/.test(a)) { if (isMum()) U.mum = Date.now(); suAct(a, v); return; }
     var r = active(); if (isMum()) U.mum = Date.now();
     switch (a) {
       case 'bp-home': U.view = 'home'; U.supg = null; U.hspg = null; refresh(true); break;
@@ -1022,6 +1027,178 @@
         A().save(); U.view = 'mark'; A().toast('Back to ' + name(tu) + '. Change the marks, then save.'); refresh(true); break;
     }
   }
+  // ---------- Strayer-Upton practice inside the app (8 Dec 2026, Mum's yes) ----------
+  // The problems of the Book 2 pages the guide sets, word for word from her copy, with the book's own answers, kept in
+  // the locked file data/bt/su5.bin. She works on paper or the board and types only the final answer. The app marks
+  // it at once against the book's answer: right, or "not right", and never shows the answer (Mum's choice). One try;
+  // "I typed it wrong" lets her type it again, and that one waits for Mum. Every entry is kept. Answers the key doesn't
+  // give (out loud, "tell which are wrong") are kept for Mum to look at.
+  function suData() { return U.who === 'emma' ? lessonsData('su5') : null; }
+  var WORDN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+  function wn(w) { return WORDN[String(w).toLowerCase()] || +w || 0; }
+  function numList(s) { var out = []; String(s).replace(/(\d+)\s*[-–]\s*(\d+)|(\d+)/g, function (m, a, b, c) { if (c) out.push(+c); else for (var i = +a; i <= +b && i - a < 60; i++) out.push(i); return m; }); return out; }
+  // what a step asks of Strayer-Upton: "p. 278: 1-10", "choose three problems from at least two sections on page 259"
+  function suTasks(c) {
+    var Sd = suData(); if (!Sd) return [];
+    var t = ansText([c.t].concat(c.subs.map(function (x) { return x.t; })).join(' ')).replace(/⟦[^⟧]*⟧/g, ' ').replace(/[⟪⟫⟨⟩]/g, ''), out = [], seen = {};
+    var ch = /choose (\w+) problems? from (?:at least (\w+)|different) sections on (?:p\.|page) (\d+)/i.exec(t) || /(?:on )?(?:p\.|page) (\d+), choose (\w+) problems? from (?:at least (\w+)|different) sections/i.exec(t);
+    if (ch) {
+      var pc = ch[3] && /^\d+$/.test(ch[3]) ? ch[3] : ch[1], nn = ch[3] && /^\d+$/.test(ch[3]) ? ch[1] : ch[2], ms = ch[3] && /^\d+$/.test(ch[3]) ? ch[2] : ch[3];
+      if (Sd.pages[pc]) { out.push({ p: +pc, choose: wn(nn), secs: ms ? wn(ms) : 2 }); seen[pc] = 1; }
+    }
+    t.split(/(?<=[.!?])\s+(?=[A-Z])/).forEach(function (s) {
+      var re = /p\.\s*(\d+):\s*([\d\s,–\-]+(?:\s*and\s*\d+)?)/g, m;
+      while ((m = re.exec(s))) { if (!Sd.pages[m[1]] || seen[m[1] + ':' + m[2]]) continue; seen[m[1] + ':' + m[2]] = 1; out.push({ p: +m[1], nums: numList(m[2]), oral: /out loud|orally/i.test(s) }); }
+    });
+    return out;
+  }
+  // the review day's pages: "Mixed Review: 17, 171 (omit #13, 17)"; the omits are for the last page named
+  function suReview(W) {
+    var Sd = suData(), out = []; if (!Sd) return out;
+    (W.review || []).forEach(function (x) {
+      var m = /:\s*(?:○\s*)?([\d,\s\-–&and]+)(?:\(([^)]*)\))?/.exec(x); if (!m) return;
+      var ps = numList(m[1]).filter(function (p) { return Sd.pages[p]; }), om = m[2] && /omit/i.test(m[2]) ? numList(m[2].replace(/^[^#\d]*/, '')) : [];
+      ps.forEach(function (p, i) { if (!out.some(function (o) { return o.p === p; })) out.push({ p: p, omit: i === ps.length - 1 ? om : [], note: m[2] && !/omit #?\d/i.test(m[2]) ? m[2] : '' }); });
+    });
+    return out;
+  }
+  function suRec() { var R = rec(); R.su = R.su || {}; return R.su; }
+  function suNow() { return now(); }
+  // a typed answer as a number: "$1.92", "75¢", "15 2/3", "2/5", "36 times", "1,375 yd."
+  function suVal(t) {
+    t = String(t).replace(/[{}$¢,]/g, '').replace(/[a-zA-Z]+\.?/g, ' ').replace(/\s+/g, ' ').trim();
+    var m = /^(-?\d*\.?\d+)(?: (\d+)\/(\d+))?$/.exec(t); if (m) return +m[1] + (m[2] ? m[2] / m[3] : 0);
+    m = /^(\d+)\/(\d+)$/.exec(t); if (m && +m[2]) return m[1] / m[2];
+    return null;
+  }
+  function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+  // right ('r'), not right ('x'), or for Mum ('m')
+  function suMark(P, a, typed) {
+    if (P.mum || P.oral || a == null) return 'm';
+    var ty = String(typed).trim(); if (!ty) return null;
+    if (P.words) { var w = ty.toLowerCase().replace(/[^a-z]/g, ''); return w === String(a).toLowerCase().replace(/[^a-z]/g, '') ? 'r' : 'x'; }
+    var R = /^(\d[\d,]*)\s*r\s*(\d+)$/i.exec(ty.replace(/\s+/g, ' ')), K = /^([\d,]+) R(\d+)/.exec(a);
+    if (P.div) {
+      var d = +String(P.div[0]).replace(/,/g, ''), kq = K ? +K[1].replace(/,/g, '') : suVal(a), kr = K ? +K[2] : 0;
+      if (R) return !P.frac && +R[1].replace(/,/g, '') === kq && +R[2] === kr ? 'r' : 'x';
+      var tv = suVal(ty); if (tv == null) return 'x';
+      if (P.frac) { var fm = /(\d+)\/(\d+)/.exec(ty); if (fm && gcd(+fm[1], +fm[2]) !== 1) return 'x'; }
+      return Math.abs(tv - (K ? kq + kr / d : kq)) < 1e-9 ? 'r' : 'x';
+    }
+    var v = suVal(ty); if (v == null) return 'x';
+    var keys = [a].concat(P.alt || []).map(suVal).filter(function (x) { return x != null; });
+    var ok = keys.some(function (k) { return Math.abs(v - k) < 1e-9 * Math.max(1, Math.abs(k)); });
+    if (ok && P.improper && !/^\d+\/\d+$/.test(ty.replace(/\s/g, ''))) ok = false;
+    if (ok && (P.lowest || P.frac)) { var f = /(\d+)\/(\d+)/.exec(ty); if (f && gcd(+f[1], +f[2]) !== 1) ok = false; }
+    return ok ? 'r' : 'x';
+  }
+  // one problem's boxes: [label, answer key, key for her entry]
+  function suBoxes(p, si, P) {
+    var base = p + '|' + si + '|' + P.n;
+    if (P.row) return P.row.map(function (x, i) { return { lab: '(' + 'abcde'.charAt(i) + ')', q: x.q, a: x.a, P: x, k: base + '|' + i }; });
+    if (P.parts) return P.parts.map(function (a, i) { return { lab: P.parts.length > 1 ? '(' + 'abcdefghij'.charAt(i) + ')' : '', a: a, P: P, k: base + '|' + i }; });
+    return [{ lab: '', a: P.a, P: P, k: base }];
+  }
+  function suColHTML(P) {
+    var w = 0; P.col.forEach(function (x) { w = Math.max(w, ansText(x).length); });
+    return '<span class="su-col">' + P.col.map(function (x, i) { return '<span' + (i === P.col.length - 1 ? ' class="su-last"' : '') + '>' + (i === P.col.length - 1 && P.op !== '+' ? '<i>' + P.op + '</i>' : '') + fr(x) + '</span>'; }).join('') + '</span>';
+  }
+  function suEntry(b, mum) {
+    var E = suRec()[b.k], h = '';
+    var lab = b.lab ? '<b class="su-lab">' + b.lab + '</b> ' + (b.q ? '<span class="su-q">' + fr(b.q) + '</span> ' : '') : '';
+    if (b.P.oral || (b.P.row && b.P.mum && !E)) {
+      if (b.P.oral) return '<div class="su-in">' + lab + '<span class="small muted">Say this one out loud.</span></div>';
+    }
+    if (E && !E.back) {
+      var tag = E.m === 'r' ? '<span class="bp-m on r" style="padding:2px 9px">✓ Right</span>' : E.m === 'x' ? '<span class="bp-m on x" style="padding:2px 9px">✗ Not right</span>' : '<span class="small muted">' + (E.chg ? 'You changed this one, so Mum will look at it.' : 'Mum will look at this one.') + '</span>';
+      h = '<div class="su-in">' + lab + 'Your answer: <b>' + esc(E.v) + '</b> ' + tag;
+      if (!E.chg && !mum) h += ' <button class="bt-inkb" data-act="su-undo" data-v="' + esc(b.k) + '">↶ I typed it wrong</button>';
+      if (mum) {
+        h += '<span class="small" style="margin-left:6px">Book: <b>' + (b.a == null ? '(no answer in the book)' : fr(b.a)) + '</b></span> <button class="bp-m' + (E.m === 'r' ? ' on r' : '') + '" data-act="su-m" data-v="r|' + esc(b.k) + '">✓</button><button class="bp-m' + (E.m === 'x' ? ' on x' : '') + '" data-act="su-m" data-v="x|' + esc(b.k) + '">✗</button>';
+        if ((E.h || []).length > 1) h += '<br><span class="small muted">Everything she typed: ' + E.h.map(function (x) { return esc(x[0].slice(11)) + ' “' + esc(x[1]) + '”' + (x[2] ? ' (' + esc(x[2]) + ')' : ''); }).join(', ') + '</span>';
+      }
+      return h + '</div>';
+    }
+    var id = 'su-' + b.k.replace(/[^\w]/g, '_');
+    return '<div class="su-in">' + lab + '<input id="' + id + '" data-suk="' + esc(b.k) + '" value="' + esc((U.sudraft || {})[b.k] || '') + '" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="Answer"><button class="btn small" data-act="su-chk" data-v="' + esc(b.k) + '">' + (b.P.mum || b.a == null ? 'Keep' : 'Check') + '</button>' +
+      (E && E.back ? ' <span class="small muted">Type it again. Mum will look at this one.</span>' : '') + (mum ? ' <span class="small muted">Book: ' + (b.a == null ? '(none)' : fr(b.a)) + '</span>' : '') + '</div>';
+  }
+  function suFind(k) {
+    var Sd = suData(); if (!Sd) return null; var x = k.split('|'), Pg = Sd.pages[x[0]]; if (!Pg) return null;
+    var S = Pg.secs[+x[1]], P = S && S.probs.filter(function (q) { return String(q.n) === x[2]; })[0]; if (!P) return null;
+    var bs = suBoxes(x[0], +x[1], P); return bs.filter(function (b) { return b.k === k; })[0] || null;
+  }
+  // a page's problems for one task: all of them, or the numbers the step names (in the section that has them)
+  function suPageHTML(task, mum) {
+    var Sd = suData(), Pg = Sd && Sd.pages[task.p]; if (!Pg) return '';
+    var E = suRec(), h = '<div class="su-page" data-noundo><p class="small muted" style="margin:0 0 4px">Strayer-Upton, Book 2, p. ' + task.p + ' · <b>' + esc(Pg.title) + '</b></p>';
+    if (task.oral) h += '<p class="bp-wait">The guide says to do these out loud. Say each answer to Mum (or to yourself), then go on.</p>';
+    if (task.note) h += '<p class="small">' + esc(task.note) + '</p>';
+    var only = task.nums && task.nums.length ? task.nums : null;
+    // which section holds the named numbers: the first one that has them all (pages with Test A, B… start again at 1); if none has them all, every section's own
+    var secOk = Pg.secs.map(function (S) { return !only || only.every(function (n) { return S.probs.some(function (q) { return q.n === n; }); }); });
+    var useSec = only ? secOk.indexOf(true) : -1;
+    var done = 0, secsDone = {};
+    Pg.secs.forEach(function (S, si) {
+      if (only && useSec >= 0 && si !== useSec) return;
+      var ps = S.probs.filter(function (q) { return !only || only.indexOf(q.n) >= 0; }); if (!ps.length) return;
+      h += (S.name ? '<h4 class="bp-idea" style="margin:10px 0 2px">' + esc(S.name.trim()) + '</h4>' : '') + (S.intro ? '<p class="small" style="margin:2px 0 6px"><i>' + fr(S.intro) + '</i></p>' : '');
+      ps.forEach(function (P) {
+        var om = (task.omit || []).indexOf(P.n) >= 0, bs = suBoxes(task.p, si, P), any = bs.some(function (b) { return E[b.k] && !E[b.k].back; });
+        if (any) { done++; secsDone[si] = 1; }
+        h += '<div class="su-prob' + (om ? ' su-omit' : '') + '"><b class="su-n">' + P.n + '.</b> ' + (P.head ? '<i class="small">' + esc(P.head) + '</i><br>' : '') + (P.intro ? '<i class="small">' + esc(P.intro) + '</i><br>' : '');
+        if (P.col) h += suColHTML(P); else if (P.div) h += '<span class="su-div">' + esc(P.div[0]) + '<span>' + esc(P.div[1]) + '</span></span>'; else if (P.q && !P.row) h += '<span class="su-q">' + fr(P.q) + '</span>';
+        if (om) h += ' <span class="small muted">(skip: the guide leaves this one out)</span></div>';
+        else h += (task.oral && !mum ? '' : bs.map(function (b) { return suEntry(b, mum); }).join('')) + '</div>';
+      });
+    });
+    if (task.choose) {
+      var ns = Object.keys(secsDone).length, ok = done >= task.choose && ns >= task.secs;
+      h = h.replace('<div class="su-page" data-noundo>', '<div class="su-page" data-noundo><p class="bp-wait" style="margin:0 0 8px">' + (ok ? '✓ ' : '') + 'Choose ' + task.choose + ' problems from at least ' + task.secs + ' different sections. Done: ' + done + ' of ' + task.choose + ', from ' + ns + ' section' + (ns === 1 ? '' : 's') + '.</p>');
+    }
+    if (Pg.note) h += '<p class="small muted" style="margin-top:8px">' + fr(Pg.note) + '</p>';
+    return h + '<p class="small muted" style="margin-top:10px">Work each one on paper or on the board, then type only your answer. Fractions like 2 1/2; remainders like 25 R3.</p></div>';
+  }
+  function suSide(tasks) { var mum = isMum(); return tasks.map(function (t) { return suPageHTML(t, mum); }).join(''); }
+  function suAct(a, v) {
+    if (a === 'su-chk') {
+      var b = suFind(v), el = document.querySelector('input[data-suk="' + v.replace(/"/g, '') + '"]'), ty = el ? el.value.trim() : '';
+      if (!b || !ty) { if (b) A().toast('Type your answer first.'); return true; }
+      var Es = suRec(), old = Es[v], m = suMark(b.P, b.a, ty), chg = old && old.back;
+      if (old && !old.back) return true;
+      if (chg) m = 'm';
+      var h = (old && old.h) || []; h.push([suNow(), ty.slice(0, 60), chg ? 'changed' : '']);
+      Es[v] = { v: ty.slice(0, 60), m: m, t: A().today(), h: h }; if (chg) Es[v].chg = 1;
+      if (U.sudraft) delete U.sudraft[v];
+      A().save(); A().toast(m === 'r' ? 'Right ✓' : m === 'x' ? 'Not right' : 'Kept. Mum will look at it.'); refresh(); return true;
+    }
+    if (a === 'su-undo') {   // she typed it wrong by mistake: type it again (kept in the record; Mum looks at the new one)
+      var Eu = suRec()[v]; if (!Eu || Eu.chg) return true;
+      Eu.h = Eu.h || []; Eu.h.push([suNow(), Eu.v, 'taken back']);
+      suRec()[v] = { back: 1, h: Eu.h, was: Eu.v, wm: Eu.m };
+      A().save(); A().toast('Type it again. Mum will look at this one.'); refresh(); return true;
+    }
+    if (a === 'su-m' && isMum()) {
+      var pv = v.split('|'), mk = pv.shift(), kk = pv.join('|'), Em = suRec()[kk]; if (!Em) return true;
+      Em.m = mk; Em.mum = 1; Em.h = Em.h || []; Em.h.push([suNow(), Em.v, 'Mum: ' + (mk === 'r' ? '✓' : '✗')]);
+      A().save(); refresh(); return true;
+    }
+    if (a === 'su-rev') { U.supr = +v; U.view = 'supr'; refresh(true); return true; }
+    if (a === 'su-revclose') { U.supr = null; U.view = 'lweek'; refresh(true); return true; }
+    return false;
+  }
+  function suReviewView(Dl) {
+    var T = Dl.terms[U.lt], W = T.weeks[U.lw], t = suReview(W).filter(function (x) { return x.p === U.supr; })[0] || { p: U.supr };
+    return '<div class="btns"><button class="btn ghost small" data-act="su-revclose">‹ Week ' + W.week + '</button></div>' + suPageHTML(t, isMum());
+  }
+  document.addEventListener('input', function (e) {
+    var el = e.target, k = el.getAttribute && el.getAttribute('data-suk'); if (!k) return;
+    U.sudraft = U.sudraft || {}; U.sudraft[k] = el.value;
+  });
+  document.addEventListener('keydown', function (e) {
+    var el = e.target, k = e.key === 'Enter' && el.getAttribute && el.getAttribute('data-suk'); if (!k) return;
+    e.preventDefault(); act('su-chk', k);
+  });
   // what she has typed but not yet checked stays in the box when the screen redraws
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el.id || el.id.indexOf('bp-ans-') !== 0) return;

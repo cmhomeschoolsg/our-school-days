@@ -212,7 +212,7 @@
       if (window.SDTBL) window.SDTBL.act(act, v, el);
       return;
     }
-    if (act.indexOf('bp-') === 0) {
+    if (act.indexOf('bp-') === 0 || act.indexOf('su-') === 0) {
       if (window.SDBTP) window.SDBTP.act(act, v, el);
       return;
     }
