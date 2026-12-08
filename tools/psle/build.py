@@ -194,7 +194,7 @@ for _, _, _, w in HR:
     starts.append(k)
 starts.append(len(HP))
 holden = {'label': 'Object Lesson', 'book': 'The Sciences: Physics, Chemistry and Weather', 'author': 'Edward S. Holden', 'unit': 'reading', 'who': 'emma',
-  'source': 'Holden’s The Sciences (Ginn, 1902), the general science book Charlotte Mason’s PNEU set for Form II (Programme 95: “pp. 73–109 … the children should make the experiments where possible”). Books II to IV in full, from the Internet Archive scan (sciencesreadingb00holdrich). The pictures are not in the app; their captions are kept where they stand, in grey. Where the scan cannot be read, the text says [illegible]. One reading a week, about 30 weeks.',
+  'source': 'Holden’s The Sciences (Ginn, 1902), the general science book Charlotte Mason’s PNEU set for Form II (Programme 95: “pp. 73–109 … the children should make the experiments where possible”). Books II to IV in full, from the Internet Archive scan (sciencesreadingb00holdrich). The pictures are not in the app; their captions are kept where they stand, in grey. Words the scan’s text had lost were read off the page pictures of the same scan. One reading a week, about 30 weeks.',
   'items': [{'title': 'pp. ' + p + ' · ' + t, 'tags': g.split(),
              'note': 'Do any experiment the reading describes. Draw what you saw in your science notebook and narrate it.',
              'blocks': [hblock(k, x) for k, _, x in HP[starts[n]:starts[n + 1]]]} for n, (p, t, g, _) in enumerate(HR)]}

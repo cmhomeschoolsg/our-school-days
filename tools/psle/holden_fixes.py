@@ -2,7 +2,8 @@
 # into the book's order by hand. Each pair is (what the cleaned scan says, what the book says).
 # In the new text a blank line starts a new paragraph; [[cap]] marks a picture's caption, [[pre]] a table or sum
 # kept line by line, [[note]] a footnote. Passages checked against AmblesideOnline's transcription are marked AO.
-# A word or figure the scan does not show is written [illegible]: nothing is guessed.
+# Words and figures the OCR lost were read off the page scans (archive.org PDF of the same item, Mum's Mac);
+# anything still unreadable would be written [illegible]: nothing is guessed.
 FIX = [
  # p. 73
  ('when.it has', 'when it has'), ('in my ringers', 'in my fingers'), ('And ypu haven’t', 'And you haven’t'),
@@ -12,11 +13,11 @@ FIX = [
  ('Fred. Sometimes we (A BAROMETER WITHOUT QUICKSILVER) r storm Aneroid is a Greek word that means “with- T21]rean oa Vo out any liquid.” Inside of the outer metal case is a tightly sealed box containing no of low barometer Coming, air. On this box the outside air presses, r^ jt happens that where sometimes more, sometimes less. The little box changes its shape under this storms are the air weighs less pressure, and things are so arranged that ancj the barometer is low—changes of pressure make a needle pointer . r .... move around a dial. This form of barom- the Column of quicksilver IS eter is very convenient for travelers and short. In fine weather',
   'Fred. Sometimes we see in the newspapers a notice of a storm. The Weather Bureau says there is an area of low barometer coming.\n\nJack. It happens that where storms are the air weighs less and the barometer is low—the column of quicksilver is short. In fine weather'),
  ('Fig. 66. AN ANEROID BAROMETER see in the newspapers a notice', 'Fig. 66. AN ANEROID BAROMETER (A BAROMETER WITHOUT QUICKSILVER). Aneroid is a Greek word that means “without any liquid.” Inside of the outer metal case is a tightly sealed box containing no air. On this box the outside air presses, sometimes more, sometimes less. The little box changes its shape under this pressure, and things are so arranged that changes of pressure make a needle pointer move around a dial. This form of barometer is very convenient for travelers and seamen.'),
- ('as 30^, 30^5, 30, 29!% inches. The dotted lines ( ) join', 'as 30[illegible], 30[illegible], 30, 29[illegible] inches. The dotted lines join'), ('The full lines ( ) join', 'The full lines join'),
+ ('as 30^, 30^5, 30, 29!% inches. The dotted lines ( ) join', 'as 30 4/10, 30 2/10, 30, 29 8/10 inches. The dotted lines (..........) join'), ('The full lines ( ) join', 'The full lines (——) join'),
  ('10°, o°.', '10°, 0°.'), ('the dots are bkck', 'the dots are black'),
  # p. 88
  ('then the temperature 100* is high', 'then the temperature is high'),
- ('as: 30^ inches, set fair', 'as: 30[illegible] inches, set fair'), ('2<)\\ inches, change', '[illegible] inches, change'), ('28^, much rain', '28[illegible], much rain'),
+ ('as: 30^ inches, set fair', 'as: 30½ inches, set fair'), ('2<)\\ inches, change', '29½ inches, change'), ('28^, much rain', '28½, much rain'),
  ('(See Fig. 55-) The hotter the fire, the b longer', '(See Fig. 55.) The hotter the fire, the longer'),
  ('Agnes. ^ By just', 'Agnes. By just'), ('Fahrenheit l invented', 'Fahrenheit invented'), ('into 1 80 equal', 'into 180 equal'),
  # p. 98
@@ -34,10 +35,10 @@ FIX = [
   'The moon, planets, distant mountains and clouds, near-by houses, rocks and fields, reflect sunlight to us.'),
  ('A ray of sunlight enters a dark room through ^ planets distant mountains a hole in the wall, and it falls on water con- tained in a box with glass sides (a box with and clouds, near-by houses',
   'A ray of sunlight enters a dark room through a hole in the wall, and it falls on water contained in a box with glass sides (a box with one glass side will do). The ray is bent (refracted) as soon as it enters the water.'),
- ('near //, and there is one lens there, another at «, and three', 'near [illegible], and there is one lens there, another at [illegible], and three'), ('given at Z.)', 'given at [illegible].)'),
+ ('near //, and there is one lens there, another at «, and three', 'near H, and there is one lens there, another at n, and three'), ('given at Z.)', 'given at L.)'),
  # p. 109
  ('Why do you say that, Fred? , Fred.', 'Why do you say that, Fred?\n\nFred.'), ('almost infinitely fast j but', 'almost infinitely fast; but'), ('about noo feet', 'about 1100 feet'),
- ('You can/^/ the bell vibrate', 'You can [illegible] the bell vibrate'),
+ ('You can/^/ the bell vibrate', 'You can feel the bell vibrate'),
  ('Every \\ V—‘ •*{•£***• particle', 'Every particle'),
  ('A wise man in England l once', 'A wise man in England once'), ('Agnes, /think it would', 'Agnes. I think it would'),
  # p. 119: the picture of the battery plates and the double connector sat beside the text
@@ -49,8 +50,8 @@ FIX = [
  ('Fig. 101. like Fig. 101. ends of two wires and saves the trouble have Collected, tell me what yOU', ''),
  # p. 124: the picture of the battery sat beside the text
  ('and through A glass jar containing dilute sulphuric acid with a plate of zinc and a plate of copper your tongue to the zinc. Your tongue connects the two wires. in it (they must not touch each other) is Jf vou actually join the two called an electric battery. If you join the coppar (C) and the zinc (Z) plates by a wire (Af), a current of electricity will flow from C to Z through the wire; no matter how long the wire is, the current will still flow. It would flow (with a wires, the current will be there just the same. Feeling it with your tongue proves that it is there, and that is what I wanted strong current) from New York to Boston. j.Q prove Jf yOU batteries joined together,',
-  'and through your tongue to the zinc. Your tongue connects the two wires. If you actually join the two wires, the current will be there just the same. Feeling it with your tongue proves that it is there, and that is what I wanted to prove. If you [illegible] batteries joined together,'),
- ('they use in telegraphing.', 'they use in telegraphing.\n\n[[cap]]Fig. 104. A glass jar containing dilute sulphuric acid with a plate of zinc and a plate of copper in it (they must not touch each other) is called an electric battery. If you join the copper (C) and the zinc (Z) plates by a wire ([illegible]), a current of electricity will flow from C to Z through the wire; no matter how long the wire is, the current will still flow. It would flow (with a strong current) from New York to Boston.'),
+  'and through your tongue to the zinc. Your tongue connects the two wires. If you actually join the two wires, the current will be there just the same. Feeling it with your tongue proves that it is there, and that is what I wanted to prove. If you had two such batteries joined together,'),
+ ('they use in telegraphing.', 'they use in telegraphing.\n\n[[cap]]Fig. 104. A glass jar containing dilute sulphuric acid with a plate of zinc and a plate of copper in it (they must not touch each other) is called an electric battery. If you join the copper (C) and the zinc (Z) plates by a wire (M), a current of electricity will flow from C to Z through the wire; no matter how long the wire is, the current will still flow. It would flow (with a strong current) from New York to Boston.'),
  ('the zinc qf one cup', 'the zinc of one cup'),
  ('this way: wire ^ Battery in New York Boston wire But I don’t', 'this way: (Here the book has a drawing, Fig. 106.) But I don’t'),
  ('this way: wire Battery in New, York Telegraph Instrument Telegraph Instrument in Boston in New York < wire The battery', 'this way: (Here the book has a drawing, Fig. 107.)\n\nThe battery'),
@@ -60,11 +61,11 @@ FIX = [
  ('MAGNETISM Jack. Suppose', 'MAGNETISM\n\nJack. Suppose'),
  # p. 128-129: pictures of magnets sat beside the text
  ('Magnets of all shapes attract iron filings, tacks, needles, and SO forth, A straight magnet—a bar me ,, , .. . ., , not to its middle part.', 'Magnets of all shapes attract iron filings, tacks, needles, and so forth, to their ends, not to their centers.'),
- ('to their ends, not to their centers. attracts iron filinss to its ends> but', '[[cap]]A straight magnet—a bar magnet—attracts iron filings to its ends, but not to its middle part.'),
+ ('to their ends, not to their centers. attracts iron filinss to its ends> but', '[[cap]]Fig. 111. A straight magnet—a bar magnet—attracts iron filings to its ends, but not to its middle part.'),
  ('A straight magnet held in the hand will attract little pieces of iron', '[[cap]]Fig. 110. A straight magnet held in the hand will attract little pieces of iron'),
  ('Jack. No; magnets attract iron and steel nothing else. you take a A horseshoe magnet attracts iron filings to its ends; but if you try the curved part of the magnet on a needle, there is almost pile of CODDer no attraction. filings and iron filings mixed together,',
-  'Jack. No; magnets attract iron and steel, nothing else. [illegible] you take a pile of copper filings and iron filings mixed together,'),
- ('the copper. Try the experiment and see for yourself.', 'the copper. Try the experiment and see for yourself.\n\n[[cap]]A horseshoe magnet attracts iron filings to its ends; but if you try the curved part of the magnet on a needle, there is almost no attraction.'),
+  'Jack. No; magnets attract iron and steel and nothing else. If you take a pile of copper filings and iron filings mixed together,'),
+ ('the copper. Try the experiment and see for yourself.', 'the copper. Try the experiment and see for yourself.\n\n[[cap]]Fig. 112. A horseshoe magnet attracts iron filings to its ends; but if you try the curved part of the magnet on a needle, there is almost no attraction.'),
  ('That is a way of FlG- “3- A HORSESHOE ,r MAGNET WITH AN IRON sorting iron out of a pile. If some one BAR (AN ARMATURE) told me to pick the iron filings out of ACROSS ITS ENDS this pile by hand,',
   'That is a way of sorting iron out of a pile. If some one told me to pick the iron filings out of this pile by hand,'),
  ('I can do it in five minutes.', 'I can do it in five minutes.\n\n[[cap]]Fig. 113. A HORSESHOE MAGNET WITH AN IRON BAR (AN ARMATURE) ACROSS ITS ENDS'),
@@ -80,11 +81,11 @@ FIX = [
  ('Key in New York Bai Sou ider in Boston tery Electric Bells.', 'Electric Bells.'),
  ('one cell of “dry “battery, so called.', 'one cell of “dry” battery, so called.'),
  ('“We must run our The coils of its magnets are vertical. Thearma- wire along the walls tare is fastened to the horizontal ter which from one station to moves as the armature moves and clicks against the point of the little screw above it. another like this I “wire Push Button Battery Bell wire Grou.ntL Wire, Line Wire.',
-  '[[cap]]The coils of its magnets are vertical. The armature is fastened to the horizontal [illegible], which moves as the armature moves and clicks against the point of the little screw above it.\n\n“We must run our wire along the walls from one station to another like this!”\n\n[[cap]]Fig. 123. (a drawing with the words: wire, push button, battery, bell)'),
+  '[[cap]]The coils of its magnets are vertical. The armature is fastened to the horizontal bar which moves as the armature moves and clicks against the point of the little screw above it.\n\n“We must run our wire along the walls from one station to another like this:”\n\n[[cap]]Fig. 123. (a drawing: a loop of wire joining a push button, a battery and a bell)'),
  ('-the hammer (K)', 'the hammer (K)'),
  # p. 137-140
  ('you will hear him in your telephone. to Battery The Mariner’s Compass.', 'you will hear him in your telephone.\n\nThe Mariner’s Compass.'),
- ('Close to the magnet yi(near B)', 'Close to the magnet [illegible] (near B)'), ('the disk (BE ) of your', 'the disk ([illegible]) of your'), ('vibrate just ,as his', 'vibrate just as his'),
+ ('Close to the magnet yi(near B)', 'Close to the magnet A (near B)'), ('the disk (BE ) of your', 'the disk (EE) of your'), ('vibrate just ,as his', 'vibrate just as his'),
  ('rested in that direction, thus:', 'rested in that direction, thus: (Here the book has a drawing, Fig. 130.)'),
  ('->• North Then Jack took', 'Then Jack took'),
  ('touch the ends together, this way:', 'touch the ends together, this way: (Here the book has a drawing, Fig. 131.)'),
@@ -95,7 +96,7 @@ FIX = [
  ('produced, and they o-w ‘ H -» .', 'produced, and they were obliged to use carbon ends (round sticks of coal dust or coke) at the ends, just as we do to-day.'),
  ('•SS’S’.SS3’; ^rc 3 ^rc;s»*i S 3; * § S « °<S o^e6*8?!', ''),
  ('&B ^ iF^EfiiB ss ^Hffli „ ^H^ pjw’S1^ o rt. l^eis.-^rg” lll’llslg^—. ^ “0 were obliged to use carbon ends (round sticks of coal dust or coke) at the ends, just as we do to-day.', ''),
- ('(called a motor} fastened', '(called a motor) fastened'), ('overhead wire (A*). A moving trolley ( T)', 'overhead wire ([illegible]). A moving trolley (T)'),
+ ('(called a motor} fastened', '(called a motor) fastened'), ('overhead wire (A*). A moving trolley ( T)', 'overhead wire (A). A moving trolley (T)'),
  # Appendix, p. 145-148
  ('SOME of the experiments that were tried', 'APPENDIX\n\nSome of the experiments that were tried'), ('As the water cooled, H7 some alum', 'As the water cooled, some alum'),
  ('soapstone (talc) (i),', 'soapstone (talc) (1),'), ('The numbers 1,,4,6,7', 'The numbers 1, 2, 4, 6, 7'), ('will scratch soapstone (i);', 'will scratch soapstone (1);'), ('lik’e gold', 'like gold'),
@@ -129,10 +130,10 @@ FIX = [
  ('It is easy to see.', 'It is easy to see.”'),
  ('“A wind,” said Jack, “is a current of air moving near the surface of the earth. How can you tell which way the. wind blows?”', '“A wind,” said Jack, “is a current of air moving near the surface of the earth. How can you tell which way the wind blows?”'),
  ('A wind vane put into a rapid stream of water Winds.—', 'Winds.—'),
- ('Fig. 149. ONE FORM OF WIND VANE', 'Fig. 149. ONE FORM OF WIND VANE. The arrow points to the direction from which the wind is coming. If you should move the arrow so as to point in any other direction and then let go of it, you can see that the pressure of the wind on the tail of the vane would soon bring it back. A wind vane put into a rapid stream of water [illegible] once for all, so as to point north, east, south, west.'),
+ ('Fig. 149. ONE FORM OF WIND VANE', 'Fig. 149. ONE FORM OF WIND VANE. The arrow points to the direction from which the wind is coming. If you should move the arrow so as to point in any other direction and then let go of it, you can see that the pressure of the wind on the tail of the vane would soon bring it back. A wind vane put into a rapid stream of water (a brook, a river) would always point upstream. The four arms are set, once for all, so as to point north, east, south, west.'),
  ('The arrow points to the direction from were saved if it did not get into', ''),
- ('“Here is a table,” said Jack, “that scientific men and sailors use to express the velocity of the wind, or else its pressure on a square foot.', '“Here is a table,” said Jack, “that scientific men and sailors use to express the velocity of the wind, or else its pressure on a square foot.”'),
- ('is called/<?z/r (4).', 'is called [illegible] (4).'), ('on every square foot of a -house', 'on every square foot of a house'),
+ ('“Here is a table,” said Jack, “that scientific men and sailors use to express the velocity of the wind, or else its pressure on a square foot.', '“Here is a table,” said Jack, “that scientific men and sailors use to express the velocity of the wind, or else its pressure on a square foot.'),
+ ('is called/<?z/r (4).', 'is called four (4).'), ('on every square foot of a -house', 'on every square foot of a house'),
  ('the air over that part rises and other air N.POLE from a coWer place', 'the air over that part rises and other air from a colder place'),
  ('it would create a really I. In January II. In July strong wind.', 'it would create a really strong wind.'),
  ('(See the titles to the cuts.) A N.E.', '(See the titles to the cuts.) A'), ('S.E.', ''),
@@ -153,18 +154,18 @@ FIX = [
  # more pictures' labels and side columns
  ('finally you will have a tube with no , . . See the description in the text. air in it', 'finally you will have a tube with no air in it'),
  ('which was invented in France 0*1*1—17.S* OF Two THERMOMETERS The tubes are closed at both ends, are entirely empty of air, and are partly filled with quicksilver. about a hundred years ago,', 'which was invented in France about a hundred years ago,'),
- ('is marked zero degrees (o°)', 'is marked zero degrees (0°)'), ('the scale between o and 100', 'the scale between 0 and 100'), ('is 17^5- degrees below', 'is 17[illegible] degrees below'),
+ ('is marked zero degrees (o°)', 'is marked zero degrees (0°)'), ('the scale between o and 100', 'the scale between 0 and 100'), ('is 17^5- degrees below', 'is 17 8/10 degrees below'),
  ('(See Fig. 68.)', '(See Fig. 68.)\n\n[[cap]]Fig. 68. THE GLASS TUBES OF TWO THERMOMETERS. The tubes are closed at both ends, are entirely empty of air, and are partly filled with quicksilver.'),
  ('Note: Pronounced far’en-hlt. 2 Pronounced sen’ti-grad.', 'Note: Fahrenheit is pronounced far’en-hīt; centigrade is pronounced sen’ti-grād.'),
- ('Find the letter Rf in the picture. R1 is fastened to a slide valve Fat one end and to the crank shaft at //“, and things', 'Find the letter R′ in the picture. R′ is fastened to a slide valve [illegible] at one end and to the crank shaft at [illegible], and things'),
- ('into the pipe A7” (which is now closed)', 'into the pipe [illegible] (which is now closed)'), ('the cylinder C}.', 'the cylinder C).'),
- ('so that finally an image of the whole flame is shown on the screen. The image of the flame is built up of hundreds of little separate images, FlG The image of candle shining through a pin hole is formed upside down on a screen, and this drawing shows why. you see.', 'so that finally an image of the whole flame is shown on the screen. The image of the flame is built up of hundreds of little separate images, you see.\n\n[[cap]]The image of a candle shining through a pin hole is formed upside down on a screen, and this drawing shows why.'),
+ ('Find the letter Rf in the picture. R1 is fastened to a slide valve Fat one end and to the crank shaft at //“, and things', 'Find the letter R′ in the picture. R′ is fastened to a slide valve V at one end and to the crank shaft at H, and things'),
+ ('into the pipe A7” (which is now closed)', 'into the pipe N (which is now closed)'), ('the cylinder C}.', 'the cylinder C).'),
+ ('so that finally an image of the whole flame is shown on the screen. The image of the flame is built up of hundreds of little separate images, FlG The image of candle shining through a pin hole is formed upside down on a screen, and this drawing shows why. you see.', 'so that finally an image of the whole flame is shown on the screen. The image of the flame is built up of hundreds of little separate images, you see.\n\n[[cap]]Fig. 79. The image of candle shining through a pin hole is formed upside down on a screen, and this drawing shows why.'),
  ('can be explained by Fig. 8 1 .', 'can be explained by Fig. 81.'),
  ('from the machine riow the very words', 'from the machine now the very words'),
  ('rubbed with . a silk handkerchief', 'rubbed with a silk handkerchief'),
  ('It ought to do friijffUfl [pf*|ilr r -w HE.?! -- S- 2^ 3* 3 i||i ^33”the things', 'It ought to do the things'),
  ('SCALE DESCRIPTION VELOCITY IN MILES PER HOUR PRESSURE IN POUNDS PER SQUARE FOOT O Calm 0 O I Very light breeze 2 3 T017 2 Gentle breeze 7 or less T2ijV or less 3 Fresh breeze ii T6o4o 4 Strong wind 1 8 or more IT^ or more 5 High wind 27 3i6oV 6 Gale 36 6i& 7 Strong gale 45 10 8 Violent gale 58 17 9 Hurricane 76 29 10 Most violent hurricane 95 45 “You can',
-  '[[pre]]Scale / Description / Velocity in miles per hour / Pressure in pounds per square foot\n0 / Calm / 0 / 0\n1 / Very light breeze / 3 / [illegible]\n2 / Gentle breeze / 7 or less / [illegible] or less\n3 / Fresh breeze / 11 / [illegible]\n4 / Strong wind / 18 or more / [illegible] or more\n5 / High wind / 27 / [illegible]\n6 / Gale / 36 / [illegible]\n7 / Strong gale / 45 / 10\n8 / Violent gale / 58 / 17\n9 / Hurricane / 76 / 29\n10 / Most violent hurricane / 95 / 45\n\n“You can'),
+  '[[pre]]Scale / Description / Velocity in miles per hour / Pressure in pounds per square foot\n0 / Calm / 0 / 0\n1 / Very light breeze / 2 / 3/100\n2 / Gentle breeze / 7 or less / 23/100 or less\n3 / Fresh breeze / 11 / 64/100\n4 / Strong wind / 18 or more / 1 62/100 or more\n5 / High wind / 27 / 3 64/100\n6 / Gale / 36 / 6 48/100\n7 / Strong gale / 45 / 10\n8 / Violent gale / 58 / 17\n9 / Hurricane / 76 / 29\n10 / Most violent hurricane / 95 / 45\n\n“You can'),
  ('so long as the ple will know exactly', 'so long as the little pieces of tin foil last, other people will know exactly'),
  ('FlG little pieces of tin foil last, other peo-', ''),
  ('Fig. 75. A PICTURE OF THE LANDSCAPE FORMED INSIDE A DARK ROOM', 'Fig. 75. A PICTURE OF THE LANDSCAPE FORMED INSIDE A DARK ROOM (Camera obscura) BY LIGHT THAT PASSES THROUGH A VERY SMALL HOLE'),
@@ -172,7 +173,12 @@ FIX = [
  ('HO THE SCIENCES SOUND Velocity', 'SOUND\n\nVelocity'),
  ('SOUND, ELECTRICITY, MAGNETISM Solids and Liquids.', 'BOOK II. PHYSICS: THE SCIENCE THAT EXPLAINS HEAT, LIGHT, SOUND, ELECTRICITY, MAGNETISM\n\nSolids and Liquids.'),
  ('F is a handle; turn it', '[[cap]]F is a handle; turn it'),
- ('north, east, PHYSICS 1 1 1 south, west.', 'north, east, south, west.'), ('from west to east l and others', 'from west to east and others'),
+ ('from west to east l and others', 'from west to east and others'),
  ('rub the comb 2 with the silk', 'rub the comb with the silk'), ('little spark, -and real thunder', 'little spark, and real thunder'),
  ('BETWEEN Two ELECTRIFIED', 'BETWEEN TWO ELECTRIFIED'), ('“Here,”said Jack', '“Here,” said Jack'), ('lime,”said Jack', 'lime,” said Jack'),
+ ('W is a little pulley wheel', 'W′ is a little pulley wheel'),
+ ('if all of it the soil.', 'if all of it were saved—if it did not get into the soil.'),
+ ('Himalaya Mountains forty once for all, so as to point north, feet of rain fall', 'Himalaya Mountains forty feet of rain fall'),
+ ('forty feet of rain fall in a year, east, south, west.', 'forty feet of rain fall in a year.'),
+ ('If N is open, Mis shut (as in the picture). If Mis open,', 'If N is open, M is shut (as in the picture). If M is open,'),
 ]
