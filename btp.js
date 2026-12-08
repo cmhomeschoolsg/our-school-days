@@ -56,7 +56,8 @@
   function rec() { var S = A().S(); S.btp = S.btp || {}; S.btp[U.who] = S.btp[U.who] || { runs: [], ink: {}, ph: {} }; var R = S.btp[U.who]; R.ink = R.ink || {}; R.ph = R.ph || {}; return R; }
   function run() { var R = rec(); return R.runs.length ? R.runs[R.runs.length - 1] : null; }
   function active() { var r = run(); return r && !r.place ? r : null; }
-  function probs(T) { var out = []; T.ideas.forEach(function (I, i) { I.probs.forEach(function (p, j) { out.push({ k: i + '-' + j, p: p, idea: I.name }); }); }); return out; }
+  function inRun(r, T, i) { return !(r && r.only) || (r.only[T.id] || []).indexOf(i) >= 0; }
+  function probs(T, r) { var out = []; T.ideas.forEach(function (I, i) { if (!inRun(r, T, i)) return; I.probs.forEach(function (p, j) { out.push({ k: i + '-' + j, p: p, idea: I.name }); }); }); return out; }
   function wk(r, tid, k) { return r.id + '|' + tid + '|' + k; }
   // ---------- the board: one per problem; strokes kept as ['d', colour, x, y, x, y…] on a 2000-wide page ----------
   var INKC = ['#2b2b2b', '#d62828', '#1d4ed8'], PEN = { c: 0, er: false };
@@ -126,6 +127,7 @@
   // After Mum marks a term: passed, go up a term (unless the one above was already not passed); not passed, go down a term
   // (unless the one below was passed, or there is nothing below). The place is the first term she has not got yet.
   function step(r) {
+    if (r.redo) { var o = r.order || [], n = o.indexOf(r.cur) + 1; if (n < o.length) r.cur = o[n]; else r.place = 'redo'; return; }
     var res = r.res[r.cur], i = idx(r.cur);
     if (res.pass) {
       var nx = D.terms[i + 1];
@@ -153,19 +155,19 @@
     return '<div class="bl-in"><input id="bp-ans-' + esc(k) + '" value="' + esc((U.draft || {})[k] || '') + '" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your answer"><button class="btn" data-act="bp-chk" data-v="' + esc(k) + '">' + (auto ? 'Check' : 'Keep my answer') + '</button></div>' +
       '<p class="small muted" style="margin:0">' + (auto ? 'One try, so check your working first.' : 'Mum will mark this one.') + '</p>';
   }
-  function judge(T, m) {
-    var ps = probs(T), all = ps.every(function (q) { return m[q.k]; }), no = ps.filter(function (q) { return m[q.k] === 'x'; }).length, sl = ps.filter(function (q) { return m[q.k] === 's'; }).length;
+  function judge(T, m, r) {
+    var ps = probs(T, r), all = ps.every(function (q) { return m[q.k]; }), no = ps.filter(function (q) { return m[q.k] === 'x'; }).length, sl = ps.filter(function (q) { return m[q.k] === 's'; }).length;
     return { all: all, pass: no === 0 && sl <= 1, no: no, sl: sl };
   }
   // ---------- the score, the move up or down, and the topics to revise ----------
   // A term is scored as soon as every problem has a mark (the app's own, or Mum's for answers it can't mark).
   function score(r, tid) {
-    var T = term(tid), x = r.res[tid] || {}, m = x.m || {}, ps = probs(T), out = { n: ps.length, r: 0, s: 0, x: 0, rev: [] };
+    var T = term(tid), x = r.res[tid] || {}, m = x.m || {}, ps = probs(T, r), out = { n: ps.length, r: 0, s: 0, x: 0, rev: [] };
     ps.forEach(function (q) { var v = m[q.k]; if (v === 'r') out.r++; else if (v === 's' || v === 'x') { out[v]++; if (out.rev.indexOf(q.idea) < 0) out.rev.push(q.idea); } });
     return out;
   }
   function finishTerm(r) {
-    var T = term(r.cur), x = marks(r, T.id), j = judge(T, x.m); if (!j.all) return null;
+    var T = term(r.cur), x = marks(r, T.id), j = judge(T, x.m, r); if (!j.all) return null;
     x.marked = A().today(); x.pass = j.pass; r.hist = r.hist || []; r.hist.push(r.cur);
     var was = r.cur; step(r); if (r.place) r.done = A().today();
     return { was: was, pass: j.pass, sc: score(r, was) };
@@ -173,26 +175,112 @@
   function moveText(f, r) {
     var t = name(f.was) + ': ' + f.sc.r + ' of ' + f.sc.n + ' right. ';
     if (r.place) return t + resultText(r);
+    if (r.redo) return t + 'Next: ' + name(r.cur) + '.';
     return t + (f.pass ? 'Passed. Moving up to ' : 'Not yet. Moving down to ') + name(r.cur) + '.';
   }
   function scoreCard(r) {
     var ts = Object.keys(r.res).filter(function (t) { return r.res[t].marked; }).sort(function (p, q) { return idx(p) - idx(q); });
     if (!ts.length) return '';
-    var h = '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 6px">Scores</h3>', all = [];
+    var h = '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 6px">' + (r.redo ? 'Checked again: scores' : 'Scores') + '</h3>', all = [];
     ts.forEach(function (t) {
       var sc = score(r, t), ok = r.res[t].pass;
-      h += '<p style="margin:6px 0"><b>' + name(t) + ': ' + sc.r + ' of ' + sc.n + ' right</b>' + (sc.s ? ', ' + sc.s + ' small slip' + (sc.s > 1 ? 's' : '') : '') + ' <span class="bp-m on ' + (ok ? 'r' : 'x') + '" style="padding:2px 8px;font-size:14px">' + (ok ? '✓ Passed' : 'Not yet') + '</span></p>';
-      if (sc.rev.length) h += '<p class="small" style="margin:0 0 6px 12px">Topics to revise: ' + esc(sc.rev.join('; ')) + '</p>';
+      h += '<p style="margin:6px 0"><b>' + name(t) + ': ' + sc.r + ' of ' + sc.n + ' right</b>' + (sc.s ? ', ' + sc.s + ' small slip' + (sc.s > 1 ? 's' : '') : '') + (r.redo ? '' : ' <span class="bp-m on ' + (ok ? 'r' : 'x') + '" style="padding:2px 8px;font-size:14px">' + (ok ? '✓ Passed' : 'Not yet') + '</span>') + '</p>';
+      if (sc.rev.length && !r.place) h += '<p class="small" style="margin:0 0 6px 12px">Topics to look at: ' + esc(sc.rev.join('; ')) + '</p>';
       sc.rev.forEach(function (x) { if (all.indexOf(x) < 0) all.push(x); });
     });
-    if (r.place) h += '<p class="bp-wait" style="margin:10px 0 0"><b>' + esc(resultText(r)) + '</b>' + (all.length ? '<br><span class="small">Before you go on, revise: ' + esc(all.join('; ')) + '</span>' : '') + '</p>';
+    if (r.place) h += r.redo ? '' : '<p class="bp-wait" style="margin:10px 0 0"><b>' + esc(resultText(r)) + '</b></p>';
+    else if (r.redo) h += '<p class="small muted" style="margin:8px 0 0">Next: ' + name(r.cur) + '</p>';
     else h += '<p class="small muted" style="margin:8px 0 0">Next: ' + name(r.cur) + (idx(r.cur) > idx(ts[ts.length - 1]) ? ' (up a term)' : ' (down a term)') + '</p>';
+    return h + '</div>';
+  }
+  // ---------- what the check shows: topic by topic, from fixed rules (no AI) ----------
+  // For each topic in each marked term: Good = every problem right; More practice = only small slips;
+  // Teach carefully = a "not yet" in the term where she starts (or, when checking again, still not right);
+  // Not taught yet = a "not yet" in a term above where she starts (expected). Agreed with Mum, Dec 2026.
+  function advice(r) {
+    var out = [];
+    if (!r || r.place === 'stopped') return out;
+    Object.keys(r.res).filter(function (t) { return r.res[t].marked && term(t); }).sort(function (p, q) { return idx(p) - idx(q); }).forEach(function (tid) {
+      var T = term(tid), m = r.res[tid].m || {};
+      T.ideas.forEach(function (I, i) {
+        if (!inRun(r, T, i)) return;
+        var c = { r: 0, s: 0, x: 0 }; I.probs.forEach(function (p, j) { var v = m[i + '-' + j]; if (c[v] != null) c[v]++; });
+        var n = c.r + c.s + c.x; if (!n) return;
+        var cat = c.x ? (!r.redo && r.place && r.place !== 'done' && r.place !== 'redo' && idx(tid) > idx(r.place) ? 'later' : 'teach') : c.s ? 'practice' : 'good';
+        out.push({ tid: tid, i: i, name: I.name, cat: cat, c: c, n: n, les: I.les || [], su: I.su || [] });
+      });
+    });
+    return out;
+  }
+  function lastPlaced() { var R = rec(); for (var i = R.runs.length - 1; i >= 0; i--) { var x = R.runs[i]; if (!x.redo && x.place && x.place !== 'stopped') return x; } return null; }
+  // lesson codes such as "AR. Y5. T1. W2. L1" shown as "Year 5, Term 1: Week 2 Lesson 1, …"
+  function lesText(les) {
+    return les.map(function (c) { var m = /(IG|AR)?\.?\s*Y\s*(\d+)\.?\s*T\s*(\d+)\.?\s*(?:W\s*(\d+)\.?\s*)?L\s*(\w+)/.exec(c); return m ? (m[1] === 'IG' ? 'Geometry ' : '') + 'Y' + m[2] + ' T' + m[3] + (m[4] ? ' Wk ' + m[4] : '') + ' L' + m[5] : c; }).join(', ');
+  }
+  function suText(su) { return su.map(function (x) { return 'Strayer-Upton Book ' + x.b + ', p. ' + (x.p || []).join(', '); }).join('; '); }
+  // where she is now in her own lessons (the lesson open or the last one done), as a term id
+  function lessonTerm() {
+    var L = lrec(), codes = Object.keys(L.done || {}).filter(function (c) { return /^AR/.test(c); }), m, best = null;
+    if (L.pos && /^AR/.test(L.pos.code)) codes.push(L.pos.code);
+    codes.forEach(function (c) { m = /Y\s*(\d+)\.?\s*T\s*(\d+)/.exec(c); if (m) { var id = 'y' + m[1] + 't' + m[2]; if (idx(id) >= 0 && (!best || idx(id) > idx(best))) best = id; } });
+    if (L.pos && /^AR/.test(L.pos.code)) { m = /Y\s*(\d+)\.?\s*T\s*(\d+)/.exec(L.pos.code); if (m && idx('y' + m[1] + 't' + m[2]) >= 0) best = 'y' + m[1] + 't' + m[2]; }
+    return best;
+  }
+  function whereNext(rp, mum) {
+    var cur = lessonTerm(), pl = rp.place, h = '';
+    var pi = pl === 'done' ? D.terms.length : idx(pl), ci = cur ? idx(cur) : -1;
+    if (!cur) h = pl === 'done' ? 'Move ahead: she has passed every term to the end of Year 6.' : 'Start her lessons at ' + name(pl) + '.';
+    else if (pi > ci) h = 'Move ahead: ' + (pl === 'done' ? 'she has passed every term to the end of Year 6' : 'she can go on to ' + name(pl)) + '. (Her lessons are at ' + name(cur) + ' now.)';
+    else if (pi === ci) h = 'Stay: carry on in ' + name(cur) + ', where her lessons are now.';
+    else h = 'Go back to ' + name(pl) + '. (Her lessons are at ' + name(cur) + ' now.)';
+    var out = '<p class="bp-wait" style="margin:0 0 10px"><b>' + esc(h) + '</b></p>';
+    if (mum && pl !== 'done' && pl !== cur) {
+      var Dl = lessonsData(), m = /^y(\d+)t/.exec(pl);
+      if (Dl && m && +m[1] === +Dl.year) out += '<p style="margin:0 0 10px"><button class="btn small" data-act="bp-lmove" data-v="' + pl + '">Move her lessons to the start of ' + name(pl) + '</button> <span class="small muted">Her ticks are kept.</span></p>';
+      else if (m) out += '<p class="small" style="margin:0 0 10px">Year ' + m[1] + ' lessons are not in the app yet. Ask Claude to add them (the guide is on your Mac).</p>';
+    }
+    return out;
+  }
+  var CATS = [
+    ['good', 'Good', 'Every problem on this topic was right.'],
+    ['practice', 'More practice', 'Only small slips. A few short problems each day from the pages below, then go on.'],
+    ['teach', 'Teach carefully', 'A problem marked “not yet”. Go slowly through these lessons; the check-again button below re-checks them once the lessons are done.'],
+    ['later', 'Not taught yet', 'From a term above where she starts, so this is expected. Her lessons will teach it.']
+  ];
+  function adviceCard(r) {
+    if (!r.place || r.place === 'stopped') return '';
+    var ad = advice(r); if (!ad.length) return '';
+    var mum = isMum(), h = '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 8px">What the check shows</h3>';
+    if (!mum) {
+      var good = ad.filter(function (e) { return e.cat === 'good'; }), work = ad.filter(function (e) { return e.cat === 'teach' || e.cat === 'practice'; });
+      var nm = function (l) { var o = []; l.forEach(function (e) { if (o.indexOf(e.name) < 0) o.push(e.name); }); return esc(o.join('; ')); };
+      if (good.length) h += '<p style="margin:0 0 8px"><b>What you know well:</b> ' + nm(good) + '</p>';
+      if (work.length) h += '<p style="margin:0 0 8px"><b>What we’ll work on:</b> ' + nm(work) + '</p>';
+      return h + '</div>';
+    }
+    var rp = r.redo ? lastPlaced() : r;
+    if (rp) h += whereNext(rp, true);
+    if (r.redo) h += '<p class="small muted" style="margin:0 0 8px">These are the results of checking again (' + esc(r.id) + '). “Teach carefully” here means still not right.</p>';
+    CATS.forEach(function (C) {
+      var l = ad.filter(function (e) { return e.cat === C[0]; }); if (!l.length) return;
+      h += '<h4 class="bp-idea" style="margin:12px 0 2px">' + C[1] + '</h4><p class="small muted" style="margin:0 0 4px">' + C[2] + '</p>';
+      l.forEach(function (e) {
+        h += '<div class="bt-recrow" style="padding:6px 0"><b>' + esc(e.name) + '</b> <span class="small muted">' + name(e.tid) + ' · ' + e.c.r + ' of ' + e.n + ' right' + (e.c.s ? ', ' + e.c.s + ' slip' + (e.c.s > 1 ? 's' : '') : '') + '</span>';
+        if ((C[0] === 'teach' || C[0] === 'later') && e.les.length) h += '<small>Lessons: ' + esc(lesText(e.les)) + '</small>';
+        if ((C[0] === 'practice' || C[0] === 'teach') && e.su.length) h += '<small>Practice: ' + esc(suText(e.su)) + '</small>';
+        h += '</div>';
+      });
+    });
+    h += '<p class="small muted" style="margin:10px 0 0">Most topics have only one to three problems, so this is a rough guide. You can change any mark with “Undo the last move” below.</p>';
+    if (!active() && r === run() && ad.some(function (e) { return e.cat === 'teach' || e.cat === 'practice'; }))
+      h += '<p style="margin:10px 0 0"><button class="btn ghost small" data-act="bp-redo">Check these topics again</button> <span class="small muted">Only the “more practice” and “teach carefully” topics, with the same problems. Best once those lessons are done.</span></p>';
     return h + '</div>';
   }
   // ---------- views ----------
   function resultText(r) {
     if (r.place === 'done') return 'Every term up to the end of Year 6 is passed.';
     if (r.place === 'stopped') return 'Stopped before the end.';
+    if (r.place === 'redo') return 'Checked again.';
     return 'Start at ' + name(r.place) + '.';
   }
   function homeView() {
@@ -203,12 +291,13 @@
     if (a) {
       var ra = a.res[a.cur] || {};
       h += ra.ready && !ra.marked ? '<p class="bp-wait">Done! Mum will mark the answers the app could not mark, then you will see your score.</p>' : '';
-      h += '<button class="bt-continue" data-act="bp-go"><b>' + (ra.ready ? 'Look at my check' : 'Go to my check') + ': ' + name(a.cur) + '</b><span>' + probs(term(a.cur)).length + ' problems</span></button>';
+      h += '<button class="bt-continue" data-act="bp-go"><b>' + (ra.ready ? 'Look at my check' : 'Go to my check') + ': ' + name(a.cur) + (a.redo ? ' (checking again)' : '') + '</b><span>' + probs(term(a.cur), a).length + (probs(term(a.cur), a).length === 1 ? ' problem' : ' problems') + '</span></button>';
     } else if (r && r.place) {
       h += '<p class="small muted" style="margin:0">Checked ' + esc(r.done || '') + '</p>';
     } else { var f0 = rec().first || FIRST[U.who] || D.terms[0].id; h += '<button class="bt-continue" data-act="bp-start"><b>Start my check: ' + name(f0) + '</b><span>' + probs(term(f0)).length + ' problems</span></button>'; }
     h += '</div>';
-    if (r) h += scoreCard(r);
+    var shown = r && r.redo && !r.place ? lastPlaced() : r;   // while checking again, the last placement's results stay in view
+    if (shown) h += scoreCard(shown) + adviceCard(shown);
     var Dl = lessonsData();
     if (lkey()) h += Dl ? lessonsHome(Dl) : '<p class="muted">Opening the lessons…</p>';
     h += mumBox();
@@ -227,8 +316,8 @@
     if (R.runs.length) {
       h += '<p style="margin:12px 0 4px"><b>Past checks</b></p>';
       R.runs.slice().reverse().forEach(function (x) {
-        var line = Object.keys(x.res).filter(function (t) { return x.res[t].marked; }).sort(function (p, q) { return idx(p) - idx(q); }).map(function (t) { return name(t) + (x.res[t].pass ? ' ✓' : ' ✗'); }).join(' · ');
-        h += '<div class="bt-recrow"><b>' + esc(x.id) + '</b>' + (x.place ? ': ' + esc(resultText(x)) : ' (still going: ' + name(x.cur) + ')') + '<small>' + esc(line || 'Nothing marked yet') + '</small></div>';
+        var line = Object.keys(x.res).filter(function (t) { return x.res[t].marked; }).sort(function (p, q) { return idx(p) - idx(q); }).map(function (t) { var sx = score(x, t); return name(t) + (x.redo ? ' ' + sx.r + '/' + sx.n : x.res[t].pass ? ' ✓' : ' ✗'); }).join(' · ');
+        h += '<div class="bt-recrow"><b>' + esc(x.id) + (x.redo ? ' (checking again)' : '') + '</b>' + (x.place ? ': ' + esc(resultText(x)) : ' (still going: ' + name(x.cur) + ')') + '<small>' + esc(line || 'Nothing marked yet') + '</small></div>';
       });
     }
     return h + '<p style="margin:10px 0 0"><button class="btn ghost small" data-act="bp-lock">Lock the Mum part</button></p></details>';
@@ -236,10 +325,11 @@
   function checkView(mark) {
     var r = active(); if (!r) { U.view = 'home'; return homeView(); }
     var T = term(r.cur), x = marks(r, T.id), n = 0, h = '<div class="btns"><button class="btn ghost small" data-act="bp-home">‹ Back</button></div>';
-    h += '<h3 style="margin:6px 0 2px">' + (mark ? 'Marking: ' : 'Placement check: ') + name(T.id) + '</h3>';
+    h += '<h3 style="margin:6px 0 2px">' + (mark ? 'Marking: ' : r.redo ? 'Checking again: ' : 'Placement check: ') + name(T.id) + '</h3>';
     if (!mark) h += '<p class="small muted" style="margin:0 0 10px">Show all your working, on paper or on the board. Then type your answer in the box and tap Check. Take a photo of your paper when you finish each one.</p>';
     else h += '<p class="small muted" style="margin:0 0 10px">Mark each one. ✓ right, ½ a small slip (right idea, a small mistake), ✗ not yet. Where she typed a number, the app has marked it already: look at her working and change any mark you want (a ✗ may only be a small slip). You can talk her through a problem afterwards, but mark what she did on her own.' + (T.note ? ' ' + esc(T.note) : '') + '</p>';
     T.ideas.forEach(function (I, i) {
+      if (!inRun(r, T, i)) return;
       h += '<h4 class="bp-idea">' + esc(I.name) + '</h4>';
       I.probs.forEach(function (p, j) {
         n++; var k = i + '-' + j, w = wk(r, T.id, k), m = x.m[k];
@@ -258,7 +348,7 @@
       });
     });
     if (mark) {
-      var j = judge(T, x.m);
+      var j = judge(T, x.m, r);
       h += '<div class="bt-page"><p>' + (j.all ? (j.pass ? '<b>Passed.</b> ' : '<b>Not passed yet.</b> ') + (j.no ? j.no + ' not yet. ' : '') + (j.sl ? j.sl + ' small slip' + (j.sl > 1 ? 's' : '') + '.' : '') : 'Mark every problem to finish.') + '</p>' +
         '<button class="btn" data-act="bp-save"' + (j.all ? '' : ' disabled') + '>Save the marks and go on</button></div>';
     } else if (!x.ready) h += '<div class="bt-end"><button class="btn" data-act="bp-ready">I have finished. Call Mum</button></div>';
@@ -733,7 +823,7 @@
       case 'bp-clear': var o2 = inkOps(v); if (!inkVisible(o2).length) break; o2.push(['c']); inkPut(v, o2); A().toast('Cleared. ↶ Undo brings it back.'); refresh(); break;
       case 'bp-chk':
         if (!r) break; var xc = marks(r, r.cur); if (xc.ready) break; xc.ans = xc.ans || {}; if (xc.ans[v]) break;
-        var pc = probs(term(r.cur)).filter(function (q) { return q.k === v; })[0], ic = document.getElementById('bp-ans-' + v), vc = ic ? ic.value.trim() : '';
+        var pc = probs(term(r.cur), r).filter(function (q) { return q.k === v; })[0], ic = document.getElementById('bp-ans-' + v), vc = ic ? ic.value.trim() : '';
         if (!pc || !vc) break;
         var wc = autoAns(pc.p), ac = '';
         if (wc != null) {
@@ -748,9 +838,20 @@
         A().toast(fr0 ? moveText(fr0, r) : 'Well done. Now call Mum to mark the rest.'); U.view = 'home'; refresh(true); break;
       case 'bp-m': if (!r || !isMum()) break; var p = v.split(','), x = marks(r, r.cur); x.m[p[0]] = x.m[p[0]] === p[1] ? undefined : p[1]; if (!x.m[p[0]]) delete x.m[p[0]]; A().save(); refresh(); break;
       case 'bp-save':
-        if (!r || !isMum()) break; var T = term(r.cur), xm = marks(r, r.cur), j = judge(T, xm.m); if (!j.all) break;
+        if (!r || !isMum()) break; var T = term(r.cur), xm = marks(r, r.cur), j = judge(T, xm.m, r); if (!j.all) break;
         var fs = finishTerm(r); if (fs) A().toast(moveText(fs, r)); U.view = 'home';
         A().save(); refresh(true); break;
+      case 'bp-redo': // Mum: check again only the topics that need work, with the same problems
+        if (!isMum() || active()) break; var rl = run(), rp = rl && rl.place && rl.place !== 'stopped' ? rl : lastPlaced(); if (!rp) break;
+        var only = {}, order = [];
+        advice(rp).forEach(function (e) { if (e.cat !== 'teach' && e.cat !== 'practice') return; (only[e.tid] = only[e.tid] || []).push(e.i); if (order.indexOf(e.tid) < 0) order.push(e.tid); });
+        if (!order.length) break; order.sort(function (p, q) { return idx(p) - idx(q); });
+        var Rr = rec(); Rr.runs.push({ id: A().today() + (Rr.runs.some(function (x) { return x.id.indexOf(A().today()) === 0; }) ? ' (' + (Rr.runs.length + 1) + ')' : ''), redo: 1, of: rp.of || rp.id, only: only, order: order, start: order[0], cur: order[0], res: {} });
+        A().save(); A().toast('Check again started: ' + order.map(name).join(', ')); refresh(true); break;
+      case 'bp-lmove': // Mum: move her place in the lessons to the start of the term the check found; ticks stay as they are
+        if (!isMum()) break; var Dm = lessonsData(), lm = /^y(\d+)t(\d+)$/.exec(v || ''); if (!Dm || !lm || +lm[1] !== +Dm.year) break;
+        var Tm = Dm.terms.filter(function (T) { return +T.term === +lm[2]; })[0], Lm = Tm && Tm.weeks[0] && Tm.weeks[0].lessons[0]; if (!Lm) break;
+        lrec().pos = { code: Lm.code, ci: 0 }; A().save(); A().toast('Her lessons now start at ' + name(v) + '. Her ticks are kept.'); refresh(); break;
       case 'bp-unmove': // Mum takes back the last move, so she can change that term's marks and save again
         if (!isMum()) break; var ru = run(); if (!ru || !ru.hist || !ru.hist.length || ru.place === 'stopped') break;
         if (U.sure !== 'unmove') { U.sure = 'unmove'; refresh(); setTimeout(function () { if (U.sure === 'unmove') { U.sure = ''; refresh(); } }, 4000); break; }
