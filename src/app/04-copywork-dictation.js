@@ -548,9 +548,14 @@
           'small" data-act="cwmode" data-v="care">🔁 Tap a word to take more care with</button></div>' +
           (dr.best || dr.care
             ? '<p class="small" style="margin:6px 0 0">' +
-              (dr.best ? '⭐ Best: <b>' + esc(dr.best) + '</b>' : '') +
+              (dr.best
+                ? '⭐ Best: <b>' + esc(dr.best) + '</b> <button class="btn ghost small" data-act="cwunmark" data-v="best" aria-label="Take off the best mark">✕</button>'
+                : '') +
               (dr.best && dr.care ? ' · ' : '') +
-              (dr.care ? '🔁 More care next time: <b>' + esc(dr.care) + '</b>' : '') +
+              (dr.care
+                ? '🔁 More care next time: <b>' + esc(dr.care) + '</b> <button class="btn ghost small" data-act="cwunmark" data-v="care" aria-label="Take off the more care mark">✕</button>'
+                : '') +
+              '<br><span class="muted">Tapped the wrong word? Tap ✕, or choose again.</span>' +
               '</p>'
             : '') +
           '<textarea id="cwnote" rows="2" style="width:100%;margin-top:8px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)" placeholder="What I did well, and what I will do better (you can use the 🎤 on the keyboard)">' +
@@ -624,7 +629,25 @@
                     (e.best ? '⭐ ' + esc(e.best) : '') +
                     (e.best && e.care ? ' · ' : '') +
                     (e.care ? '🔁 ' + esc(e.care) : '') +
-                    '</p>'
+                    '</p><div class="btns" style="margin-top:4px">' +
+                    [
+                      ['swap', e.best && e.care ? 'Swap ⭐ and 🔁' : e.care ? '🔁 was really my best ⭐' : '⭐ really needs more care 🔁'],
+                      ['best', e.best ? 'Take off ⭐' : ''],
+                      ['care', e.care ? 'Take off 🔁' : '']
+                    ]
+                      .filter(function (f) {
+                        return f[1];
+                      })
+                      .map(function (f) {
+                        var fv = who + ':' + k + ':' + f[0];
+                        return (
+                          '<button class="btn ghost small" data-act="cwfix" data-v="' + fv + '">' +
+                          (ui.cwFix === fv ? 'Tap again to change' : f[1]) +
+                          '</button>'
+                        );
+                      })
+                      .join('') +
+                    '</div>'
                   : '') +
                 (e.note ? '<p class="small" style="margin:4px 0 0;font-style:italic">' + esc(e.note) + '</p>' : '') +
                 (e.ph ? cwPhoto(who, k, e.ph) : '') +
@@ -1094,9 +1117,45 @@
         break;
       case 'cwword':
         if (ui.cwMode && ui.cwDraft) {
-          ui.cwDraft[ui.cwMode] = v;
+          // Tapping the word that already has this mark takes it off; one word can't be both best and needing care.
+          var cwOther = ui.cwMode === 'best' ? 'care' : 'best',
+            cwSame = function (x) {
+              return x && x.replace(/[’']/g, "'").toLowerCase() === v.replace(/[’']/g, "'").toLowerCase();
+            };
+          if (cwSame(ui.cwDraft[ui.cwMode])) ui.cwDraft[ui.cwMode] = null;
+          else {
+            ui.cwDraft[ui.cwMode] = v;
+            if (cwSame(ui.cwDraft[cwOther])) ui.cwDraft[cwOther] = null;
+          }
           ui.cwMode = null;
         } else ui.cwFocus = v;
+        refreshSheet();
+        break;
+      case 'cwunmark': // take a mark off before saving
+        if (ui.cwDraft) ui.cwDraft[v] = null;
+        refreshSheet();
+        break;
+      case 'cwfix': // change the marks on copywork already saved: who:entry:what
+        a = v.split(':');
+        z = cwState(a[0]);
+        var fe = z.log[a[1]];
+        if (!fe) break;
+        if (ui.cwFix !== v) {
+          ui.cwFix = v;
+          refreshSheet();
+          break;
+        }
+        ui.cwFix = null;
+        if (a[2] === 'best') delete fe.best;
+        else if (a[2] === 'care') delete fe.care;
+        else if (a[2] === 'swap') {
+          var fb = fe.best;
+          if (fe.care) fe.best = fe.care;
+          else delete fe.best;
+          if (fb) fe.care = fb;
+          else delete fe.care;
+        }
+        save();
         refreshSheet();
         break;
       case 'cwfocusoff':

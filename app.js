@@ -113,10 +113,115 @@
     S.mig3 = 1;
   }
   function save() {
+    var json = JSON.stringify(S);
+    undoNote(json);
     try {
-      localStorage.setItem(KEY, JSON.stringify(S));
+      localStorage.setItem(KEY, json);
     } catch (e) {}
     if (window.SDsync) window.SDsync.changed();
+  }
+
+  // ---------- Undo: any tap that changes the saved progress can be taken back ----------
+  // A tap (or a typed answer) that changes the progress shows "↶ Undo" at the bottom for 10 seconds. Undo puts back
+  // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
+  // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
+  var UNDO_QUIET = {
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1,
+    // placement check (btp.js): its own undo and "change a mark"
+    'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1,
+    'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
+    'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1
+  };
+  var undo = { at: 0, act: '', snap: null, pre: null, post: null, bar: null, timer: null, busy: false };
+  function undoArm(e) {
+    var t = e.target;
+    if (undo.busy || !t || !t.closest || t.closest('.undo-bar')) return;
+    var el = t.closest('[data-act]'),
+      act = el ? el.getAttribute('data-act') : '';
+    if (UNDO_QUIET[act] || t.closest('[data-noundo]')) {
+      undo.at = 0;
+      return;
+    }
+    undo.at = Date.now();
+    undo.act = act;
+    // the progress as it is just before this tap (it may hold things not saved yet, so not the stored copy)
+    try {
+      undo.snap = JSON.stringify(S);
+    } catch (er) {
+      undo.at = 0;
+    }
+  }
+  document.addEventListener('click', undoArm, true);
+  document.addEventListener('change', undoArm, true);
+  function undoNote(json) {
+    if (undo.busy) return;
+    if (undo.at && Date.now() - undo.at < 4000) {
+      undo.at = 0;
+      var prev = undo.snap;
+      undo.snap = null;
+      if (prev && prev !== json) {
+        undo.pre = prev;
+        undo.post = json;
+        undoShow();
+      }
+    } else if (undo.bar) undo.post = json; // a later save from the same tap (a photo finishing, say)
+  }
+  function undoShow() {
+    if (!undo.bar) {
+      undo.bar = document.createElement('button');
+      undo.bar.className = 'undo-bar';
+      undo.bar.type = 'button';
+      undo.bar.textContent = '↶ Undo';
+      undo.bar.setAttribute('aria-label', 'Undo the last tap');
+      undo.bar.addEventListener('click', undoDo);
+      document.body.appendChild(undo.bar);
+    }
+    clearTimeout(undo.timer);
+    undo.timer = setTimeout(undoHide, 10000);
+  }
+  function undoHide() {
+    clearTimeout(undo.timer);
+    if (undo.bar) undo.bar.remove();
+    undo.bar = null;
+    undo.pre = undo.post = null;
+  }
+  // Put back, inside cur, every part that changed from a (before the tap) to b (after it).
+  function undoRevert(cur, a, b) {
+    var keys = {};
+    Object.keys(a).forEach(function (k) {
+      keys[k] = 1;
+    });
+    Object.keys(b).forEach(function (k) {
+      keys[k] = 1;
+    });
+    Object.keys(keys).forEach(function (k) {
+      var x = a[k],
+        y = b[k];
+      if (JSON.stringify(x) === JSON.stringify(y)) return;
+      var c = cur[k];
+      if (
+        x && y && c && typeof x === 'object' && typeof y === 'object' && typeof c === 'object' &&
+        Array.isArray(x) === Array.isArray(y) && Array.isArray(c) === Array.isArray(x) &&
+        (!Array.isArray(x) || (x.length === y.length && c.length === y.length))
+      )
+        undoRevert(c, x, y);
+      else if (x === undefined) delete cur[k];
+      else cur[k] = JSON.parse(JSON.stringify(x));
+    });
+  }
+  function undoDo(e) {
+    if (e) e.stopPropagation();
+    if (!undo.pre || !undo.post) return undoHide();
+    try {
+      undoRevert(S, JSON.parse(undo.pre), JSON.parse(undo.post));
+    } catch (er) {}
+    undoHide();
+    undo.busy = true;
+    save();
+    undo.busy = false;
+    render();
+    if (ui.sheet && ui.sheet !== 'pin') refreshSheet();
+    toast('Undone');
   }
 
   var ui = {
@@ -3828,9 +3933,14 @@
           'small" data-act="cwmode" data-v="care">🔁 Tap a word to take more care with</button></div>' +
           (dr.best || dr.care
             ? '<p class="small" style="margin:6px 0 0">' +
-              (dr.best ? '⭐ Best: <b>' + esc(dr.best) + '</b>' : '') +
+              (dr.best
+                ? '⭐ Best: <b>' + esc(dr.best) + '</b> <button class="btn ghost small" data-act="cwunmark" data-v="best" aria-label="Take off the best mark">✕</button>'
+                : '') +
               (dr.best && dr.care ? ' · ' : '') +
-              (dr.care ? '🔁 More care next time: <b>' + esc(dr.care) + '</b>' : '') +
+              (dr.care
+                ? '🔁 More care next time: <b>' + esc(dr.care) + '</b> <button class="btn ghost small" data-act="cwunmark" data-v="care" aria-label="Take off the more care mark">✕</button>'
+                : '') +
+              '<br><span class="muted">Tapped the wrong word? Tap ✕, or choose again.</span>' +
               '</p>'
             : '') +
           '<textarea id="cwnote" rows="2" style="width:100%;margin-top:8px;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line)" placeholder="What I did well, and what I will do better (you can use the 🎤 on the keyboard)">' +
@@ -3904,7 +4014,25 @@
                     (e.best ? '⭐ ' + esc(e.best) : '') +
                     (e.best && e.care ? ' · ' : '') +
                     (e.care ? '🔁 ' + esc(e.care) : '') +
-                    '</p>'
+                    '</p><div class="btns" style="margin-top:4px">' +
+                    [
+                      ['swap', e.best && e.care ? 'Swap ⭐ and 🔁' : e.care ? '🔁 was really my best ⭐' : '⭐ really needs more care 🔁'],
+                      ['best', e.best ? 'Take off ⭐' : ''],
+                      ['care', e.care ? 'Take off 🔁' : '']
+                    ]
+                      .filter(function (f) {
+                        return f[1];
+                      })
+                      .map(function (f) {
+                        var fv = who + ':' + k + ':' + f[0];
+                        return (
+                          '<button class="btn ghost small" data-act="cwfix" data-v="' + fv + '">' +
+                          (ui.cwFix === fv ? 'Tap again to change' : f[1]) +
+                          '</button>'
+                        );
+                      })
+                      .join('') +
+                    '</div>'
                   : '') +
                 (e.note ? '<p class="small" style="margin:4px 0 0;font-style:italic">' + esc(e.note) + '</p>' : '') +
                 (e.ph ? cwPhoto(who, k, e.ph) : '') +
@@ -4374,9 +4502,45 @@
         break;
       case 'cwword':
         if (ui.cwMode && ui.cwDraft) {
-          ui.cwDraft[ui.cwMode] = v;
+          // Tapping the word that already has this mark takes it off; one word can't be both best and needing care.
+          var cwOther = ui.cwMode === 'best' ? 'care' : 'best',
+            cwSame = function (x) {
+              return x && x.replace(/[’']/g, "'").toLowerCase() === v.replace(/[’']/g, "'").toLowerCase();
+            };
+          if (cwSame(ui.cwDraft[ui.cwMode])) ui.cwDraft[ui.cwMode] = null;
+          else {
+            ui.cwDraft[ui.cwMode] = v;
+            if (cwSame(ui.cwDraft[cwOther])) ui.cwDraft[cwOther] = null;
+          }
           ui.cwMode = null;
         } else ui.cwFocus = v;
+        refreshSheet();
+        break;
+      case 'cwunmark': // take a mark off before saving
+        if (ui.cwDraft) ui.cwDraft[v] = null;
+        refreshSheet();
+        break;
+      case 'cwfix': // change the marks on copywork already saved: who:entry:what
+        a = v.split(':');
+        z = cwState(a[0]);
+        var fe = z.log[a[1]];
+        if (!fe) break;
+        if (ui.cwFix !== v) {
+          ui.cwFix = v;
+          refreshSheet();
+          break;
+        }
+        ui.cwFix = null;
+        if (a[2] === 'best') delete fe.best;
+        else if (a[2] === 'care') delete fe.care;
+        else if (a[2] === 'swap') {
+          var fb = fe.best;
+          if (fe.care) fe.best = fe.care;
+          else delete fe.best;
+          if (fb) fe.care = fb;
+          else delete fe.care;
+        }
+        save();
         refreshSheet();
         break;
       case 'cwfocusoff':

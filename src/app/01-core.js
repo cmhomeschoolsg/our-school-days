@@ -113,10 +113,115 @@
     S.mig3 = 1;
   }
   function save() {
+    var json = JSON.stringify(S);
+    undoNote(json);
     try {
-      localStorage.setItem(KEY, JSON.stringify(S));
+      localStorage.setItem(KEY, json);
     } catch (e) {}
     if (window.SDsync) window.SDsync.changed();
+  }
+
+  // ---------- Undo: any tap that changes the saved progress can be taken back ----------
+  // A tap (or a typed answer) that changes the progress shows "↶ Undo" at the bottom for 10 seconds. Undo puts back
+  // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
+  // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
+  var UNDO_QUIET = {
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1,
+    // placement check (btp.js): its own undo and "change a mark"
+    'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1,
+    'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
+    'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1
+  };
+  var undo = { at: 0, act: '', snap: null, pre: null, post: null, bar: null, timer: null, busy: false };
+  function undoArm(e) {
+    var t = e.target;
+    if (undo.busy || !t || !t.closest || t.closest('.undo-bar')) return;
+    var el = t.closest('[data-act]'),
+      act = el ? el.getAttribute('data-act') : '';
+    if (UNDO_QUIET[act] || t.closest('[data-noundo]')) {
+      undo.at = 0;
+      return;
+    }
+    undo.at = Date.now();
+    undo.act = act;
+    // the progress as it is just before this tap (it may hold things not saved yet, so not the stored copy)
+    try {
+      undo.snap = JSON.stringify(S);
+    } catch (er) {
+      undo.at = 0;
+    }
+  }
+  document.addEventListener('click', undoArm, true);
+  document.addEventListener('change', undoArm, true);
+  function undoNote(json) {
+    if (undo.busy) return;
+    if (undo.at && Date.now() - undo.at < 4000) {
+      undo.at = 0;
+      var prev = undo.snap;
+      undo.snap = null;
+      if (prev && prev !== json) {
+        undo.pre = prev;
+        undo.post = json;
+        undoShow();
+      }
+    } else if (undo.bar) undo.post = json; // a later save from the same tap (a photo finishing, say)
+  }
+  function undoShow() {
+    if (!undo.bar) {
+      undo.bar = document.createElement('button');
+      undo.bar.className = 'undo-bar';
+      undo.bar.type = 'button';
+      undo.bar.textContent = '↶ Undo';
+      undo.bar.setAttribute('aria-label', 'Undo the last tap');
+      undo.bar.addEventListener('click', undoDo);
+      document.body.appendChild(undo.bar);
+    }
+    clearTimeout(undo.timer);
+    undo.timer = setTimeout(undoHide, 10000);
+  }
+  function undoHide() {
+    clearTimeout(undo.timer);
+    if (undo.bar) undo.bar.remove();
+    undo.bar = null;
+    undo.pre = undo.post = null;
+  }
+  // Put back, inside cur, every part that changed from a (before the tap) to b (after it).
+  function undoRevert(cur, a, b) {
+    var keys = {};
+    Object.keys(a).forEach(function (k) {
+      keys[k] = 1;
+    });
+    Object.keys(b).forEach(function (k) {
+      keys[k] = 1;
+    });
+    Object.keys(keys).forEach(function (k) {
+      var x = a[k],
+        y = b[k];
+      if (JSON.stringify(x) === JSON.stringify(y)) return;
+      var c = cur[k];
+      if (
+        x && y && c && typeof x === 'object' && typeof y === 'object' && typeof c === 'object' &&
+        Array.isArray(x) === Array.isArray(y) && Array.isArray(c) === Array.isArray(x) &&
+        (!Array.isArray(x) || (x.length === y.length && c.length === y.length))
+      )
+        undoRevert(c, x, y);
+      else if (x === undefined) delete cur[k];
+      else cur[k] = JSON.parse(JSON.stringify(x));
+    });
+  }
+  function undoDo(e) {
+    if (e) e.stopPropagation();
+    if (!undo.pre || !undo.post) return undoHide();
+    try {
+      undoRevert(S, JSON.parse(undo.pre), JSON.parse(undo.post));
+    } catch (er) {}
+    undoHide();
+    undo.busy = true;
+    save();
+    undo.busy = false;
+    render();
+    if (ui.sheet && ui.sheet !== 'pin') refreshSheet();
+    toast('Undone');
   }
 
   var ui = {

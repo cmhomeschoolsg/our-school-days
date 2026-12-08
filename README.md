@@ -26,7 +26,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 
 | Part | What it does |
 |---|---|
-| 01-core | saved state, the school calendar, the girls' daily and weekly lists |
+| 01-core | saved state, Undo after each tap, the school calendar, the girls' daily and weekly lists |
 | 02-sheets | the page that opens when a job is tapped |
 | 03-bible-smyth | Bible readings, Smyth's references, place markers |
 | 04-copywork-dictation | copywork and prepared dictation |

@@ -384,6 +384,7 @@ textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .weekgrid td.y{color:var(--who);font-weight:900}
 .empty{padding:18px;text-align:center;color:var(--muted)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:40}
+.undo-bar{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;font:inherit;font-weight:800;font-size:17px;padding:12px 20px;min-height:48px;border-radius:24px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
 .emily-mode .lbl b{font-size:20px}
 .emily-mode .check{width:48px;height:48px}
 :focus-visible{outline:3px solid var(--who);outline-offset:2px}
@@ -442,7 +443,7 @@ textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 .wk-table{border-collapse:collapse;width:100%;font-size:15px;margin-top:4px}.wk-table th,.wk-table td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}.wk-table td+td,.wk-table th+th{text-align:right;white-space:nowrap}
 .wk-piece audio{width:100%;margin-top:6px}.print-only{display:none}.ex-done{opacity:.85}
 @media print{
-  body.printing #app,body.printing .scrim>.sheet>.sheet-head,body.printing .no-print,body.printing footer,body.printing .toast{display:none!important}
+  body.printing #app,body.printing .scrim>.sheet>.sheet-head,body.printing .no-print,body.printing footer,body.printing .toast,body.printing .undo-bar{display:none!important}
   body.printing .print-only{display:block}
   body.printing .scrim{position:static;background:none;display:block}
   body.printing .sheet{max-height:none;max-width:none;width:auto;border-radius:0;overflow:visible;display:block;background:#fff}
