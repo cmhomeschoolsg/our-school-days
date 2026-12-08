@@ -190,6 +190,8 @@
         return pickSheet(arg.pick, arg.list);
       case 'settings':
         return settingsSheet();
+      case 'ltmins':
+        return ltMinsSheet(parts[1]);
       case 'work':
         return workSheet();
       case 'report':

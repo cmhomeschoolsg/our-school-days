@@ -1054,6 +1054,9 @@
           render();
         })();
         break;
+      case 'ltquiet':
+        ltQuiet(v);
+        break;
       case 'tday':
         (function () {
           var d = cur();

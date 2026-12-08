@@ -902,6 +902,7 @@
     html += '</main><footer class="brand">' + esc(C.meta.brand) + '</footer>';
     app.innerHTML = html;
     if (ui.timer) tick();
+    ltAfterRender();
     if (ui.sheet && !document.querySelector('.scrim')) openSheet(ui.sheet, ui.sheetArg, true);
   }
 
@@ -1963,6 +1964,8 @@
         );
       order.forEach(function (r) {
         var tags = [];
+        var ltN = ltMins(r.it);
+        if (ltN && !r.done) tags.push(ltN + ' min');
         if (r.it.opt) tags.push('optional');
         if (r.mom) tags.push('with Mum');
         if (r.cnt) tags.push(r.cnt);
@@ -1986,12 +1989,15 @@
           '</span>' +
           '<button class="lbl" ' +
           planAct(r) +
+          (!r.pick && !r.done && r.it.open ? ltAttr(r.it) : '') +
           '><b>' +
           esc(r.label) +
           ' <span class="open-hint" aria-hidden="true">›</span></b>' +
           (r.sub ? '<span class="peek">' + esc(r.sub) + '</span>' : '') +
           (tags.length ? '<span class="meta">' + esc(tags.join(' · ')) + '</span>' : '') +
-          '</button></div>';
+          '</button>' +
+          (!r.pick && !r.done ? ltRowBtn(r.it) : '') +
+          '</div>';
       });
       html += '</div>';
     });
@@ -2174,6 +2180,8 @@
     );
   }
   function timerPart(it) {
+    var lb = ltBtnFor(it);
+    if (lb) return lb;
     return it.mins
       ? '<button class="timer" data-act="timer" data-id="' +
           it.id +
@@ -2287,10 +2295,11 @@
       : readonly
         ? ''
         : slipHTML(slipFlag(li.id, w, true), true);
+    var ltP = !readonly && !on && li.open ? ltLoopParent(Lp) : null;
     var act = readonly
       ? 'disabled'
       : li.open
-        ? 'data-act="sheet" data-v="' + li.open + '"'
+        ? 'data-act="sheet" data-v="' + li.open + '"' + (ltP ? ltAttr(ltP, li) : '')
         : 'data-act="loopdone" data-v="' + li.id + '"';
     return (
       '<div class="row' +

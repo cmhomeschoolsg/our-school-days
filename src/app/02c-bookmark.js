@@ -5,7 +5,7 @@
   // bookmark is in another chapter, lesson or poem, "Go there" opens it. Mum asked for no Undo on bookmarks: a second
   // tap takes one away, so bookmark taps never show ↶ Undo.
   // The Bible and Mum's own books keep their own place markers (📍), which already do this.
-  var BM_NOT = { settings: 1, pin: 1, pick: 1, dayed: 1, loop: 1, work: 1, report: 1, ms: 1, bible: 1, ub: 1, cwpick: 1, links: 1, exam: 1 };
+  var BM_NOT = { settings: 1, pin: 1, pick: 1, dayed: 1, loop: 1, work: 1, report: 1, ms: 1, bible: 1, ub: 1, cwpick: 1, links: 1, exam: 1, ltmins: 1 };
   var BM_SEL = 'p, li, h3, h4, blockquote, figure, .poem, .vs, .sp, .bp-q, td, .bm-blk';
   var BM_SKIP = 'button, .btns, .nav, summary, .bm-strip, .bm-hint, .kicker, input, textarea, select, .undo-bar, [data-nobm]';
   function bmOk(name) {
