@@ -6,10 +6,15 @@
     sayStop();
     var say = sayFor(name, r);
     var scrim = document.querySelector('.scrim');
-    var keepScroll = 0;
+    var keepScroll = 0,
+      keep = {};
     if (scrim) {
       var sb = scrim.querySelector('.sheet-body');
       keepScroll = sb ? sb.scrollTop : 0;
+      // parts of a page that scroll by themselves (the maths page's two halves) stay where they were
+      scrim.querySelectorAll('[data-keep]').forEach(function (el) {
+        keep[el.getAttribute('data-keep')] = [el.scrollTop, el.scrollLeft];
+      });
       scrim.remove();
     }
     scrim = document.createElement('div');
@@ -34,7 +39,26 @@
       '</div></div>';
     document.body.appendChild(scrim);
     var body = scrim.querySelector('.sheet-body');
-    if (rerender) body.scrollTop = keepScroll;
+    if (rerender) {
+      body.scrollTop = keepScroll;
+      body.querySelectorAll('[data-keep]').forEach(function (el) {
+        var k = keep[el.getAttribute('data-keep')];
+        if (!k) return;
+        el.scrollTop = k[0];
+        el.scrollLeft = k[1];
+        // a page picture may still be opening, so the half is shorter for a moment: try again once it has grown,
+        // unless she has scrolled herself in the meantime
+        var got = el.scrollTop;
+        [80, 300, 800].forEach(function (ms) {
+          setTimeout(function () {
+            if (el.scrollTop === got && got < k[0]) {
+              el.scrollTop = k[0];
+              got = el.scrollTop;
+            }
+          }, ms);
+        });
+      });
+    }
     ui.bmkJump = !rerender && name === 'bible';
     fillRefs(body);
     if (ui.bmkJump)

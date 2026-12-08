@@ -128,7 +128,7 @@
   var UNDO_QUIET = {
     tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1, 'say-all': 1,
     // placement check (btp.js): its own undo and "change a mark"
-    'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1,
+    'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1, 'bp-fing': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
     'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1, 'bp-rev': 1, 'bp-revsel': 1
   };
@@ -2383,10 +2383,15 @@
     sayStop();
     var say = sayFor(name, r);
     var scrim = document.querySelector('.scrim');
-    var keepScroll = 0;
+    var keepScroll = 0,
+      keep = {};
     if (scrim) {
       var sb = scrim.querySelector('.sheet-body');
       keepScroll = sb ? sb.scrollTop : 0;
+      // parts of a page that scroll by themselves (the maths page's two halves) stay where they were
+      scrim.querySelectorAll('[data-keep]').forEach(function (el) {
+        keep[el.getAttribute('data-keep')] = [el.scrollTop, el.scrollLeft];
+      });
       scrim.remove();
     }
     scrim = document.createElement('div');
@@ -2411,7 +2416,26 @@
       '</div></div>';
     document.body.appendChild(scrim);
     var body = scrim.querySelector('.sheet-body');
-    if (rerender) body.scrollTop = keepScroll;
+    if (rerender) {
+      body.scrollTop = keepScroll;
+      body.querySelectorAll('[data-keep]').forEach(function (el) {
+        var k = keep[el.getAttribute('data-keep')];
+        if (!k) return;
+        el.scrollTop = k[0];
+        el.scrollLeft = k[1];
+        // a page picture may still be opening, so the half is shorter for a moment: try again once it has grown,
+        // unless she has scrolled herself in the meantime
+        var got = el.scrollTop;
+        [80, 300, 800].forEach(function (ms) {
+          setTimeout(function () {
+            if (el.scrollTop === got && got < k[0]) {
+              el.scrollTop = k[0];
+              got = el.scrollTop;
+            }
+          }, ms);
+        });
+      });
+    }
     ui.bmkJump = !rerender && name === 'bible';
     fillRefs(body);
     if (ui.bmkJump)
@@ -7523,6 +7547,10 @@
       var a = document.activeElement;
       var typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
       if (typing) return;
+      if (window.SDdrawing) {
+        window.SDredrawWanted = 1; // she is writing on a board: wait until the pen lifts
+        return;
+      }
       render();
       if (ui.sheet && ui.sheet !== 'pin') refreshSheet();
     },

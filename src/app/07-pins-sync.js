@@ -153,6 +153,10 @@
       var a = document.activeElement;
       var typing = a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT');
       if (typing) return;
+      if (window.SDdrawing) {
+        window.SDredrawWanted = 1; // she is writing on a board: wait until the pen lifts
+        return;
+      }
       render();
       if (ui.sheet && ui.sheet !== 'pin') refreshSheet();
     },

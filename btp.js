@@ -86,9 +86,19 @@
     if (ro) return has ? '<div class="bp-board ro"><canvas data-bpk="' + esc(k) + '" data-ro="1"></canvas></div>' : '';
     if (!U.open[k]) return '<button class="btn ghost small" data-act="bp-board" data-v="' + esc(k) + '">✏️ ' + (has ? 'Open my board' : 'Work it on the board') + '</button>';
     return '<div class="bp-tools"><button class="bt-pen' + (!PEN.er && PEN.c === 0 ? ' on' : '') + '" style="--pc:#2b2b2b" data-act="bp-pen" data-v="0" aria-label="Pencil"></button><button class="bt-pen' + (!PEN.er && PEN.c === 1 ? ' on' : '') + '" style="--pc:#d62828" data-act="bp-pen" data-v="1" aria-label="Red"></button><button class="bt-pen' + (!PEN.er && PEN.c === 2 ? ' on' : '') + '" style="--pc:#1d4ed8" data-act="bp-pen" data-v="2" aria-label="Blue"></button>' +
+      '<button class="bt-inkb bp-fing' + (finger(bg) ? ' on' : '') + '" data-act="bp-fing" data-v="' + (bg ? 's' : 'b') + '">' + (finger(bg) ? '✍️ Finger writes' : '✋ Finger scrolls') + '</button>' +
       '<button class="bt-inkb' + (PEN.er ? ' on' : '') + '" data-act="bp-pen" data-v="er">Rubber</button><button class="bt-inkb" data-act="bp-undo" data-v="' + esc(k) + '">↶ Undo</button><button class="bt-inkb" data-act="bp-clear" data-v="' + esc(k) + '">Clear</button><button class="bt-inkb" data-act="bp-board" data-v="' + esc(k) + '">Close the board</button></div>' +
-      '<div class="bp-board"' + st + '><canvas data-bpk="' + esc(k) + '"' + da + '></canvas></div>';
+      '<div class="bp-board"' + st + '><canvas data-bpk="' + esc(k) + '"' + da + (bg ? ' data-bg="1"' : '') + ' style="aspect-ratio:' + (1 / (ar || 0.6)) + '"></canvas></div>';
   }
+  // 8 Dec 2026 (Mum: scrolling the sheet drew on it). On a printable sheet a finger scrolls; only the Apple Pencil (or
+  // a mouse) writes, unless she taps "✋ Finger scrolls" to make the finger write. On the blank board a finger writes, as
+  // before. Her choice is kept on this tablet for each kind.
+  var FING = null;
+  function finger(bg) {
+    if (!FING) { try { FING = JSON.parse(localStorage.getItem('bpfinger') || 'null'); } catch (e) {} FING = FING || { s: 0, b: 1 }; }
+    return !!FING[bg ? 's' : 'b'];
+  }
+  function fingerSet(kind) { finger(); FING[kind] = FING[kind] ? 0 : 1; try { localStorage.setItem('bpfinger', JSON.stringify(FING)); } catch (e) {} }
   function initBoards() {
     document.querySelectorAll('canvas[data-bpk]').forEach(function (cv) {
       if (cv._on) return; cv._on = 1;
@@ -97,19 +107,23 @@
       var size = function () { var d = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * d); if (!w) return; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * ar); } inkDraw(cv, inkOps(k)); };
       size(); if (window.ResizeObserver) new ResizeObserver(size).observe(cv);
       if (ro) return;
-      var cur = null, pen = false;
+      var cur = null, pen = false, bgc = !!cv.getAttribute('data-bg');
+      // a finger that doesn't write leaves the page free to scroll
+      cv.style.touchAction = finger(bgc) ? 'none' : 'pan-x pan-y pinch-zoom';
       var pos = function (e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 2000 / r.width), Math.round((e.clientY - r.top) * 2000 / r.width)]; };
       cv.addEventListener('pointerdown', function (e) {
-        if (e.pointerType === 'pen') pen = true; if (pen && e.pointerType === 'touch') return;
-        var p = pos(e); cur = ['d', PEN.er ? -1 : PEN.c, p[0], p[1]]; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+        if (e.pointerType === 'pen') pen = true; if (e.pointerType === 'touch' && (pen || !finger(bgc))) return;
+        window.SDdrawing = 1; var p = pos(e); cur = ['d', PEN.er ? -1 : PEN.c, p[0], p[1]]; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
         inkLine(cv.getContext('2d'), cv.width, cur, 2); e.preventDefault();
       });
       cv.addEventListener('pointermove', function (e) {
         if (!cur) return; var p = pos(e), n = cur.length; if (Math.abs(p[0] - cur[n - 2]) + Math.abs(p[1] - cur[n - 1]) < 4) return;
         cur.push(p[0], p[1]); if (cur[1] < 0) inkDraw(cv, inkOps(k).concat([cur])); else inkLine(cv.getContext('2d'), cv.width, cur, cur.length - 4); e.preventDefault();
       });
-      var up = function () { if (!cur) return; var ops = inkOps(k); ops.push(cur); cur = null; inkPut(k, ops); inkDraw(cv, ops); };
-      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function () { cur = null; inkDraw(cv, inkOps(k)); });
+      // while she is writing, a sync from another iPad waits until she lifts the pen (it used to redraw the page mid-stroke)
+      var later = function () { window.SDdrawing = 0; if (window.SDredrawWanted) { window.SDredrawWanted = 0; setTimeout(function () { if (window.SD) window.SD.redraw(); }, 0); } };
+      var up = function () { if (!cur) return; var ops = inkOps(k); ops.push(cur); cur = null; inkPut(k, ops); inkDraw(cv, ops); later(); };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function () { cur = null; inkDraw(cv, inkOps(k)); later(); });
     });
   }
   // ---------- photos of her paper: shrunk, kept on this tablet, sent to the others like other photos ----------
@@ -580,7 +594,10 @@
     list.forEach(function (e) {
       var t = e.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       if (seen[e.title.toLowerCase()]) return; seen[e.title.toLowerCase()] = 1;
-      REFS.push({ id: e.id, re: new RegExp('\\b' + t.replace(/ Page$/, '') + '(?: Page| Pages| \\(printable\\))?', 'g') });
+      // 8 Dec 2026: a printable becomes a button only where the text names it as one ("Eighths Worksheet (printable)",
+      // "the Decimals printable"), so the plain words "fractions" or "decimals" in a sentence don't open a sheet
+      var tail = Y1() ? '(?: Page| Pages| \\(printable\\))?' : e.kind === 'pr' ? '(?: Worksheet)?(?: \\([^)]*printable[^)]*\\)| printable)' : /^Equivalent Fractions$/.test(e.title) ? ' Pages?' : '(?: Page| Pages| \\(printable\\))?';
+      REFS.push({ id: e.id, re: new RegExp('\\b' + t.replace(/ Page$/, '') + tail, 'g') });
     });
     REFS.sort(function (a, b) { return b.re.source.length - a.re.source.length; });
     REFS.steps = {}; P.L.cards.forEach(function (x, j) { if (x.n && x.sec !== 'resp' && REFS.steps[x.n] == null) REFS.steps[x.n] = j; });
@@ -634,7 +651,17 @@
   // sheets the week's review day and mental maths name (worksheets from other sites, our own versions, the guide's printables)
   function weekSheetList(Dl, T, W) {
     var txt = (W.review || []).join(' ').toLowerCase() + (T.term === 2 ? ' ' + (W.mental || []).map(function (n) { return 'mental math: sheet ' + n; }).join(' ') : '');
-    return (Dl.sheets || []).filter(function (e) { return e.kind !== 'key' && !e.url && (e.kind === 'ext' ? sheetHit(e, txt) : txt.indexOf(sheetMatch(e) + ' (') >= 0); });
+    // 8 Dec 2026: a printable counts only where the review names it as one ("Eighths (printable)"), not a topic heading
+    // such as "Decimals (AR.Y5.T3.W1)"; longer names first, so "Multiplication of Decimals" never also finds "Decimals"
+    var rc = 'T' + T.term + 'W' + W.week + 'R', pt = plural(txt), seen = {};
+    var byLen = (Dl.sheets || []).filter(function (e) { return e.kind !== 'key' && !e.url; }).sort(function (a, b) { return sheetMatch(b).length - sheetMatch(a).length; });
+    var hits = {};
+    byLen.forEach(function (e) {
+      if (e.kind === 'ext' || e.match) { if (sheetHit(e, txt)) hits[e.id] = 1; return; }
+      var re = new RegExp('(^|[^\\w-])' + reEsc(plural(sheetMatch(e))) + '(?: worksheet)?\\s*\\([^)]*printable[^)]*\\)', 'g');
+      if (re.test(pt) || (e.codes || []).indexOf(rc) >= 0) { hits[e.id] = 1; pt = pt.replace(re, '$1§'); }
+    });
+    return (Dl.sheets || []).filter(function (e) { return hits[e.id]; }).sort(function (a, b) { return ((b.codes || []).indexOf(rc) >= 0) - ((a.codes || []).indexOf(rc) >= 0); }).filter(function (e) { var t = plural(sheetMatch(e)); if (seen[t]) return false; seen[t] = 1; return true; });
   }
   function weekSheets(Dl, T, W) {
     var l = weekSheetList(Dl, T, W); if (!l.length) return '';
@@ -690,8 +717,11 @@
     left += '</div>';
     var last = ci === L.cards.length - 1;
     left += '<div class="bt-nav"><button class="btn ghost" data-act="bp-lgo" data-v="' + (ci - 1) + '"' + (ci ? '' : ' disabled') + '>‹ Back</button>' + (last ? '<button class="btn" data-act="bp-ldone">' + (L.practice ? 'Finish the day' : 'Finish the lesson') + '</button>' : '<button class="btn" data-act="bp-lgo" data-v="' + (ci + 1) + '">Next ›</button>') + '</div>';
-    if (U.big) return '<div class="bl-split big"><div class="bl-right">' + side(Dl, P, c, ci) + '</div></div>';
-    return '<div class="bl-split"><div class="bl-left">' + left + '</div><div class="bl-right">' + side(Dl, P, c, ci) + '</div></div>';
+    // data-keep: when the page is drawn again (a sync from another iPad, a pen colour, a typed answer) each half stays
+    // scrolled where she was, as long as it still shows the same thing (8 Dec 2026, Mum: the sheet jumped to the top)
+    var rh = side(Dl, P, c, ci), Sd = U.side || {}, kr = esc('R|' + (U.big ? 'big|' : '') + Sd.key + '|' + Sd.tab + '|' + (Sd.tab === 'sheet' ? Sd.sh + '|' + (Sd.shp || 0) : Sd.tab === 'book' && Sd.pg ? (Sd.pg.hs ? 'h' : 's') + Sd.pg.n : ''));
+    if (U.big) return '<div class="bl-split big"><div class="bl-right" data-keep="' + kr + '">' + rh + '</div></div>';
+    return '<div class="bl-split"><div class="bl-left" data-keep="' + esc('L|' + P.L.code + '|' + ci) + '">' + left + '</div><div class="bl-right" data-keep="' + kr + '">' + rh + '</div></div>';
   }
   // ---------- the right half: whatever the step needs, ready beside it ----------
   function lessonPages(L) {
@@ -706,6 +736,8 @@
     if (!U.side || U.side.key !== key) U.side = { key: key, tab: pg.length ? 'book' : (Y1() && shTxt.length && !handsOn) ? 'sheet' : handsOn ? 'table' : (!Y1() && shOwn.length) ? 'sheet' : 'board', pg: (pg[0] || null), sh: (Y1() ? shTxt : shOwn).length ? (Y1() ? shTxt : shOwn)[0].id : null };
     var S = U.side, tabs = [];
     var shs = sheetsFor(P, c);
+    // a page she opened from its name in the text shows even if this step's list doesn't hold it
+    if (S.sh && !shs.some(function (e) { return e.id === S.sh; })) { var shx = ((P.D && P.D.sheets) || []).filter(function (e) { return e.id === S.sh; })[0]; if (shx) shs = shs.concat([shx]); }
     if (shs.length) tabs.push(['sheet', '📄 ' + (shs.length === 1 ? esc(shs[0].title.length > 22 ? 'Sheet' : shs[0].title) : 'Sheets')]);
     if (pg.length || S.pg) tabs.push(['book', '📖 Book']);  // only when this step names a page, or she tapped one
     tabs.push(['board', '✏️ Board'], ['table', '🧮 Table'], ['paper', '📷 Paper']);
@@ -733,10 +765,55 @@
   function sheetHit(e, txt) { return e.match ? e.match.some(function (m) { return txt.indexOf(m) >= 0; }) : txt.indexOf(sheetMatch(e)) >= 0; }
   function sheetMatch(e) { return e.title.toLowerCase().replace(/ (page|and formulas|all about decimals)$/, '').replace(/,? set$/, '').trim(); }
   function sheetsFor(P, c) {
+    if (Y1()) return sheetsFor1(P, c);
+    return sheetsMatched(P, c);
+  }
+  // Emily's Year 1 keeps the way it has always matched (its practice days list the review games)
+  function sheetsFor1(P, c) {
     var list = (P.D && P.D.sheets) || [], code = P.L.code, txt = [P.L.mat, P.L.res, P.L.prep, (P.W.ref || []).join(' '), (P.W.materials || []).join(' '), c.t].concat(c.subs.map(function (x) { return x.t; })).join(' ').toLowerCase();
     var links = c.links || [];
     if (P.L.practice) txt += ' ' + (P.W.revlist || []).map(function (g) { return g[1].map(function (x) { return x[0]; }).join(' '); }).join(' ').toLowerCase().replace(/\^\{[^}]*\}/g, '');
     return list.filter(function (e) { return e.kind !== 'key' && ((P.L.practice && e.id === '5-doc-games') || (e.urls || []).some(function (u) { return links.indexOf(u) >= 0; }) || (e.url ? links.indexOf(e.url) >= 0 : ((e.codes || []).indexOf(code) >= 0 || sheetHit(e, txt)))); });
+  }
+  // 8 Dec 2026 (Mum: the wrong sheets showed). A sheet shows beside a lesson only when the guide gives it to that
+  // lesson: its lesson code is printed on it, or the lesson's own Materials list names it, or this step names it as a
+  // printable or page. The week's materials and topic words ("fractions", "decimals") no longer pull sheets in.
+  function plural(t) { return t.toLowerCase().replace(/⟦-⟧/g, '-').replace(/&/g, 'and').replace(/(\w)s\b/g, '$1').replace(/\s+/g, ' ').trim(); }
+  function reEsc(t) { return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function matItems(L) { return String(L.mat || '').split(/,(?![^(]*\))/).map(function (x) { return plural(x); }).filter(function (x) { return x && x !== 'none'; }); }
+  // a Materials line names the sheet: its title alone, or with "Worksheet", "Page", "(printable)", "(2, cut apart)" after it;
+  // the guide's own printables are always marked "printable" there
+  function inMat(e, items) {
+    var t = plural(sheetMatch(e));
+    if (e.match && e.match.some(function (m) { return items.join(' ; ').indexOf(plural(m)) >= 0; })) return true;
+    var re = new RegExp('^' + reEsc(t) + '(?: worksheet| page| sheet)?(?:\\s*\\(.*\\))?$');
+    return items.some(function (x) { return (re.test(x) || (t.split(' ').length >= 3 && x.indexOf(t + ' ') === 0)) && (e.kind !== 'pr' || /printable/.test(x)); });
+  }
+  function sheetsMatched(P, c) {
+    var list = (P.D && P.D.sheets) || [], code = P.L.code, links = c.links || [], items = matItems(P.L);
+    // the step's own words; longer titles are taken out first, so "Multiplication of Decimals" never also finds "Decimals"
+    var step = plural([c.t].concat(c.subs.map(function (x) { return x.t + ' ' + (x.subs || []).map(function (r) { return r.t; }).join(' '); })).join(' ') + ' ' + (P.L.res || '') + ' ' + (P.L.prep || ''));
+    var byLen = list.filter(function (e) { return e.kind !== 'key' && !e.url; }).slice().sort(function (a, b) { return sheetMatch(b).length - sheetMatch(a).length; });
+    var named = {};
+    byLen.forEach(function (e) {
+      var t = plural(sheetMatch(e)), re;
+      if (e.match) { if (e.match.some(function (m) { return step.indexOf(plural(m)) >= 0; })) named[e.id] = 1; return; }
+      if (e.kind === 'pr') re = new RegExp('(^|[^\\w-])' + reEsc(t) + '(?: worksheet)?\\s*(?:\\([^)]*printable[^)]*\\)|printable)');
+      else if (t === 'equivalent fraction') re = new RegExp('(^|[^\\w-])equivalent fraction page');
+      else re = new RegExp('(^|[^\\w-])' + reEsc(t) + '(?![\\w-])');
+      if (re.test(step)) { named[e.id] = 1; step = step.replace(new RegExp(re.source, 'g'), '$1§'); }
+    });
+    // a printable whose printed lesson code disagrees with the guide's Materials (Year 5, Term 3, Week 8): the Materials win
+    var otherMat = function (e) { return (P.W.lessons || []).some(function (L2) { return L2.code !== code && inMat(e, matItems(L2)); }); };
+    var out = list.filter(function (e) {
+      if (e.kind === 'key') return false;
+      if (e.url || e.urls) return (e.urls || [e.url]).some(function (u) { return links.indexOf(u) >= 0; }) || (!e.url && (named[e.id] || inMat(e, items)));
+      if ((e.codes || []).indexOf(code) >= 0) return inMat(e, items) || named[e.id] || !otherMat(e);
+      return named[e.id] || inMat(e, items);
+    });
+    // two sheets with the same name (1-Inch Grid Paper, Eighths): keep one, the one printed for this lesson if there is one
+    var mine = function (e) { return (e.codes || []).indexOf(code) >= 0; }, same = function (a, b) { return plural(sheetMatch(a)) === plural(sheetMatch(b)); };
+    return out.filter(function (e, i) { return !out.some(function (f, j) { return f !== e && same(f, e) && (mine(f) && !mine(e) || (mine(f) === mine(e) && j < i)); }); });
   }
   function sheetView(P, list, S) {
     var e = list.filter(function (x) { return x.id === S.sh; })[0] || list[0], pi = Math.min(S.shp || 0, e.pages.length - 1), h = '';
@@ -876,6 +953,7 @@
         R.runs.push({ id: A().today() + (R.runs.some(function (x) { return x.id.indexOf(A().today()) === 0; }) ? ' (' + (R.runs.length + 1) + ')' : ''), start: first, cur: first, res: {} });
         A().save(); A().toast('Check started at ' + name(first)); refresh(); break;
       case 'bp-board': U.open[v] = !U.open[v]; refresh(); break;
+      case 'bp-fing': fingerSet(v); A().toast(finger(v === 's') ? 'Your finger writes now. Scroll beside the page, or tap ✍️ to scroll again.' : 'Your finger scrolls now. Write with the pencil, or tap ✋ to write with your finger.'); refresh(); break;
       case 'bp-pen': if (v === 'er') PEN.er = !PEN.er; else { PEN.c = +v; PEN.er = false; } refresh(); break;
       case 'bp-undo': var o = inkOps(v); if (!o.length) { A().toast('Nothing to undo'); break; } o.pop(); inkPut(v, o); refresh(); break;
       case 'bp-clear': var o2 = inkOps(v); if (!inkVisible(o2).length) break; o2.push(['c']); inkPut(v, o2); A().toast('Cleared. ↶ Undo brings it back.'); refresh(); break;
