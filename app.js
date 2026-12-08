@@ -4762,6 +4762,7 @@
   setTimeout(function () {
     ui.calReady = true;
     if (S.profile) calAutoSuggest();
+    if (S.profile) bookMoves();
     if (S.profile && !S.poemOne) {
       unifyPoems();
       render();
@@ -7144,6 +7145,28 @@
       r = S.ptr['read_' + key] = { m: {} };
     }
     return r.m;
+  }
+  // A book that moved to a new key keeps her place and her ticks, once.
+  // Emily's Hillyer was a chapter list from Mum's copy (AO chapters 47, 49-53); now the whole 1924 text, where they are Stories 45, 47-51.
+  var BOOK_MOVES = [{ from: 'hillyerHM', to: 'hillyer24M', map: [45, 47, 48, 49, 50, 51], start: 45 }];
+  function bookMoves() {
+    var changed = false;
+    BOOK_MOVES.forEach(function (mv) {
+      if (!BK[mv.to] || S.ptr['moved_' + mv.from]) return;
+      var old = (S.ptr['read_' + mv.from] || {}).m || {},
+        m = readMap(mv.to);
+      Object.keys(old).forEach(function (i) {
+        var j = mv.map[+i];
+        if (j != null && m[j] == null) m[j] = old[i];
+      });
+      if (!S.ptr['book_' + mv.to]) {
+        var oi = (S.ptr['book_' + mv.from] || {}).i;
+        S.ptr['book_' + mv.to] = { i: oi != null && mv.map[oi] != null ? mv.map[oi] : mv.start };
+      }
+      S.ptr['moved_' + mv.from] = 1;
+      changed = true;
+    });
+    if (changed) save();
   }
   function blockWords(b) {
     return String(b.p || b.verse || b.lines || '')

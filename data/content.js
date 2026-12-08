@@ -10928,7 +10928,7 @@ window.CONTENT = {
 },
 {
 "id": "lw_worldhist",
-"open": "book:hillyerHM",
+"open": "book:hillyer24M",
 "label": "World History · A Child’s History of the World",
 "icon": "🌍",
 "mins": 15

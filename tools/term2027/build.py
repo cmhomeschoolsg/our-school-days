@@ -1,6 +1,7 @@
 """Build the January 2027 term books (data/books-2027.js).
 Full, unabridged public-domain texts from Project Gutenberg, via the GITenberg mirrors on GitHub:
-  The Age of Fable #4925, Understood Betsy #5347, The Little Duke #3048, The Burgess Animal Book #2441.
+  The Age of Fable #4925, Understood Betsy #5347, The Little Duke #3048, The Burgess Animal Book #2441,
+  Hillyer's A Child's History of the World #67149 (1924 text, 1934 printing).
 Usage: python3 tools/term2027/build.py [SRC_DIR]   (downloads the texts into SRC_DIR, default /tmp/src2027)"""
 import json, os, re, sys, urllib.request
 
@@ -11,6 +12,7 @@ FILES = {
     'Understood-Betsy_5347/5347.txt': '5347.txt',
     'The-Little-Duke--Richard-the-Fearless_3048/3048.txt': '3048.txt',
     'The-Burgess-Animal-Book-for-Children_2441/2441-0.txt': '2441-0.txt',
+    'A-Child-s-History-of-the-World_67149/67149-0.txt': '67149-0.txt',
 }
 os.makedirs(SRC + 'The-Age-of-Fable_4925', exist_ok=True)
 for path, name in FILES.items():
@@ -143,6 +145,29 @@ def burgess():
     first = [i for i, l in enumerate(L) if re.match(r'^CHAPTER I\s', l)][1]  # the second one; the first is the contents
     return chapters('2441-0.txt', 'utf-8', r'^CHAPTER [IVXL]+\s', start_after=first - 1)
 
+# Hillyer, A Child's History of the World (1924): Hillyer died 1931, so out of copyright in Singapore. Whole book, one story per reading.
+# AmblesideOnline numbers its chapters by the later revised edition (Mum's own copy); AO's Year 2 schedule gives the 1st-edition number beside each.
+AO_REVISED = {45: 47, 46: 48, 47: 49, 48: 50, 49: 51, 50: 52, 51: 53, 52: 54, 53: 56, 54: 57, 55: 58, 56: 59, 57: 60, 58: 61}
+def hillyer():
+    L = open(SRC + '67149-0.txt', encoding='utf-8').read().split('\n')
+    start = next(i for i, l in enumerate(L) if 'This page is not for you, boys and girls' in l)
+    end = next(i for i, l in enumerate(L) if re.search(r'\*\*\*\s*END OF TH', l))
+    heads = [i for i in range(start, end) if re.fullmatch(r'\d{1,2}', L[i].strip()) and not L[i - 1].strip() and not L[i + 1].strip() and L[i + 2].strip()]
+    assert [int(L[h]) for h in heads] == list(range(1, 80)), [L[h] for h in heads][:5]
+    idx = next(i for i in range(heads[-1], end) if L[i].strip() == 'PRONOUNCING INDEX')
+    def bl(lines): return [b for b in prose_blocks(lines, drop_illus=True)]
+    items = [{'title': 'For grown-ups: the author’s Preface and Introduction', 'blocks': bl(L[start:heads[0]])}]
+    for n, h in enumerate(heads):
+        stop = heads[n + 1] if n + 1 < len(heads) else idx
+        num = n + 1; title = L[h + 2].strip()
+        t = 'Story %d: %s' % (num, title) + (' (chapter %d in your copy)' % AO_REVISED[num] if num in AO_REVISED else '')
+        items.append({'title': t, 'blocks': bl(L[h + 3:stop])})
+    items.append({'title': 'Pronouncing index', 'blocks': bl(L[idx + 1:end])})
+    src = ('A Child’s History of the World by V. M. Hillyer (1924; this printing 1934), complete and unabridged, from Project Gutenberg eBook #67149. '
+           'Hillyer died in 1931, so the book is out of copyright in Singapore. Pictures are not included. AmblesideOnline Year 2 reads it from Story 45 '
+           '(chapter 47 in the revised edition); where AO gives both numbers, the title shows the chapter number in your own copy.')
+    return {'label': 'World History', 'book': 'A Child’s History of the World', 'author': 'V. M. Hillyer', 'unit': 'story', 'who': 'emily', 'source': src, 'items': items}
+
 def own(label, book, author, chapters, note, who):
     return {'label': label, 'book': book, 'author': author, 'unit': 'chapter', 'who': who, 'own': True, 'source': note,
             'items': [{'title': t, 'blocks': []} for t in chapters]}
@@ -158,6 +183,7 @@ books = {
     'hillyerHM': own('History', 'A Child’s History of the World', 'V. M. Hillyer',
         ['Chapter 47', 'Chapter 49', 'Chapter 50', 'Chapter 51', 'Chapter 52', 'Chapter 53'],
         'Read from your own copy. These are the chapters AmblesideOnline Year 2 gives for Term 1 (chapter 47, then 49 to 53). If your edition numbers its chapters differently, tell me its chapter titles and I will change the list.', 'emily'),
+    'hillyer24M': hillyer(),
     'burgessM': emily_book('Nature Lore', 'The Burgess Animal Book for Children', 'Thornton W. Burgess',
         'The Burgess Animal Book for Children by Thornton W. Burgess (1920), complete and unabridged, from Project Gutenberg eBook #2441. Long chapters are split into shorter readings; nothing is left out. AmblesideOnline Year 2 reads chapters 1–15 in Term 1.',
         burgess(), 1000),
