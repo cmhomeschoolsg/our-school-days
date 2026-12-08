@@ -175,8 +175,10 @@ paras = np_
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from holden_fixes import FIX
 for p in paras:
-    p[2] = re.sub(r'\b1 ?\d ?\d THE SCIENCES ', '', p[2])
+    p[2] = re.sub(r'\b1 ?\d ?\d THE SCIENCES |\b(?:PHYSICS|CHEMISTRY|METEOROLOGY) 1 ?\d ?\d ', '', p[2])
     p[2] = re.sub(r'\bNo\. i\b', 'No. 1', p[2])
+    p[2] = re.sub(r'(\w)”said\b', r'\1,” said', p[2]).replace(',,”', ',”')
+    p[2] = re.sub(r'\b(Have|Is|Are|Was|Do|Does|Did|Could|Would|Should|Ca|Wo) n’t\b', lambda m: m.group(1) + 'n’t', p[2])
 used = set(); out = []
 for k, pg, t, f in paras:
     for a, b in FIX:
