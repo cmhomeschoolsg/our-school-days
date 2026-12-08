@@ -126,7 +126,7 @@
   // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
   // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
   var UNDO_QUIET = {
-    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1, 'say-all': 1,
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1,
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1, 'bp-fing': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,

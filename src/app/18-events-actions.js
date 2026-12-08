@@ -382,6 +382,9 @@
       case 'say-all':
         sayAll();
         break;
+      case 'say-try':
+        sayTry(v === 'zh');
+        break;
       case 'ptr':
         var key = el.getAttribute('data-k');
         var p = S.ptr[key] || { i: 0 };

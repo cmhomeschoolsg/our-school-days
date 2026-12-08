@@ -177,7 +177,7 @@
       pinCardHTML();
     body += workCardHTML();
     body += psleCardHTML();
-    body += calCardHTML() + pyCard();
+    body += calCardHTML() + pyCard() + sayVoiceCard();
     body += ubCardHTML();
     body +=
       '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';

@@ -149,40 +149,140 @@
     return out;
   }
 
+  // Which voice: the one Mum chose on this iPad (Grown-ups › Read-aloud voices), otherwise the most natural one
+  // the iPad has. Downloaded "Enhanced" and "Premium" voices sound much more natural than the small built-in ones.
+  // The joke voices and the old robotic ones are never used.
   var sayV = {};
+  function sayAll0() {
+    try {
+      return (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function sayLangOk(v, zh) {
+    var l = String(v.lang).replace('_', '-');
+    return zh ? /^(zh|cmn)/i.test(l) && !/HK|yue/i.test(l) : /^en/i.test(l);
+  }
+  function sayOdd(v) {
+    return /eloquence|speech\.synthesis\.voice|novelty/i.test(v.voiceURI || '') ||
+      /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Kathy|Ralph|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/.test(v.name || '');
+  }
+  function sayQual(v) {
+    var t = (v.voiceURI || '') + ' ' + (v.name || '');
+    return /premium/i.test(t) ? 3 : /enhanced|neural|natural/i.test(t) ? 2 : 1;
+  }
+  function sayQualName(v) {
+    return ['', 'basic', 'better (Enhanced)', 'best (Premium)'][sayQual(v)];
+  }
+  // this language's voices, best first: quality, then the accent we prefer, then voices on the iPad itself
+  function sayVoices(zh) {
+    var pref = zh ? [/zh-CN|zh-Hans|zh-SG|cmn/i, /zh-TW/i] : [/en-GB/i, /en-SG|en-AU|en-IE|en-NZ/i, /en-US/i];
+    var rank = function (v) {
+      var l = String(v.lang).replace('_', '-'),
+        a = pref.length;
+      for (var i = 0; i < pref.length; i++)
+        if (pref[i].test(l)) {
+          a = i;
+          break;
+        }
+      return sayQual(v) * 100 - a * 10 + (v.localService ? 1 : 0);
+    };
+    return sayAll0()
+      .filter(function (v) {
+        return sayLangOk(v, zh) && !sayOdd(v);
+      })
+      .sort(function (x, y) {
+        return rank(y) - rank(x);
+      });
+  }
+  function sayChosen(zh) {
+    try {
+      return localStorage.getItem('sayVoice_' + (zh ? 'zh' : 'en')) || '';
+    } catch (e) {
+      return '';
+    }
+  }
   function sayVoice(zh) {
     var k = zh ? 'zh' : 'en';
     if (sayV[k]) return sayV[k];
-    var vs = [];
-    try {
-      vs = speechSynthesis.getVoices() || [];
-    } catch (e) {}
-    var L = function (re) {
-      return vs.filter(function (v) {
-        return re.test(String(v.lang).replace('_', '-'));
-      });
-    };
-    var pick = function (list) {
-      return (
-        list.filter(function (v) {
-          return v.localService && v.default;
-        })[0] ||
-        list.filter(function (v) {
-          return v.localService;
-        })[0] ||
-        list[0]
-      );
-    };
-    var v = zh
-      ? pick(L(/^zh-(CN|SG|Hans)/i)) || pick(L(/^zh-TW/i)) || pick(L(/^(zh|cmn)(?!-HK)/i))
-      : pick(L(/^en-(GB|SG|AU|IE|NZ)/i)) || pick(L(/^en/i));
+    var want = sayChosen(zh),
+      all = sayAll0(),
+      v =
+        (want &&
+          all.filter(function (x) {
+            return x.voiceURI === want;
+          })[0]) ||
+        sayVoices(zh)[0] ||
+        null;
     if (v) sayV[k] = v;
-    return v || null;
+    return v;
   }
-  if (window.speechSynthesis && 'onvoiceschanged' in speechSynthesis)
+  // the other 🔊 buttons in the app (maths, 识字) use the same voices
+  window.SDsayVoice = sayVoice;
+  if (window.speechSynthesis && speechSynthesis.addEventListener)
     speechSynthesis.addEventListener('voiceschanged', function () {
       sayV = {};
+      if (ui.sheet === 'settings' && document.querySelector('[data-sayvoice]') && !document.querySelector('[data-sayvoice] option'))
+        refreshSheet();
     });
+
+  // Grown-ups › Read-aloud voices: pick the English and the Chinese voice on this iPad, and try them.
+  function sayVoiceCard() {
+    if (!window.speechSynthesis) return '';
+    var sel = function (zh) {
+      var vs = sayVoices(zh),
+        cur = sayVoice(zh);
+      if (!vs.length) return '<p class="small muted" style="margin:0">No ' + (zh ? 'Chinese' : 'English') + ' voice on this iPad yet.</p>';
+      return (
+        '<select data-sayvoice="' + (zh ? 'zh' : 'en') + '" style="max-width:100%;font-size:16px;padding:6px">' +
+        vs
+          .map(function (v) {
+            return (
+              '<option value="' + esc(v.voiceURI) + '"' + (cur && cur.voiceURI === v.voiceURI ? ' selected' : '') + '>' +
+              esc(v.name.replace(/\s*\((Enhanced|Premium)\)/i, '') + ' · ' + v.lang + ' · ' + sayQualName(v)) +
+              '</option>'
+            );
+          })
+          .join('') +
+        '</select>'
+      );
+    };
+    var noGood = function (zh) {
+      return sayVoices(zh).some(function (v) {
+        return sayQual(v) > 1;
+      });
+    };
+    return (
+      '<div class="card"><h3>🔊 Read-aloud voices (this iPad)</h3><p class="small muted" style="margin:0 0 8px">The voices that read Emily\'s pages to her. They are the iPad\'s own voices: free, and they work without internet.</p>' +
+      '<p style="margin:0 0 4px"><b>English</b></p><div class="btns" style="margin:0 0 10px">' + sel(false) +
+      '<button class="btn ghost small" data-act="say-try" data-v="en">▶ Try</button></div>' +
+      '<p style="margin:0 0 4px"><b>中文 · Chinese</b></p><div class="btns" style="margin:0 0 10px">' + sel(true) +
+      '<button class="btn ghost small" data-act="say-try" data-v="zh">▶ Try</button></div>' +
+      (noGood(false) && noGood(true)
+        ? ''
+        : '<p class="small muted" style="margin:0">For a more natural voice, download one on the iPad: Settings › Accessibility › Spoken Content › Voices, then English or Chinese, and pick a voice marked Enhanced or Premium (it downloads once). Then close and reopen this app and choose it here.</p>') +
+      '</div>'
+    );
+  }
+  function sayTry(zh) {
+    sayQueue([
+      {
+        el: null,
+        parts: [zh ? { zh: true, t: '床前明月光，疑是地上霜。' } : { zh: false, t: 'There was once a little Kid whose growing horns made him think he was a grown-up Billy Goat.' }]
+      }
+    ]);
+  }
+  document.addEventListener('change', function (e) {
+    var el = e.target,
+      k = el && el.getAttribute && el.getAttribute('data-sayvoice');
+    if (!k) return;
+    try {
+      localStorage.setItem('sayVoice_' + k, el.value);
+    } catch (er) {}
+    sayV = {};
+    sayTry(k === 'zh');
+  });
 
   function sayMark(el) {
     if (sayRun.el && sayRun.el !== el) sayRun.el.classList.remove('saying');
@@ -262,7 +362,7 @@
         if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
         setTimeout(next, 50);
       };
-      sayMark(x.el);
+      if (x.el) sayMark(x.el);
       ss.speak(u);
     };
     next();

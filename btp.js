@@ -552,7 +552,7 @@
     try {
       var ss = window.speechSynthesis; if (!ss) { A().toast('This tablet has no voice for reading.'); return; }
       if (ss.speaking) { ss.cancel(); return; }
-      if (!VOICE) { var vs = ss.getVoices().filter(function (v) { return /^en/i.test(v.lang); }); VOICE = vs.filter(function (v) { return /en-GB|en-AU|en-SG/i.test(v.lang) && v.localService; })[0] || vs.filter(function (v) { return v.localService; })[0] || vs[0] || null; }
+      VOICE = window.SDsayVoice ? window.SDsayVoice(false) : VOICE; if (!VOICE) { var vs = ss.getVoices().filter(function (v) { return /^en/i.test(v.lang); }); VOICE = vs.filter(function (v) { return /en-GB|en-AU|en-SG/i.test(v.lang) && v.localService; })[0] || vs.filter(function (v) { return v.localService; })[0] || vs[0] || null; }
       var u = new SpeechSynthesisUtterance(t); u.rate = 0.9; if (VOICE) { u.voice = VOICE; u.lang = VOICE.lang; } ss.speak(u);
     } catch (e) {}
   }

@@ -784,6 +784,11 @@
       var u = new SpeechSynthesisUtterance(t);
       u.lang = /^en/i.test(navigator.language || '') ? navigator.language : 'en-GB';
       u.rate = 0.85;
+      var ev = window.SDsayVoice && window.SDsayVoice(false);
+      if (ev) {
+        u.voice = ev;
+        u.lang = ev.lang;
+      }
       enSay.u = u;
       if (done) u.onend = done;
       ss.speak(u);

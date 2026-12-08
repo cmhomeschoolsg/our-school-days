@@ -540,7 +540,7 @@
       case 'bt-say':
         if (!window.speechSynthesis || !c) break; speechSynthesis.cancel();
         var txt = [c.text, c.q].filter(Boolean).join('. ').replace(/¢/g, ' cents').replace(/−/g, ' minus ');
-        var u = new SpeechSynthesisUtterance(txt); u.rate = 0.9; var vv = speechSynthesis.getVoices().filter(function (x) { return /en-GB|en-AU|en-SG/.test(x.lang); })[0]; if (vv) u.voice = vv; speechSynthesis.speak(u); break;
+        var u = new SpeechSynthesisUtterance(txt); u.rate = 0.9; var vv = window.SDsayVoice ? window.SDsayVoice(false) : speechSynthesis.getVoices().filter(function (x) { return /en-GB|en-AU|en-SG/.test(x.lang); })[0]; if (vv) { u.voice = vv; u.lang = vv.lang; } speechSynthesis.speak(u); break;
     }
   }
   window.SDBTM = { sheet: sheet, act: act };

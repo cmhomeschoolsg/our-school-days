@@ -129,7 +129,13 @@
       var said = /[。！？，.!?]$/.test(t) ? t : t + '。';
       var u = new SpeechSynthesisUtterance(said);
       u.lang = 'zh-CN';
-      u.rate = slowly ? 0.8 : 0.95; // no voice set: iPadOS then uses the one chosen in Settings
+      u.rate = slowly ? 0.8 : 0.95;
+      // the Chinese voice chosen in Grown-ups › Read-aloud voices, or the most natural one on this iPad
+      var zv = window.SDsayVoice && window.SDsayVoice(true);
+      if (zv) {
+        u.voice = zv;
+        u.lang = zv.lang;
+      }
       // Safari can stop an utterance halfway if nothing holds on to it, so keep the last few.
       ziTTS.keep = (ziTTS.keep || []).concat([u]).slice(-4);
       u.onend = function () {
@@ -1378,6 +1384,11 @@
       var u = new SpeechSynthesisUtterance(t);
       u.lang = 'en-GB';
       u.rate = 0.95;
+      var ev = window.SDsayVoice && window.SDsayVoice(false);
+      if (ev) {
+        u.voice = ev;
+        u.lang = ev.lang;
+      }
       s.speak(u);
     } catch (e) {}
   }
