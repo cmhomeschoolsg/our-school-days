@@ -355,9 +355,10 @@
       (r ? ' · ✓ read' : '') +
       '</div><h3>' +
       esc(it.title) +
-      '</h3><p style="margin:0">Read this ' +
-      esc(B.unit) +
-      ' in your own book.</p>' +
+      '</h3><p style="margin:0">' +
+      (B.url ? 'Read this ' + esc(B.unit) + ' in the book (online, or your own copy).' : 'Read this ' + esc(B.unit) + ' in your own book.') +
+      '</p>' +
+      (it.note ? '<p class="small" style="margin:6px 0 0">' + esc(it.note) + '</p>' : '') +
       (B.url
         ? '<div class="btns" style="margin-top:8px"><a class="btn ghost small" href="' +
           esc(B.url) +

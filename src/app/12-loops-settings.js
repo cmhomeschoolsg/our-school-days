@@ -176,6 +176,7 @@
       '</p></div>' +
       pinCardHTML();
     body += workCardHTML();
+    body += psleCardHTML();
     body += calCardHTML() + pyCard();
     body += ubCardHTML();
     body +=

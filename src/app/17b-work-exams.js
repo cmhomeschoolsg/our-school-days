@@ -223,6 +223,7 @@
         });
       });
     });
+    psleWork(out);
     return out.sort(function (a, b) {
       return b.t - a.t;
     });

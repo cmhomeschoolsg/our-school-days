@@ -10587,6 +10587,51 @@ window.CONTENT = {
 }
 ]
 },
+"L_epsle": {
+"name": "PSLE practice · one part of a real school paper",
+"note": "Each subject once a week, or one subject a week taking turns (Mum chooses in Grown-ups). Done on paper.",
+"rotN": {
+"psle": 4
+},
+"items": [
+{
+"id": "lps_eng",
+"label": "PSLE practice · English",
+"icon": "🔤",
+"mins": 25,
+"open": "psle:eng",
+"rot": "psle",
+"from": "2027-01-04"
+},
+{
+"id": "lps_math",
+"label": "PSLE practice · Maths",
+"icon": "🔢",
+"mins": 30,
+"open": "psle:math",
+"rot": "psle",
+"from": "2027-01-04"
+},
+{
+"id": "lps_sci",
+"label": "PSLE practice · Science",
+"icon": "🔬",
+"mins": 25,
+"open": "psle:sci",
+"rot": "psle",
+"from": "2027-01-04"
+},
+{
+"id": "lps_zh",
+"label": "PSLE practice · 华文",
+"icon": "字",
+"mins": 25,
+"open": "psle:zh",
+"rot": "psle",
+"from": "2027-01-04"
+}
+]
+},
 "L_eextra": {
 "name": "Malay, object lesson, physical geography, maths topic · one a day",
 "items": [
@@ -10599,9 +10644,10 @@ window.CONTENT = {
 },
 {
 "id": "elk_object",
-"label": "Object Lesson",
+"label": "Object Lesson · Holden’s The Sciences",
+"open": "book:holdenE",
 "icon": "🔍",
-"mins": 10
+"mins": 20
 },
 {
 "id": "elk_physgeo",
@@ -11084,6 +11130,13 @@ window.CONTENT = {
 "icon": "💬"
 },
 {
+"id": "e_p_psle",
+"pick": "L_epsle",
+"n": 1,
+"label": "PSLE practice",
+"icon": "📝"
+},
+{
 "id": "e_zhstory",
 "pick": "L_ezhstory",
 "n": 1,
@@ -11165,7 +11218,8 @@ window.CONTENT = {
 "L_enarr",
 "L_ezhstory",
 "L_ecreative",
-"L_eextra"
+"L_eextra",
+"L_epsle"
 ]
 },
 "emily": {

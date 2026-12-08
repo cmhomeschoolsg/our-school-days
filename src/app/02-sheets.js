@@ -160,6 +160,10 @@
         return reportSheet();
       case 'exam':
         return examSheet(parts[1]);
+      case 'psle':
+        return psleSheet(parts[1]);
+      case 'pslesci':
+        return psleSciSheet();
       case 'pin':
         return pinSheet();
       case 'rd':

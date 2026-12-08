@@ -646,6 +646,15 @@
     });
     return { done: done, total: total };
   }
+  // The date of the first school day of week w (today if the week has no days yet).
+  function wkFirstDate(w) {
+    var f = '';
+    (S.days || []).forEach(function (d) {
+      if (d.w === w && (!f || d.date < f)) f = d.date;
+    });
+    return f || today();
+  }
+  // Mum can set how many of a rot group come each week (S.rotN, e.g. PSLE practice: 4 or 1).
   // A weekly list can hold more than a week's worth: items with rot:'x' share Lp.rotN.x places a week,
   // and the ones suggested move along each week so every item gets its turn. Returns what still needs doing, in order.
   function loopPlan(Lp, wd, w) {
@@ -655,6 +664,7 @@
       done = 0;
     Lp.items.forEach(function (li) {
       if (li.every && (w || 1) % li.every && !wd[li.id]) return; // only on every 2nd week (unless already done)
+      if (li.from && !wd[li.id] && wkFirstDate(w) < li.from) return; // not started yet in that week
       var g = li.rot;
       if (!g) {
         total++;
@@ -667,7 +677,7 @@
       var gi = Lp.items.filter(function (x) {
         return x.rot === g;
       });
-      var n = Math.min((Lp.rotN || {})[g] || gi.length, gi.length),
+      var n = Math.min(((S.rotN || {})[g]) || (Lp.rotN || {})[g] || gi.length, gi.length),
         dn = gi.filter(function (x) {
           return wd[x.id];
         }).length;
@@ -1633,6 +1643,7 @@
               })
             );
         });
+        if (!total && !made) return; // nothing from this list this week (e.g. not started yet)
         rows.push({
           it: it,
           mom: x.mom,

@@ -200,6 +200,10 @@
       exAct(act, v, el);
       return;
     }
+    if (act.indexOf('ps-') === 0) {
+      psAct(act, v, el);
+      return;
+    }
     if (act.indexOf('bk-') === 0) {
       bkAct(act, v);
       return;
