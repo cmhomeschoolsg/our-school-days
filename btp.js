@@ -147,14 +147,23 @@
   function oneNum(t) { var v = numVal(t); if (v != null) return v; var n = nums(t); return n.length === 1 ? numVal(n[0]) : null; }
   function autoAns(p) { return oneNum(ansText(String(p.a).replace(/⟬[^⟭]*⟭/g, ' ').replace(/⟦[^⟧]*⟧/g, ' ').replace(/[⟪⟫]/g, ''))); }
   function sameNum(a, b) { return Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b)); }
+  // Every answer she types, every change and every mark Mum gives is kept in x.log, so nothing is lost.
+  function now() { var d = new Date(); return A().today() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function logIt(x, e) { x.log = x.log || []; e.at = now(); x.log.push(e); }
   function ansBox(p, k, x, ro) {
     var an = (x.ans || {})[k];
-    if (an) return '<p style="margin:10px 0 0">Your answer: <b>' + esc(an.v) + '</b> ' + (an.a === 'r' ? '<span class="bp-m on r" style="padding:3px 10px">✓ Right</span>' : an.a === 'x' ? '<span class="bp-m on x" style="padding:3px 10px">✗ Not right</span>' : '<span class="small muted">Mum will mark this one.</span>') + '</p>';
+    if (an && an.chg) return '<p style="margin:10px 0 0">Your answer: <b>' + esc(an.v) + '</b> <span class="small muted">You changed this one, so Mum will mark it.</span></p>' + (ro ? '' : '<button class="btn ghost small" data-act="bp-ansundo" data-v="' + esc(k) + '">↶ Change my answer</button>');
+    if (an) return '<p style="margin:10px 0 0">Your answer: <b>' + esc(an.v) + '</b> ' + (an.a === 'r' ? '<span class="bp-m on r" style="padding:3px 10px">✓ Right</span>' : an.a === 'x' ? '<span class="bp-m on x" style="padding:3px 10px">✗ Not right</span>' : '<span class="small muted">Mum will mark this one.</span>') + '</p>' + (ro ? '' : '<button class="btn ghost small" data-act="bp-ansundo" data-v="' + esc(k) + '">↶ Typed it wrong? Change my answer</button>');
     if (ro) return '';
     var auto = autoAns(p) != null;
     return '<div class="bl-in"><input id="bp-ans-' + esc(k) + '" value="' + esc((U.draft || {})[k] || '') + '" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your answer"><button class="btn" data-act="bp-chk" data-v="' + esc(k) + '">' + (auto ? 'Check' : 'Keep my answer') + '</button></div>' +
       '<p class="small muted" style="margin:0">' + (auto ? 'One try, so check your working first.' : 'Mum will mark this one.') + '</p>';
   }
+  function logHTML(x, k) {
+    var l = (x.log || []).filter(function (e) { return e.k === k && e.e !== 'Mum'; }); if (l.length < 2) return '';
+    return '<p class="small muted" style="margin:0 0 6px">Everything she typed: ' + l.map(function (e) { return esc(e.at.slice(11)) + ' ' + (e.e === 'taken back' ? 'took back ' : '') + '<b>' + esc(e.v) + '</b>' + (e.a && e.e !== 'taken back' ? ' (' + (e.a === 'r' ? '✓' : '✗') + ')' : ''); }).join(' → ') + '</p>';
+  }
+  function emptyRun(x) { return !Object.keys(x.res).some(function (t) { var y = x.res[t]; return y.marked || y.ready || Object.keys(y.ans || {}).length || Object.keys(y.m || {}).length || (y.log || []).length; }); }
   function judge(T, m, r) {
     var ps = probs(T, r), all = ps.every(function (q) { return m[q.k]; }), no = ps.filter(function (q) { return m[q.k] === 'x'; }).length, sl = ps.filter(function (q) { return m[q.k] === 's'; }).length;
     return { all: all, pass: no === 0 && sl <= 1, no: no, sl: sl };
@@ -234,9 +243,10 @@
     else if (pi === ci) h = 'Stay: carry on in ' + name(cur) + ', where her lessons are now.';
     else h = 'Go back to ' + name(pl) + '. (Her lessons are at ' + name(cur) + ' now.)';
     var out = '<p class="bp-wait" style="margin:0 0 10px"><b>' + esc(h) + '</b></p>';
+    if (mum && lrec().posBack) out += '<p style="margin:0 0 10px"><button class="btn ghost small" data-act="bp-lback">↶ Undo: put her lessons back where they were</button></p>';
     if (mum && pl !== 'done' && pl !== cur) {
       var Dl = lessonsData(), m = /^y(\d+)t/.exec(pl);
-      if (Dl && m && +m[1] === +Dl.year) out += '<p style="margin:0 0 10px"><button class="btn small" data-act="bp-lmove" data-v="' + pl + '">Move her lessons to the start of ' + name(pl) + '</button> <span class="small muted">Her ticks are kept.</span></p>';
+      if (Dl && m && +m[1] === +Dl.year && lessonTerm() !== pl) out += '<p style="margin:0 0 10px"><button class="btn small" data-act="bp-lmove" data-v="' + pl + '">Move her lessons to the start of ' + name(pl) + '</button> <span class="small muted">Her ticks are kept.</span></p>';
       else if (m) out += '<p class="small" style="margin:0 0 10px">Year ' + m[1] + ' lessons are not in the app yet. Ask Claude to add them (the guide is on your Mac).</p>';
     }
     return out;
@@ -312,6 +322,7 @@
     h += '<p style="margin:8px 0 4px"><b>Start the check at</b></p><select class="input" data-bpsel="first" style="font-size:16px;padding:6px">' + D.terms.map(function (T) { return '<option value="' + T.id + '"' + (T.id === first ? ' selected' : '') + '>' + name(T.id) + '</option>'; }).join('') + '</select>';
     h += '<div class="btns" style="margin-top:8px">' + (a ? '<button class="btn small" data-act="bp-mark">Mark ' + name(a.cur) + '</button>' : '') +
       (r && r.hist && r.hist.length && r.place !== 'stopped' ? '<button class="btn ghost small" data-act="bp-unmove">' + (U.sure === 'unmove' ? 'Tap again to undo' : 'Undo the last move (' + name(r.hist[r.hist.length - 1]) + ') and change its marks') + '</button>' : '') +
+      (a && emptyRun(a) && R.runs.length > 1 ? '<button class="btn ghost small" data-act="bp-cancel">↶ Cancel this new check (nothing answered yet)</button>' : '') +
       '<button class="btn ghost small" data-act="bp-new">' + (U.sure === 'new' ? 'Tap again to start a new check' : a ? 'Start again from the beginning' : 'Start a check') + '</button></div>';
     if (R.runs.length) {
       h += '<p style="margin:12px 0 4px"><b>Past checks</b></p>';
@@ -339,7 +350,8 @@
         }
         if (mark) {
           var an = (x.ans || {})[k];
-          h += an ? '<p class="small" style="margin:6px 0">Her answer: <b>' + esc(an.v) + '</b>' + (an.a ? ' (the app marked it ' + (an.a === 'r' ? '✓' : '✗') + ')' : '') + '</p>' : '<p class="small muted" style="margin:6px 0">No answer typed.</p>';
+          h += an ? '<p class="small" style="margin:6px 0">Her answer: <b>' + esc(an.v) + '</b>' + (an.chg ? ' (changed: please mark it yourself' + (an.a ? '; the app would say ' + (an.a === 'r' ? '✓' : '✗') : '') + ')' : an.a ? ' (the app marked it ' + (an.a === 'r' ? '✓' : '✗') + ')' : '') + '</p>' : '<p class="small muted" style="margin:6px 0">No answer typed.</p>';
+          h += logHTML(x, k);
           h += board(w, true) + photo(w, true);
           if (!inkVisible(inkOps(w)).length && !rec().ph[w]) h += '<p class="small muted">No working kept in the app (it may be on paper).</p>';
           h += '<div class="bp-marks">' + [['r', '✓ Right'], ['s', '½ Small slip'], ['x', '✗ Not yet']].map(function (b) { return '<button class="bp-m' + (m === b[0] ? ' on ' + b[0] : '') + '" data-act="bp-m" data-v="' + k + ',' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>';
@@ -352,7 +364,7 @@
       h += '<div class="bt-page"><p>' + (j.all ? (j.pass ? '<b>Passed.</b> ' : '<b>Not passed yet.</b> ') + (j.no ? j.no + ' not yet. ' : '') + (j.sl ? j.sl + ' small slip' + (j.sl > 1 ? 's' : '') + '.' : '') : 'Mark every problem to finish.') + '</p>' +
         '<button class="btn" data-act="bp-save"' + (j.all ? '' : ' disabled') + '>Save the marks and go on</button></div>';
     } else if (!x.ready) h += '<div class="bt-end"><button class="btn" data-act="bp-ready">I have finished. Call Mum</button></div>';
-    else h += '<p class="bp-wait">Done! Mum will mark this.</p>';
+    else h += '<p class="bp-wait">Done! Mum will mark this.</p>' + (x.marked ? '' : '<button class="btn ghost small" data-act="bp-unready">↶ I’m not finished yet</button>');
     return h;
   }
   // ======================= Emma's lessons: Beauty & Truth, Arithmetic Year 5 =======================
@@ -814,7 +826,7 @@
       case 'bp-new':
         if (U.sure !== 'new') { U.sure = 'new'; refresh(); setTimeout(function () { if (U.sure === 'new') { U.sure = ''; refresh(); } }, 4000); break; }
         U.sure = ''; var R = rec(), sel = document.querySelector('[data-bpsel="first"]'), first = (sel && sel.value) || R.first || FIRST[U.who] || D.terms[0].id;
-        R.first = first; if (r) { r.place = 'stopped'; r.done = A().today(); }
+        R.first = first; if (r) { r.place = 'stopped'; r.done = A().today(); r.byNew = 1; }
         R.runs.push({ id: A().today() + (R.runs.some(function (x) { return x.id.indexOf(A().today()) === 0; }) ? ' (' + (R.runs.length + 1) + ')' : ''), start: first, cur: first, res: {} });
         A().save(); A().toast('Check started at ' + name(first)); refresh(); break;
       case 'bp-board': U.open[v] = !U.open[v]; refresh(); break;
@@ -825,18 +837,28 @@
         if (!r) break; var xc = marks(r, r.cur); if (xc.ready) break; xc.ans = xc.ans || {}; if (xc.ans[v]) break;
         var pc = probs(term(r.cur), r).filter(function (q) { return q.k === v; })[0], ic = document.getElementById('bp-ans-' + v), vc = ic ? ic.value.trim() : '';
         if (!pc || !vc) break;
-        var wc = autoAns(pc.p), ac = '';
+        var wc = autoAns(pc.p), ac = '', chg = (xc.chg || {})[v];
         if (wc != null) {
           var hc = oneNum(vc); if (hc == null) { A().toast('Type just your answer, as a number.'); break; }
-          ac = sameNum(hc, wc) ? 'r' : 'x'; if (!xc.m[v]) xc.m[v] = ac;   // Mum's own mark, if she has given one, stays
+          ac = sameNum(hc, wc) ? 'r' : 'x'; if (!xc.m[v] && !chg) xc.m[v] = ac;   // Mum's own mark, if she has given one, stays; a changed answer waits for Mum
         }
-        xc.ans[v] = { v: vc.slice(0, 80), a: ac, t: A().today() };
-        A().save(); A().toast(ac === 'r' ? 'Right ✓' : ac === 'x' ? 'Not right' : 'Kept. Mum will mark it.'); refresh(); break;
+        xc.ans[v] = { v: vc.slice(0, 80), a: ac, t: A().today() }; if (chg) xc.ans[v].chg = chg;
+        logIt(xc, { k: v, v: vc.slice(0, 80), a: ac, e: chg ? 'changed' : 'typed' });
+        A().save(); A().toast(chg ? 'Kept. Mum will mark it.' : ac === 'r' ? 'Right ✓' : ac === 'x' ? 'Not right' : 'Kept. Mum will mark it.'); refresh(); break;
+      case 'bp-ansundo': // she typed it wrong by mistake: take the answer back (it stays in the record) and type it again
+        if (!r) break; var xa = marks(r, r.cur); if (xa.ready || !xa.ans || !xa.ans[v]) break;
+        var ao = xa.ans[v]; logIt(xa, { k: v, v: ao.v, a: ao.a, e: 'taken back' });
+        if (!xa.mum || !xa.mum[v]) delete xa.m[v];   // the app's own mark goes; a mark Mum gave stays
+        xa.chg = xa.chg || {}; xa.chg[v] = (xa.chg[v] || 0) + 1; delete xa.ans[v];
+        U.draft = U.draft || {}; U.draft[v] = ao.v; A().save(); A().toast('Type your answer again. Mum will mark this one.'); refresh(); break;
+      case 'bp-unready': // "I have finished" tapped too soon: only while nothing has been scored
+        if (!r) break; var xn = marks(r, r.cur); if (!xn.ready || xn.marked) break; delete xn.ready; logIt(xn, { e: 'not finished yet' }); A().save(); refresh(); break;
       case 'bp-ready':
         if (!r) break; var xr = marks(r, r.cur); xr.ready = A().today(); if (U.tick) A().tick(U.tick); else A().save();
         var fr0 = finishTerm(r); A().save();
         A().toast(fr0 ? moveText(fr0, r) : 'Well done. Now call Mum to mark the rest.'); U.view = 'home'; refresh(true); break;
-      case 'bp-m': if (!r || !isMum()) break; var p = v.split(','), x = marks(r, r.cur); x.m[p[0]] = x.m[p[0]] === p[1] ? undefined : p[1]; if (!x.m[p[0]]) delete x.m[p[0]]; A().save(); refresh(); break;
+      case 'bp-m': if (!r || !isMum()) break; var p = v.split(','), x = marks(r, r.cur); x.m[p[0]] = x.m[p[0]] === p[1] ? undefined : p[1]; if (!x.m[p[0]]) delete x.m[p[0]];
+        x.mum = x.mum || {}; if (x.m[p[0]]) x.mum[p[0]] = 1; else delete x.mum[p[0]]; logIt(x, { k: p[0], m: x.m[p[0]] || '', e: 'Mum' }); A().save(); refresh(); break;
       case 'bp-save':
         if (!r || !isMum()) break; var T = term(r.cur), xm = marks(r, r.cur), j = judge(T, xm.m, r); if (!j.all) break;
         var fs = finishTerm(r); if (fs) A().toast(moveText(fs, r)); U.view = 'home';
@@ -851,7 +873,12 @@
       case 'bp-lmove': // Mum: move her place in the lessons to the start of the term the check found; ticks stay as they are
         if (!isMum()) break; var Dm = lessonsData(), lm = /^y(\d+)t(\d+)$/.exec(v || ''); if (!Dm || !lm || +lm[1] !== +Dm.year) break;
         var Tm = Dm.terms.filter(function (T) { return +T.term === +lm[2]; })[0], Lm = Tm && Tm.weeks[0] && Tm.weeks[0].lessons[0]; if (!Lm) break;
-        lrec().pos = { code: Lm.code, ci: 0 }; A().save(); A().toast('Her lessons now start at ' + name(v) + '. Her ticks are kept.'); refresh(); break;
+        var LRm = lrec(); LRm.posBack = LRm.pos ? { code: LRm.pos.code, ci: LRm.pos.ci } : 'none'; LRm.pos = { code: Lm.code, ci: 0 }; A().save(); A().toast('Her lessons now start at ' + name(v) + '. Her ticks are kept.'); refresh(); break;
+      case 'bp-lback': if (!isMum()) break; var LRb = lrec(); if (!LRb.posBack) break; LRb.pos = LRb.posBack === 'none' ? null : LRb.posBack; delete LRb.posBack; A().save(); A().toast('Her lessons are back where they were.'); refresh(); break;
+      case 'bp-cancel': // only an empty check, so nothing she did is lost; the check it replaced carries on
+        if (!isMum()) break; var Rc = rec(), rc = Rc.runs[Rc.runs.length - 1]; if (!rc || rc.place || !emptyRun(rc) || Rc.runs.length < 2) break;
+        Rc.runs.pop(); var pr = Rc.runs[Rc.runs.length - 1]; if (pr && pr.byNew && pr.place === 'stopped') { delete pr.place; delete pr.done; delete pr.byNew; }
+        A().save(); A().toast('Cancelled.'); refresh(); break;
       case 'bp-unmove': // Mum takes back the last move, so she can change that term's marks and save again
         if (!isMum()) break; var ru = run(); if (!ru || !ru.hist || !ru.hist.length || ru.place === 'stopped') break;
         if (U.sure !== 'unmove') { U.sure = 'unmove'; refresh(); setTimeout(function () { if (U.sure === 'unmove') { U.sure = ''; refresh(); } }, 4000); break; }
