@@ -47,6 +47,7 @@
       return (w ? '<span class="bp-w">' + w.trim() + '</span>' : '') + '<span class="bp-fr"><span>' + n + '</span><span>' + d + '</span></span>';
     });
     h = h.replace(/‾\{([^}]*)\}/g, '<span class="g-seg">$1</span>');
+    h = h.replace(/↔\{([^}]*)\}/g, '<span class="g-line">$1</span>');   // a line's name, with a double arrow over the letters
     h = h.replace(/\{\{(.*?)\|(.*?)\}\}/g, '<span class="bp-fr"><span>$1</span><span>$2</span></span>').replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>');
     return h.replace(/⟬(@?)([\w-]+)⟭/g, function (m, big, n) { var u = img(n); return u ? '<img class="' + (big ? 'bl-gd' : 'bl-gdi') + '" src="' + u + '" alt="From the guide">' : '<span class="muted">(picture)</span>'; });
   }
@@ -531,7 +532,7 @@
   // A number answer: she types hers and the app compares. A spoken or written answer: she says or writes hers, then looks.
   // A different answer gets a think-again prompt first; the guide's answer shows only after a second try.
   var BL = { n: 0, s: null, c: null };
-  function ansText(x) { return x.replace(/\{(\d+) ([\d.]+)\/([\d.]+)\}/g, '$1 $2/$3').replace(/\{\{(.*?)\|(.*?)\}\}/g, '($1)/($2)').replace(/\{([^}]*)\}/g, '$1').replace(/\^\{([^}]*)\}/g, '^$1').replace(/‾\{([^}]*)\}/g, '$1'); }
+  function ansText(x) { return x.replace(/↔\{([^}]*)\}/g, '$1').replace(/\{(\d+) ([\d.]+)\/([\d.]+)\}/g, '$1 $2/$3').replace(/\{\{(.*?)\|(.*?)\}\}/g, '($1)/($2)').replace(/\{([^}]*)\}/g, '$1').replace(/\^\{([^}]*)\}/g, '^$1').replace(/‾\{([^}]*)\}/g, '$1'); }
   function numVal(t) {
     t = String(t).trim().replace(/,(?=\d{3})/g, '').replace(/^\$/, '').replace(/\s*(¢|%|°|″|′|cents?|units?|ft\.?|in\.?|feet|inches|cm|mm|m|km|yd|lb|oz|g|kg)$/i, '').trim();
     var m;
@@ -571,7 +572,7 @@
   }
   // ---------- the iPad's own voice (free, offline): reads the plain text of the step, never the teacher's notes as they are.
   // Where a note tells the teacher to do something, she hears a simple version written from it (c.say), checked against the guide.
-  function plain(t) { return String(t).replace(/⟨[^⟩]*⟩/g, ' ').replace(/⟬[^⟭]*⟭/g, ' ').replace(/\{(\d+ )?([\d.,]+)\/([\d.,]+)\}/g, function (m, w, n, d) { return (w || '') + n + ' over ' + d; }).replace(/\^\{([^}]*)\}/g, '$1').replace(/‾\{([^}]*)\}/g, '$1').replace(/[⟪⟫]/g, '').replace(/\s+/g, ' ').trim(); }
+  function plain(t) { return String(t).replace(/⟨[^⟩]*⟩/g, ' ').replace(/⟬[^⟭]*⟭/g, ' ').replace(/\{(\d+ )?([\d.,]+)\/([\d.,]+)\}/g, function (m, w, n, d) { return (w || '') + n + ' over ' + d; }).replace(/\^\{([^}]*)\}/g, '$1').replace(/‾\{([^}]*)\}/g, '$1').replace(/↔\{([^}]*)\}/g, 'line $1').replace(/[⟪⟫]/g, '').replace(/\s+/g, ' ').trim(); }
   function sayText(c) {
     var k = 0, say = c.say || [], out = [];
     var one = function (t) { return plain(String(t).replace(/⟦([^⟧]*)⟧/g, function () { var r = say[k++]; return r ? ' ' + r + ' ' : ' '; })); };

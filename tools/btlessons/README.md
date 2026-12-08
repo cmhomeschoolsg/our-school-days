@@ -12,9 +12,17 @@ python3 parse.py y1_guide.json 1 y1.json
 python3 cards.py y1.json ar1.json
 python3 build1.py ar1.json old_guide.json ar1_final.json notes1_private.json ovr1_private.json
 python3 sheets.py 1 png pr=… key=… ca=… rf=…
+python3 fixpics.py ar1_final.json ar1
 python3 lock.py ar1_final.json ar1 png sheets1_all.json links1.json
 ```
 
 `notes1_private.json` holds the think-again prompts and the spoken versions of the teacher notes; `ovr1_private.json`
 holds the three coin tables set out again from the page. Both quote the bought guide, so they are kept on Mum's Mac
 (Our School Days private), not here.
+
+## Pictures in the right place (8 Dec 2026)
+
+Before `lock.py`, always run `python3 fixpics.py <lessons.json> <ig1|ar5|ar1>`. `extract.py` can put a picture from the
+guide on the wrong step when the guide's PDF reuses one picture object (the geometry guide's "line AB" came out as a
+picture of line CD). `fixpics.py` lists every move, each checked against the guide's page, and types small line symbols
+(↔{AB}) instead of using pictures of them.
