@@ -41,7 +41,8 @@
     y5: [['counter', 'Counter'], ['bead', 'Bead'], ['die', 'Die'], ['block', 'Block'], ['stick', 'Stick'], ['bundle', 'Bundle of 10'], ['penny', 'Penny'], ['dime', 'Dime'], ['quarter', 'Quarter'], ['dollar', '$1 bill']]
   };
   // Place value mat, as Year 1 teaches it: ten bundles on the left, units on the right.
-  // The reminders are in our own words: the guide's wording is bought text and stays off GitHub.
+  // Two reminders use the Year 1 guide's own words (T1.W7.L2). That wording is bought text, so it lives only in the
+  // locked lesson file (opts.pv); here on GitHub, and before the file is unlocked, they are in our own words.
   var TENS = { bundle: 1, chain: 1, dime: 1 }, UNITS = { stick: 1, bead: 1, penny: 1 }, HUND = { dollar: 1 };
   function pvGet() { var S = A().S(); var m = (S.tbl[T.who] || {})['pv|' + T.key]; return m == null ? (T.set === 'y1' && !/T1W[1-6]\D/.test(T.key) ? 2 : 0) : m; }   // Year 1 meets tens and units in Term 1, Week 7
   function cols(n) { return n === 3 ? ['Hundreds', 'Tens', 'Units'] : n === 2 ? ['Tens', 'Units'] : []; }
@@ -57,16 +58,18 @@
       else if (HUND[it.k] && n === 3 && c !== 0) wrongH++;
     });
     var m = [];
-    if (wrongT) m.push('A ten (a bundle, a chain of ten or a dime) goes in the <b>Tens</b>' + (n === 2 ? ', on the left' : '') + '. The bigger place is always on the left.');
+    var pv = T.pv || {};
+    if (wrongT) m.push('A ten (a bundle, a chain of ten or a dime) goes in the <b>Tens</b>' + (pv.sort ? '. ' + pv.sort : (n === 2 ? ', on the left' : '') + '. The bigger place is always on the left.'));
     if (wrongU) m.push('One stick, one bead or one penny is a unit. Units go in the <b>Units</b>, on the right.');
     if (wrongH) m.push('A dollar is one hundred cents. It goes in the <b>Hundreds</b>, on the left.');
     var big = Object.keys(loose).filter(function (k) { return loose[k] >= 10; })[0];
-    if (big) m.push('Count your units. Do you have ten? Ten units make one ten, so bundle them together' + (big === 'penny' ? ' (ten pennies make a dime)' : '') + ', and the ten goes in the <b>Tens</b>.');
+    if (big) m.push(pv.bundle ? 'Count your units. ' + pv.bundle + (big === 'penny' ? ' Ten pennies make a dime.' : '') + ' The ten goes in the <b>Tens</b>.'
+      : 'Count your units. Do you have ten? Ten units make one ten, so bundle them together' + (big === 'penny' ? ' (ten pennies make a dime)' : '') + ', and the ten goes in the <b>Tens</b>.');
     if (n === 3 && tens >= 10) m.push('Count your tens. Ten tens make one hundred, and a hundred goes in the <b>Hundreds</b>.');
     return m.length ? '<div class="tb-pvnote">' + m.map(function (x) { return '<p>💡 ' + x + '</p>'; }).join('') + '</div>' : '';
   }
   function html(who, key, set, opts) {
-    T.who = who; T.key = key; T.set = set || 'y5'; T.bgs = (opts && opts.bgs) || [];
+    T.who = who; T.key = key; T.set = set || 'y5'; T.bgs = (opts && opts.bgs) || []; T.pv = (opts && opts.pv) || null;
     var items = store(), sel = T.sel != null && items[T.sel] ? items[T.sel] : null, set0 = SETS[T.set] || SETS.y5;
     var h = '<div class="tb-pal">' + set0.map(function (x) { return '<button class="tb-add" data-act="tb-add" data-v="' + x[0] + '">' + art({ k: x[0], v: 1 }) + '<small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>';
     h += '<details class="tb-more"' + (T.set === 'y1' ? ' open' : '') + '><summary>' + (T.set === 'y1' ? 'Cards' : 'Cards and strips') + '</summary><div class="tb-pal">' +

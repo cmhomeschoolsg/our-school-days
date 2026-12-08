@@ -525,7 +525,7 @@
     } else if (S.tab === 'table' && window.SDTBL) {
       // the guide's manipulative pages (ten frames, number chart, dot chart) can lie under the things on the table
       var bgs = (Dl.sheets || []).filter(function (e) { return e.kind === 'rf' && /^(Ten Frame|Two Ten Frames|Number Chart|Dot Chart)$/.test(e.title); }).map(function (e) { return { id: e.id, title: e.title, url: img(e.pages[0]), ar: (e.h / e.w) || 1.294 }; });
-      h += window.SDTBL.html(U.who, 'L|' + P.L.code, P.geo ? 'y5' : (Dl.year === 1 ? 'y1' : 'y5'), { bgs: bgs });
+      h += window.SDTBL.html(U.who, 'L|' + P.L.code, P.geo ? 'y5' : (Dl.year === 1 ? 'y1' : 'y5'), { bgs: bgs, pv: Dl.pv });
     }
     else if (S.tab === 'paper') h += '<p class="small muted">Worked it in your notebook? Take a photo of it.</p>' + photo(w);
     else { U.open[w] = true; h += board(w).replace(/<button class="bt-inkb" data-act="bp-board"[^>]*>Close the board<\/button>/, ''); }
