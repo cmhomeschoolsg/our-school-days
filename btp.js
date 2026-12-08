@@ -86,19 +86,16 @@
     if (ro) return has ? '<div class="bp-board ro"><canvas data-bpk="' + esc(k) + '" data-ro="1"></canvas></div>' : '';
     if (!U.open[k]) return '<button class="btn ghost small" data-act="bp-board" data-v="' + esc(k) + '">✏️ ' + (has ? 'Open my board' : 'Work it on the board') + '</button>';
     return '<div class="bp-tools"><button class="bt-pen' + (!PEN.er && PEN.c === 0 ? ' on' : '') + '" style="--pc:#2b2b2b" data-act="bp-pen" data-v="0" aria-label="Pencil"></button><button class="bt-pen' + (!PEN.er && PEN.c === 1 ? ' on' : '') + '" style="--pc:#d62828" data-act="bp-pen" data-v="1" aria-label="Red"></button><button class="bt-pen' + (!PEN.er && PEN.c === 2 ? ' on' : '') + '" style="--pc:#1d4ed8" data-act="bp-pen" data-v="2" aria-label="Blue"></button>' +
-      '<button class="bt-inkb bp-fing' + (finger(bg) ? ' on' : '') + '" data-act="bp-fing" data-v="' + (bg ? 's' : 'b') + '">' + (finger(bg) ? '✍️ Finger writes' : '✋ Finger scrolls') + '</button>' +
       '<button class="bt-inkb' + (PEN.er ? ' on' : '') + '" data-act="bp-pen" data-v="er">Rubber</button><button class="bt-inkb" data-act="bp-undo" data-v="' + esc(k) + '">↶ Undo</button><button class="bt-inkb" data-act="bp-clear" data-v="' + esc(k) + '">Clear</button><button class="bt-inkb" data-act="bp-board" data-v="' + esc(k) + '">Close the board</button></div>' +
       '<div class="bp-board"' + st + '><canvas data-bpk="' + esc(k) + '"' + da + (bg ? ' data-bg="1"' : '') + ' style="aspect-ratio:' + (1 / (ar || 0.6)) + '"></canvas></div>';
   }
-  // 8 Dec 2026 (Mum: scrolling the sheet drew on it). On a printable sheet a finger scrolls; only the Apple Pencil (or
-  // a mouse) writes, unless she taps "✋ Finger scrolls" to make the finger write. On the blank board a finger writes, as
-  // before. Her choice is kept on this tablet for each kind.
-  var FING = null;
-  function finger(bg) {
-    if (!FING) { try { FING = JSON.parse(localStorage.getItem('bpfinger') || 'null'); } catch (e) {} FING = FING || { s: 0, b: 1 }; }
-    return !!FING[bg ? 's' : 'b'];
+  // 8 Dec 2026 (Mum: scrolling the sheet drew on it; she wants it as the iPad works). One finger or the Apple Pencil
+  // writes; two fingers scroll the page, and a stroke the first finger had started is taken back. Once the pencil has
+  // been used, a resting hand never writes (one finger does nothing, two still scroll).
+  function scroller(el) {
+    for (var p = el.parentElement; p; p = p.parentElement) { var o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p; }
+    return document.scrollingElement || document.documentElement;
   }
-  function fingerSet(kind) { finger(); FING[kind] = FING[kind] ? 0 : 1; try { localStorage.setItem('bpfinger', JSON.stringify(FING)); } catch (e) {} }
   function initBoards() {
     document.querySelectorAll('canvas[data-bpk]').forEach(function (cv) {
       if (cv._on) return; cv._on = 1;
@@ -107,23 +104,37 @@
       var size = function () { var d = window.devicePixelRatio || 1, w = Math.round(cv.clientWidth * d); if (!w) return; if (cv.width !== w) { cv.width = w; cv.height = Math.round(w * ar); } inkDraw(cv, inkOps(k)); };
       size(); if (window.ResizeObserver) new ResizeObserver(size).observe(cv);
       if (ro) return;
-      var cur = null, pen = false, bgc = !!cv.getAttribute('data-bg');
-      // a finger that doesn't write leaves the page free to scroll
-      cv.style.touchAction = finger(bgc) ? 'none' : 'pan-x pan-y pinch-zoom';
+      var cur = null, pen = false, T = {}, nT = 0, two = null, sc = null;
+      cv.style.touchAction = 'none';
       var pos = function (e) { var r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * 2000 / r.width), Math.round((e.clientY - r.top) * 2000 / r.width)]; };
+      var mid = function () { var x = 0, y = 0, n = 0; for (var id in T) { x += T[id][0]; y += T[id][1]; n++; } return [x / n, y / n]; };
       cv.addEventListener('pointerdown', function (e) {
-        if (e.pointerType === 'pen') pen = true; if (e.pointerType === 'touch' && (pen || !finger(bgc))) return;
-        window.SDdrawing = 1; var p = pos(e); cur = ['d', PEN.er ? -1 : PEN.c, p[0], p[1]]; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+        if (e.pointerType === 'pen') pen = true;
+        if (e.pointerType === 'touch') {
+          if (!T[e.pointerId]) nT++; T[e.pointerId] = [e.clientX, e.clientY]; e.preventDefault();
+          if (nT >= 2) {   // two fingers: scroll, and take back what the first finger began to draw
+            if (cur && cur.touch) { cur = null; inkDraw(cv, inkOps(k)); later(); }
+            two = mid(); sc = scroller(cv); return;
+          }
+          if (pen || two) return;
+        }
+        window.SDdrawing = 1; var p = pos(e); cur = ['d', PEN.er ? -1 : PEN.c, p[0], p[1]]; if (e.pointerType === 'touch') cur.touch = 1;
+        try { cv.setPointerCapture(e.pointerId); } catch (er) {}
         inkLine(cv.getContext('2d'), cv.width, cur, 2); e.preventDefault();
       });
       cv.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch' && T[e.pointerId]) {
+          T[e.pointerId] = [e.clientX, e.clientY];
+          if (two) { var m = mid(); sc.scrollTop -= m[1] - two[1]; sc.scrollLeft -= m[0] - two[0]; two = m; e.preventDefault(); return; }
+        }
         if (!cur) return; var p = pos(e), n = cur.length; if (Math.abs(p[0] - cur[n - 2]) + Math.abs(p[1] - cur[n - 1]) < 4) return;
         cur.push(p[0], p[1]); if (cur[1] < 0) inkDraw(cv, inkOps(k).concat([cur])); else inkLine(cv.getContext('2d'), cv.width, cur, cur.length - 4); e.preventDefault();
       });
+      var lift = function (e) { if (e.pointerType === 'touch' && T[e.pointerId]) { delete T[e.pointerId]; nT--; if (!nT) two = null; } };
       // while she is writing, a sync from another iPad waits until she lifts the pen (it used to redraw the page mid-stroke)
       var later = function () { window.SDdrawing = 0; if (window.SDredrawWanted) { window.SDredrawWanted = 0; setTimeout(function () { if (window.SD) window.SD.redraw(); }, 0); } };
-      var up = function () { if (!cur) return; var ops = inkOps(k); ops.push(cur); cur = null; inkPut(k, ops); inkDraw(cv, ops); later(); };
-      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function () { cur = null; inkDraw(cv, inkOps(k)); later(); });
+      var up = function (e) { lift(e); if (!cur) return; var ops = inkOps(k); delete cur.touch; ops.push(cur); cur = null; inkPut(k, ops); inkDraw(cv, ops); later(); };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { lift(e); if (!cur) return; cur = null; inkDraw(cv, inkOps(k)); later(); });
     });
   }
   // ---------- photos of her paper: shrunk, kept on this tablet, sent to the others like other photos ----------
@@ -953,7 +964,6 @@
         R.runs.push({ id: A().today() + (R.runs.some(function (x) { return x.id.indexOf(A().today()) === 0; }) ? ' (' + (R.runs.length + 1) + ')' : ''), start: first, cur: first, res: {} });
         A().save(); A().toast('Check started at ' + name(first)); refresh(); break;
       case 'bp-board': U.open[v] = !U.open[v]; refresh(); break;
-      case 'bp-fing': fingerSet(v); A().toast(finger(v === 's') ? 'Your finger writes now. Scroll beside the page, or tap ✍️ to scroll again.' : 'Your finger scrolls now. Write with the pencil, or tap ✋ to write with your finger.'); refresh(); break;
       case 'bp-pen': if (v === 'er') PEN.er = !PEN.er; else { PEN.c = +v; PEN.er = false; } refresh(); break;
       case 'bp-undo': var o = inkOps(v); if (!o.length) { A().toast('Nothing to undo'); break; } o.pop(); inkPut(v, o); refresh(); break;
       case 'bp-clear': var o2 = inkOps(v); if (!inkVisible(o2).length) break; o2.push(['c']); inkPut(v, o2); A().toast('Cleared. ↶ Undo brings it back.'); refresh(); break;
