@@ -11237,6 +11237,14 @@ window.CONTENT = {
 "open": "stretch"
 },
 {
+"id": "m_p_rhythm",
+"pick": "L_mrhythm",
+"n": 1,
+"label": "Rhythm",
+"icon": "🥁",
+"mins": 15
+},
+{
 "id": "m_p_sing",
 "pick": "L_msing",
 "n": 1,
@@ -11350,14 +11358,6 @@ window.CONTENT = {
 {
 "name": "Afternoon",
 "items": [
-{
-"id": "m_p_rhythm",
-"pick": "L_mrhythm",
-"n": 1,
-"label": "Rhythm",
-"icon": "🥁",
-"mins": 15
-},
 {
 "id": "m_p_creative",
 "pick": "L_mcreative",
