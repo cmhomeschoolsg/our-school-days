@@ -119,6 +119,8 @@ TOPICS = [
   'app': 'Holden pp. 96–110 Light, Shadows (object lesson)'},
  {'id': 'heat', 'lv': 'P4', 'th': 'Energy', 't': 'Heat and temperature; good and poor conductors of heat',
   'app': 'Holden pp. 73–77, 88–90 (object lesson) · Fabre: The Thermometer'},
+ {'id': 'cells', 'lv': 'P5', 'th': 'Systems', 't': 'Cells: the parts of plant and animal cells and what they do',
+  'app': ''},
  {'id': 'plantrep', 'lv': 'P5', 'th': 'Cycles', 't': 'Reproduction in plants: pollination, fertilisation, seed dispersal, germination',
   'app': 'Buckley L4–6, L16 · Fabre: The Blossom, Pollen, Fruit, The Bumble-bee'},
  {'id': 'humanrep', 'lv': 'P5', 'th': 'Cycles', 't': 'Reproduction in humans (a sperm joins an egg)',
@@ -200,8 +202,14 @@ holden = {'label': 'Object Lesson', 'book': 'The Sciences: Physics, Chemistry an
              'blocks': [hblock(k, x) for k, _, x in HP[starts[n]:starts[n + 1]]]} for n, (p, t, g, _) in enumerate(HR)]}
 assert all(it['blocks'] for it in holden['items'])
 
+import importlib.util
+_g = importlib.util.spec_from_file_location('guides', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guides.py'))
+guides = importlib.util.module_from_spec(_g); _g.loader.exec_module(guides)
+_bank = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bank.json')
+BANK = json.load(open(_bank)) if os.path.exists(_bank) else {'papers': []}
 out = {'note': 'Emma’s PSLE practice and Science topic map. Built by tools/psle/build.py.',
-       'psleYear': 2028, 'names': NAMES, 'subjects': SUBJ, 'order': ['eng', 'math', 'sci', 'zh'], 'topics': TOPICS}
+       'psleYear': 2028, 'names': NAMES, 'subjects': SUBJ, 'order': ['eng', 'math', 'sci', 'zh'], 'topics': TOPICS,
+       'guides': guides.guides(), 'bank': BANK}
 root = os.path.join(os.path.dirname(__file__), '..', '..')
 with open(os.path.join(root, 'data', 'psle.js'), 'w', encoding='utf-8') as f:
     f.write('// Emma’s PSLE practice (sections of real school papers from sgexampapers.com), the MOE Science topic map, and Holden’s The Sciences.\n')

@@ -212,6 +212,18 @@
       psAct(act, v, el);
       return;
     }
+    if (act === 'psq-markopen') {
+      if (hasPin('mum'))
+        askPin('mum', 'check', function () {
+          openSheet('psqmark:' + v);
+        });
+      else openSheet('psqmark:' + v);
+      return;
+    }
+    if (act.indexOf('psq-') === 0) {
+      psqAct(act, v, el);
+      return;
+    }
     if (act.indexOf('bk-') === 0) {
       bkAct(act, v);
       return;

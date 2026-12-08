@@ -362,7 +362,8 @@
             .join('') +
           '</ul></details>'
         : '') +
-      '<div class="btns" style="margin-top:8px"><button class="btn small" data-act="sheet" data-v="pslesci">🔬 Science topics for PSLE</button></div></div>'
+      '<div class="btns" style="margin-top:8px"><button class="btn small" data-act="sheet" data-v="pslesci">🔬 Science topics for PSLE</button></div></div>' +
+      psqMumCard()
     );
   }
   function psleSciSheet() {

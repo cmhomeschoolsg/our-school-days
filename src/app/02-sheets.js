@@ -199,7 +199,11 @@
       case 'exam':
         return examSheet(parts[1]);
       case 'psle':
-        return psleSheet(parts[1]);
+        return psqSheet(parts[1]) || psleSheet(parts[1]);
+      case 'psg':
+        return psgSheet(parts.slice(1).join(':'));
+      case 'psqmark':
+        return psqMarkSheet(parts[1]);
       case 'pslesci':
         return psleSciSheet();
       case 'pin':

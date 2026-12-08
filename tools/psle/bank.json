@@ -1,0 +1,3338 @@
+{
+"papers": [
+{
+"id": "zh-henry-park-2025-p5",
+"subj": "zh",
+"sc": "henry-park",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "yw",
+"label": "语文应用 Language use"
+},
+{
+"id": "dw",
+"label": "短文填充 Cloze"
+},
+{
+"id": "yd1",
+"label": "阅读理解一 Reading 1"
+},
+{
+"id": "dh",
+"label": "完成对话 Complete the dialogue"
+},
+{
+"id": "yd2",
+"label": "阅读理解二 Reading 2"
+},
+{
+"id": "zw",
+"label": "作文 Composition (Paper 1)"
+}
+],
+"items": [
+{
+"id": "zh-henry-park-2025-yw-1",
+"sec": "yw",
+"n": 1,
+"t": "yw",
+"k": "mcqn",
+"m": 6,
+"np": 3,
+"img": "chinese_henry-park_2025_p5_sa2_yw_1",
+"g": "yw",
+"pl": [
+"1",
+"2",
+"3"
+]
+},
+{
+"id": "zh-henry-park-2025-yw-4",
+"sec": "yw",
+"n": 4,
+"t": "yw",
+"k": "mcqn",
+"m": 10,
+"np": 5,
+"img": "chinese_henry-park_2025_p5_sa2_yw_4",
+"g": "yw",
+"pl": [
+"4",
+"5",
+"6",
+"7",
+"8"
+]
+},
+{
+"id": "zh-henry-park-2025-yw-9",
+"sec": "yw",
+"n": 9,
+"t": "yw",
+"k": "mcqn",
+"m": 8,
+"np": 4,
+"img": "chinese_henry-park_2025_p5_sa2_yw_9",
+"g": "yw",
+"pl": [
+"9",
+"10",
+"11",
+"12"
+]
+},
+{
+"id": "zh-henry-park-2025-yw-13",
+"sec": "yw",
+"n": 13,
+"t": "yw",
+"k": "mcqn",
+"m": 6,
+"np": 3,
+"img": "chinese_henry-park_2025_p5_sa2_yw_13",
+"g": "yw",
+"pl": [
+"13",
+"14",
+"15"
+]
+},
+{
+"id": "zh-henry-park-2025-dw-16",
+"sec": "dw",
+"n": 16,
+"t": "dw",
+"k": "mcqn",
+"m": 10,
+"np": 5,
+"img": "chinese_henry-park_2025_p5_sa2_dw_16",
+"g": "dw",
+"pl": [
+"16",
+"17",
+"18",
+"19",
+"20"
+]
+},
+{
+"id": "zh-henry-park-2025-yd1-21",
+"sec": "yd1",
+"n": 21,
+"t": "yd1",
+"k": "mcqn",
+"m": 10,
+"np": 5,
+"img": "chinese_henry-park_2025_p5_sa2_yd1_21",
+"g": "yd1",
+"pl": [
+"21",
+"22",
+"23",
+"24",
+"25"
+]
+},
+{
+"id": "zh-henry-park-2025-dh-26",
+"sec": "dh",
+"n": 26,
+"t": "dh",
+"k": "short",
+"m": 8,
+"np": 4,
+"img": "chinese_henry-park_2025_p5_sa2_dh_26",
+"g": "dh",
+"pl": [
+"26",
+"27",
+"28",
+"29"
+]
+},
+{
+"id": "zh-henry-park-2025-yd2-30",
+"sec": "yd2",
+"n": 30,
+"t": "yd2",
+"k": "mcqn",
+"m": 6,
+"np": 3,
+"img": "chinese_henry-park_2025_p5_sa2_yd2_30",
+"g": "yd2",
+"pl": [
+"30",
+"31",
+"32"
+]
+},
+{
+"id": "zh-henry-park-2025-yd2-33",
+"sec": "yd2",
+"n": 33,
+"t": "yd2",
+"k": "open",
+"m": 4,
+"np": 1,
+"img": "chinese_henry-park_2025_p5_sa2_yd2_33",
+"g": "yd2",
+"pl": [
+"33 短信"
+]
+},
+{
+"id": "zh-henry-park-2025-yd2-34",
+"sec": "yd2",
+"n": 34,
+"t": "yd2",
+"k": "short",
+"m": 4,
+"np": 2,
+"img": "chinese_henry-park_2025_p5_sa2_yd2_34",
+"g": "yd2",
+"pl": [
+"34",
+"35"
+]
+},
+{
+"id": "zh-henry-park-2025-yd2-36",
+"sec": "yd2",
+"n": 36,
+"t": "yd2",
+"k": "open",
+"m": 18,
+"np": 5,
+"img": "chinese_henry-park_2025_p5_sa2_yd2_36",
+"g": "yd2",
+"pl": [
+"36 (2分)",
+"37 (4分)",
+"38 (4分)",
+"39 (4分)",
+"40 (4分)"
+]
+},
+{
+"id": "zh-henry-park-2025-zw-1",
+"sec": "zw",
+"n": 1,
+"t": "zw",
+"k": "open",
+"m": 40,
+"np": 1,
+"img": "chinese_henry-park_2025_p5_sa2_zw_1",
+"g": "zw",
+"paper": 1
+}
+]
+},
+{
+"id": "zh-rosyth-2025-p5",
+"subj": "zh",
+"sc": "rosyth",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "yw",
+"label": "语文应用 Language use"
+},
+{
+"id": "dw",
+"label": "短文填充 Cloze"
+},
+{
+"id": "yd1",
+"label": "阅读理解一 Reading 1"
+},
+{
+"id": "dh",
+"label": "完成对话 Complete the dialogue"
+},
+{
+"id": "yd2",
+"label": "阅读理解二 Reading 2"
+}
+],
+"items": [
+{
+"id": "zh-rosyth-2025-yw-1",
+"sec": "yw",
+"n": 1,
+"t": "yw",
+"k": "mcqn",
+"m": 8,
+"np": 4,
+"img": "chinese_rosyth_2025_p5_sa2_yw_1",
+"g": "yw",
+"pl": [
+"1",
+"2",
+"3",
+"4"
+]
+},
+{
+"id": "zh-rosyth-2025-yw-5",
+"sec": "yw",
+"n": 5,
+"t": "yw",
+"k": "mcqn",
+"m": 10,
+"np": 5,
+"img": "chinese_rosyth_2025_p5_sa2_yw_5",
+"g": "yw",
+"pl": [
+"5",
+"6",
+"7",
+"8",
+"9"
+]
+},
+{
+"id": "zh-rosyth-2025-yw-10",
+"sec": "yw",
+"n": 10,
+"t": "yw",
+"k": "mcqn",
+"m": 8,
+"np": 4,
+"img": "chinese_rosyth_2025_p5_sa2_yw_10",
+"g": "yw",
+"pl": [
+"10",
+"11",
+"12",
+"13"
+]
+},
+{
+"id": "zh-rosyth-2025-yw-14",
+"sec": "yw",
+"n": 14,
+"t": "yw",
+"k": "mcqn",
+"m": 4,
+"np": 2,
+"img": "chinese_rosyth_2025_p5_sa2_yw_14",
+"g": "yw",
+"pl": [
+"14",
+"15"
+]
+},
+{
+"id": "zh-rosyth-2025-dw-16",
+"sec": "dw",
+"n": 16,
+"t": "dw",
+"k": "mcqn",
+"m": 10,
+"np": 5,
+"img": "chinese_rosyth_2025_p5_sa2_dw_16",
+"g": "dw",
+"pl": [
+"16",
+"17",
+"18",
+"19",
+"20"
+]
+},
+{
+"id": "zh-rosyth-2025-yd1-21",
+"sec": "yd1",
+"n": 21,
+"t": "yd1",
+"k": "mcqn",
+"m": 10,
+"np": 5,
+"img": "chinese_rosyth_2025_p5_sa2_yd1_21",
+"g": "yd1",
+"pl": [
+"21",
+"22",
+"23",
+"24",
+"25"
+]
+},
+{
+"id": "zh-rosyth-2025-dh-26",
+"sec": "dh",
+"n": 26,
+"t": "dh",
+"k": "short",
+"m": 8,
+"np": 4,
+"img": "chinese_rosyth_2025_p5_sa2_dh_26",
+"g": "dh",
+"pl": [
+"26",
+"27",
+"28",
+"29"
+]
+},
+{
+"id": "zh-rosyth-2025-yd2-30",
+"sec": "yd2",
+"n": 30,
+"t": "yd2",
+"k": "mcqn",
+"m": 6,
+"np": 3,
+"img": "chinese_rosyth_2025_p5_sa2_yd2_30",
+"g": "yd2",
+"pl": [
+"30",
+"31",
+"32"
+]
+},
+{
+"id": "zh-rosyth-2025-yd2-33",
+"sec": "yd2",
+"n": 33,
+"t": "yd2",
+"k": "open",
+"m": 4,
+"np": 1,
+"img": "chinese_rosyth_2025_p5_sa2_yd2_33",
+"g": "yd2",
+"pl": [
+"33 便条"
+]
+},
+{
+"id": "zh-rosyth-2025-yd2-34",
+"sec": "yd2",
+"n": 34,
+"t": "yd2",
+"k": "short",
+"m": 4,
+"np": 2,
+"img": "chinese_rosyth_2025_p5_sa2_yd2_34",
+"g": "yd2",
+"pl": [
+"34",
+"35"
+]
+},
+{
+"id": "zh-rosyth-2025-yd2-36",
+"sec": "yd2",
+"n": 36,
+"t": "yd2",
+"k": "open",
+"m": 18,
+"np": 5,
+"img": "chinese_rosyth_2025_p5_sa2_yd2_36",
+"g": "yd2",
+"pl": [
+"36 (3分)",
+"37 (3分)",
+"38 (4分)",
+"39 (4分)",
+"40 (4分)"
+]
+}
+]
+},
+{
+"id": "eng-nanyang-2025-p5",
+"subj": "eng",
+"sc": "nanyang",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "gr",
+"label": "Grammar (multiple choice)"
+},
+{
+"id": "voc",
+"label": "Vocabulary (multiple choice)"
+},
+{
+"id": "vis",
+"label": "Visual text (multiple choice)"
+},
+{
+"id": "gcl",
+"label": "Grammar cloze"
+},
+{
+"id": "ed",
+"label": "Editing for spelling and grammar"
+},
+{
+"id": "ccl",
+"label": "Comprehension cloze"
+},
+{
+"id": "syn",
+"label": "Synthesis and transformation"
+},
+{
+"id": "comp",
+"label": "Comprehension (open-ended)"
+},
+{
+"id": "sit",
+"label": "Situational writing"
+},
+{
+"id": "cw",
+"label": "Continuous writing"
+}
+],
+"items": [
+{
+"id": "eng-nanyang-2025-gr-1",
+"sec": "gr",
+"n": 1,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_1",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-2",
+"sec": "gr",
+"n": 2,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_2",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-3",
+"sec": "gr",
+"n": 3,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_3",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-4",
+"sec": "gr",
+"n": 4,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_4",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-5",
+"sec": "gr",
+"n": 5,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_5",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-6",
+"sec": "gr",
+"n": 6,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_6",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-7",
+"sec": "gr",
+"n": 7,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_7",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-8",
+"sec": "gr",
+"n": 8,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_8",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-9",
+"sec": "gr",
+"n": 9,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_9",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-gr-10",
+"sec": "gr",
+"n": 10,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_gr_10",
+"g": "gr"
+},
+{
+"id": "eng-nanyang-2025-voc-11",
+"sec": "voc",
+"n": 11,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_voc_11",
+"g": "voc"
+},
+{
+"id": "eng-nanyang-2025-voc-12",
+"sec": "voc",
+"n": 12,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_voc_12",
+"g": "voc"
+},
+{
+"id": "eng-nanyang-2025-voc-13",
+"sec": "voc",
+"n": 13,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_voc_13",
+"g": "voc"
+},
+{
+"id": "eng-nanyang-2025-voc-14",
+"sec": "voc",
+"n": 14,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_voc_14",
+"g": "voc"
+},
+{
+"id": "eng-nanyang-2025-voc-15",
+"sec": "voc",
+"n": 15,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_voc_15",
+"g": "voc"
+},
+{
+"id": "eng-nanyang-2025-voc-16",
+"sec": "voc",
+"n": 16,
+"t": "voc",
+"k": "mcqn",
+"m": 5,
+"np": 5,
+"img": "english_nanyang_2025_p5_sa2_voc_16",
+"g": "voc",
+"pl": [
+"16",
+"17",
+"18",
+"19",
+"20"
+]
+},
+{
+"id": "eng-nanyang-2025-vis-21",
+"sec": "vis",
+"n": 21,
+"t": "vis",
+"k": "mcqn",
+"m": 5,
+"np": 5,
+"img": "english_nanyang_2025_p5_sa2_vis_21",
+"g": "vis",
+"pl": [
+"21",
+"22",
+"23",
+"24",
+"25"
+]
+},
+{
+"id": "eng-nanyang-2025-gcl-26",
+"sec": "gcl",
+"n": 26,
+"t": "gcl",
+"k": "short",
+"m": 10,
+"np": 10,
+"img": "english_nanyang_2025_p5_sa2_gcl_26",
+"g": "gcl",
+"pl": [
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35"
+]
+},
+{
+"id": "eng-nanyang-2025-ed-36",
+"sec": "ed",
+"n": 36,
+"t": "ed",
+"k": "short",
+"m": 10,
+"np": 10,
+"img": "english_nanyang_2025_p5_sa2_ed_36",
+"g": "ed",
+"pl": [
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45"
+]
+},
+{
+"id": "eng-nanyang-2025-ccl-46",
+"sec": "ccl",
+"n": 46,
+"t": "ccl",
+"k": "short",
+"m": 15,
+"np": 15,
+"img": "english_nanyang_2025_p5_sa2_ccl_46",
+"g": "ccl",
+"pl": [
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60"
+]
+},
+{
+"id": "eng-nanyang-2025-syn-61",
+"sec": "syn",
+"n": 61,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_syn_61",
+"g": "syn"
+},
+{
+"id": "eng-nanyang-2025-syn-62",
+"sec": "syn",
+"n": 62,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_syn_62",
+"g": "syn"
+},
+{
+"id": "eng-nanyang-2025-syn-63",
+"sec": "syn",
+"n": 63,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_syn_63",
+"g": "syn"
+},
+{
+"id": "eng-nanyang-2025-syn-64",
+"sec": "syn",
+"n": 64,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_syn_64",
+"g": "syn"
+},
+{
+"id": "eng-nanyang-2025-syn-65",
+"sec": "syn",
+"n": 65,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_syn_65",
+"g": "syn"
+},
+{
+"id": "eng-nanyang-2025-comp-66",
+"sec": "comp",
+"n": 66,
+"t": "comp",
+"k": "open",
+"m": 20,
+"np": 12,
+"img": "english_nanyang_2025_p5_sa2_comp_66",
+"g": "comp",
+"pl": [
+"66",
+"67",
+"68",
+"69 (a)",
+"69 (b)",
+"70",
+"71",
+"72",
+"73",
+"74 (a)",
+"74 (b)",
+"75"
+]
+},
+{
+"id": "eng-nanyang-2025-sit-1",
+"sec": "sit",
+"n": 1,
+"t": "sit",
+"k": "open",
+"m": 14,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_sit_1",
+"g": "sit",
+"paper": 1
+},
+{
+"id": "eng-nanyang-2025-cw-2",
+"sec": "cw",
+"n": 2,
+"t": "cw",
+"k": "open",
+"m": 36,
+"np": 1,
+"img": "english_nanyang_2025_p5_sa2_cw_2",
+"g": "cw",
+"paper": 1
+}
+]
+},
+{
+"id": "eng-tao-nan-2025-p5",
+"subj": "eng",
+"sc": "tao-nan",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "gr",
+"label": "Grammar (multiple choice)"
+},
+{
+"id": "voc",
+"label": "Vocabulary (multiple choice)"
+},
+{
+"id": "vis",
+"label": "Visual text (multiple choice)"
+},
+{
+"id": "gcl",
+"label": "Grammar cloze"
+},
+{
+"id": "ed",
+"label": "Editing for spelling and grammar"
+},
+{
+"id": "ccl",
+"label": "Comprehension cloze"
+},
+{
+"id": "syn",
+"label": "Synthesis and transformation"
+},
+{
+"id": "comp",
+"label": "Comprehension (open-ended)"
+},
+{
+"id": "sit",
+"label": "Situational writing"
+},
+{
+"id": "cw",
+"label": "Continuous writing"
+}
+],
+"items": [
+{
+"id": "eng-tao-nan-2025-gr-1",
+"sec": "gr",
+"n": 1,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_1",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-2",
+"sec": "gr",
+"n": 2,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_2",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-3",
+"sec": "gr",
+"n": 3,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_3",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-4",
+"sec": "gr",
+"n": 4,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_4",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-5",
+"sec": "gr",
+"n": 5,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_5",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-6",
+"sec": "gr",
+"n": 6,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_6",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-7",
+"sec": "gr",
+"n": 7,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_7",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-8",
+"sec": "gr",
+"n": 8,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_8",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-9",
+"sec": "gr",
+"n": 9,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_9",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-gr-10",
+"sec": "gr",
+"n": 10,
+"t": "gr",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_gr_10",
+"g": "gr"
+},
+{
+"id": "eng-tao-nan-2025-voc-11",
+"sec": "voc",
+"n": 11,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_voc_11",
+"g": "voc"
+},
+{
+"id": "eng-tao-nan-2025-voc-12",
+"sec": "voc",
+"n": 12,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_voc_12",
+"g": "voc"
+},
+{
+"id": "eng-tao-nan-2025-voc-13",
+"sec": "voc",
+"n": 13,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_voc_13",
+"g": "voc"
+},
+{
+"id": "eng-tao-nan-2025-voc-14",
+"sec": "voc",
+"n": 14,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_voc_14",
+"g": "voc"
+},
+{
+"id": "eng-tao-nan-2025-voc-15",
+"sec": "voc",
+"n": 15,
+"t": "voc",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_voc_15",
+"g": "voc"
+},
+{
+"id": "eng-tao-nan-2025-voc-16",
+"sec": "voc",
+"n": 16,
+"t": "voc",
+"k": "mcqn",
+"m": 5,
+"np": 5,
+"img": "english_tao-nan_2025_p5_sa2_voc_16",
+"g": "voc",
+"pl": [
+"16",
+"17",
+"18",
+"19",
+"20"
+]
+},
+{
+"id": "eng-tao-nan-2025-vis-21",
+"sec": "vis",
+"n": 21,
+"t": "vis",
+"k": "mcqn",
+"m": 5,
+"np": 5,
+"img": "english_tao-nan_2025_p5_sa2_vis_21",
+"g": "vis",
+"pl": [
+"21",
+"22",
+"23",
+"24",
+"25"
+]
+},
+{
+"id": "eng-tao-nan-2025-gcl-26",
+"sec": "gcl",
+"n": 26,
+"t": "gcl",
+"k": "short",
+"m": 10,
+"np": 10,
+"img": "english_tao-nan_2025_p5_sa2_gcl_26",
+"g": "gcl",
+"pl": [
+"26",
+"27",
+"28",
+"29",
+"30",
+"31",
+"32",
+"33",
+"34",
+"35"
+]
+},
+{
+"id": "eng-tao-nan-2025-ed-36",
+"sec": "ed",
+"n": 36,
+"t": "ed",
+"k": "short",
+"m": 10,
+"np": 10,
+"img": "english_tao-nan_2025_p5_sa2_ed_36",
+"g": "ed",
+"pl": [
+"36",
+"37",
+"38",
+"39",
+"40",
+"41",
+"42",
+"43",
+"44",
+"45"
+]
+},
+{
+"id": "eng-tao-nan-2025-ccl-46",
+"sec": "ccl",
+"n": 46,
+"t": "ccl",
+"k": "short",
+"m": 15,
+"np": 15,
+"img": "english_tao-nan_2025_p5_sa2_ccl_46",
+"g": "ccl",
+"pl": [
+"46",
+"47",
+"48",
+"49",
+"50",
+"51",
+"52",
+"53",
+"54",
+"55",
+"56",
+"57",
+"58",
+"59",
+"60"
+]
+},
+{
+"id": "eng-tao-nan-2025-syn-61",
+"sec": "syn",
+"n": 61,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_syn_61",
+"g": "syn"
+},
+{
+"id": "eng-tao-nan-2025-syn-62",
+"sec": "syn",
+"n": 62,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_syn_62",
+"g": "syn"
+},
+{
+"id": "eng-tao-nan-2025-syn-63",
+"sec": "syn",
+"n": 63,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_syn_63",
+"g": "syn"
+},
+{
+"id": "eng-tao-nan-2025-syn-64",
+"sec": "syn",
+"n": 64,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_syn_64",
+"g": "syn"
+},
+{
+"id": "eng-tao-nan-2025-syn-65",
+"sec": "syn",
+"n": 65,
+"t": "syn",
+"k": "syn",
+"m": 2,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_syn_65",
+"g": "syn"
+},
+{
+"id": "eng-tao-nan-2025-comp-66",
+"sec": "comp",
+"n": 66,
+"t": "comp",
+"k": "open",
+"m": 20,
+"np": 16,
+"img": "english_tao-nan_2025_p5_sa2_comp_66",
+"g": "comp",
+"pl": [
+"66",
+"67 (a)",
+"67 (b)",
+"68",
+"69 (a)",
+"69 (b)",
+"70",
+"71 (a)",
+"71 (b)",
+"71 (c)",
+"71 (d)",
+"72 (line 14)",
+"72 (line 28)",
+"73",
+"74",
+"75"
+]
+},
+{
+"id": "eng-tao-nan-2025-sit-1",
+"sec": "sit",
+"n": 1,
+"t": "sit",
+"k": "open",
+"m": 14,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_sit_1",
+"g": "sit",
+"paper": 1
+},
+{
+"id": "eng-tao-nan-2025-cw-2",
+"sec": "cw",
+"n": 2,
+"t": "cw",
+"k": "open",
+"m": 36,
+"np": 1,
+"img": "english_tao-nan_2025_p5_sa2_cw_2",
+"g": "cw",
+"paper": 1
+}
+]
+},
+{
+"id": "math-nanyang-2025-p5",
+"subj": "math",
+"sc": "nanyang",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "p1a",
+"label": "Paper 1 Booklet A (no calculator)"
+},
+{
+"id": "p1b",
+"label": "Paper 1 Booklet B (no calculator)"
+},
+{
+"id": "p2",
+"label": "Paper 2 (calculator allowed)"
+}
+],
+"items": [
+{
+"id": "math-nanyang-2025-p1a-1",
+"sec": "p1a",
+"n": 1,
+"t": "m5-num",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_1"
+},
+{
+"id": "math-nanyang-2025-p1a-2",
+"sec": "p1a",
+"n": 2,
+"t": "m5-dec",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_2"
+},
+{
+"id": "math-nanyang-2025-p1a-3",
+"sec": "p1a",
+"n": 3,
+"t": "m5-rate",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_3"
+},
+{
+"id": "math-nanyang-2025-p1a-4",
+"sec": "p1a",
+"n": 4,
+"t": "m5-pct",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_4"
+},
+{
+"id": "math-nanyang-2025-p1a-5",
+"sec": "p1a",
+"n": 5,
+"t": "m5-pct",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_5"
+},
+{
+"id": "math-nanyang-2025-p1a-6",
+"sec": "p1a",
+"n": 6,
+"t": "m5-fops",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_6"
+},
+{
+"id": "math-nanyang-2025-p1a-7",
+"sec": "p1a",
+"n": 7,
+"t": "m5-quad",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_7"
+},
+{
+"id": "math-nanyang-2025-p1a-8",
+"sec": "p1a",
+"n": 8,
+"t": "m5-tri",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_8"
+},
+{
+"id": "math-nanyang-2025-p1a-9",
+"sec": "p1a",
+"n": 9,
+"t": "m5-trip",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_9"
+},
+{
+"id": "math-nanyang-2025-p1a-10",
+"sec": "p1a",
+"n": 10,
+"t": "m5-vol",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_10"
+},
+{
+"id": "math-nanyang-2025-p1a-11",
+"sec": "p1a",
+"n": 11,
+"t": "m5-fops",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_11"
+},
+{
+"id": "math-nanyang-2025-p1a-12",
+"sec": "p1a",
+"n": 12,
+"t": "m5-fops",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_12"
+},
+{
+"id": "math-nanyang-2025-p1a-13",
+"sec": "p1a",
+"n": 13,
+"t": "m4-graph",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_13"
+},
+{
+"id": "math-nanyang-2025-p1a-14",
+"sec": "p1a",
+"n": 14,
+"t": "m5-num",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_14"
+},
+{
+"id": "math-nanyang-2025-p1a-15",
+"sec": "p1a",
+"n": 15,
+"t": "m5-ops",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_15"
+},
+{
+"id": "math-nanyang-2025-p1a-16",
+"sec": "p1a",
+"n": 16,
+"t": "m5-dec",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_16"
+},
+{
+"id": "math-nanyang-2025-p1a-17",
+"sec": "p1a",
+"n": 17,
+"t": "m5-dec",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_17",
+"h": [
+"h-list"
+]
+},
+{
+"id": "math-nanyang-2025-p1a-18",
+"sec": "p1a",
+"n": 18,
+"t": "m5-fops",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1a_18"
+},
+{
+"id": "math-nanyang-2025-p1b-19",
+"sec": "p1b",
+"n": 19,
+"t": "m5-ops",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p1b_19"
+},
+{
+"id": "math-nanyang-2025-p1b-20",
+"sec": "p1b",
+"n": 20,
+"t": "m5-fdiv",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p1b_20"
+},
+{
+"id": "math-nanyang-2025-p1b-21",
+"sec": "p1b",
+"n": 21,
+"t": "m5-fops",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p1b_21"
+},
+{
+"id": "math-nanyang-2025-p1b-22",
+"sec": "p1b",
+"n": 22,
+"t": "m5-vol",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p1b_22"
+},
+{
+"id": "math-nanyang-2025-p1b-23",
+"sec": "p1b",
+"n": 23,
+"t": "m5-ang",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p1b_23"
+},
+{
+"id": "math-nanyang-2025-p1b-24",
+"sec": "p1b",
+"n": 24,
+"t": "m5-trip",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p1b_24"
+},
+{
+"id": "math-nanyang-2025-p1b-25",
+"sec": "p1b",
+"n": 25,
+"t": "m5-fops",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1b_25",
+"h": [
+"h-model"
+]
+},
+{
+"id": "math-nanyang-2025-p1b-26",
+"sec": "p1b",
+"n": 26,
+"t": "m5-dec",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1b_26",
+"h": [
+"h-model"
+]
+},
+{
+"id": "math-nanyang-2025-p1b-27",
+"sec": "p1b",
+"n": 27,
+"t": "m5-rate",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1b_27"
+},
+{
+"id": "math-nanyang-2025-p1b-28",
+"sec": "p1b",
+"n": 28,
+"t": "m4-graph",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1b_28"
+},
+{
+"id": "math-nanyang-2025-p1b-29",
+"sec": "p1b",
+"n": 29,
+"t": "m4-solid",
+"k": "draw",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1b_29"
+},
+{
+"id": "math-nanyang-2025-p1b-30",
+"sec": "p1b",
+"n": 30,
+"t": "m5-tri",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p1b_30"
+},
+{
+"id": "math-nanyang-2025-p2-1",
+"sec": "p2",
+"n": 1,
+"t": "m4-graph",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p2_1"
+},
+{
+"id": "math-nanyang-2025-p2-2",
+"sec": "p2",
+"n": 2,
+"t": "m5-fops",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p2_2"
+},
+{
+"id": "math-nanyang-2025-p2-3",
+"sec": "p2",
+"n": 3,
+"t": "m5-fops",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p2_3"
+},
+{
+"id": "math-nanyang-2025-p2-4",
+"sec": "p2",
+"n": 4,
+"t": "m5-pct",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p2_4"
+},
+{
+"id": "math-nanyang-2025-p2-5",
+"sec": "p2",
+"n": 5,
+"t": "m5-quad",
+"k": "tfn",
+"m": 2,
+"np": 3,
+"img": "maths_nanyang_2025_p5_sa2_p2_5"
+},
+{
+"id": "math-nanyang-2025-p2-6",
+"sec": "p2",
+"n": 6,
+"t": "m5-quad",
+"k": "draw",
+"m": 3,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p2_6"
+},
+{
+"id": "math-nanyang-2025-p2-7",
+"sec": "p2",
+"n": 7,
+"t": "m5-pct",
+"k": "long",
+"m": 3,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p2_7",
+"h": [
+"h-model"
+]
+},
+{
+"id": "math-nanyang-2025-p2-8",
+"sec": "p2",
+"n": 8,
+"t": "m5-ops",
+"k": "long",
+"m": 3,
+"np": 1,
+"img": "maths_nanyang_2025_p5_sa2_p2_8",
+"h": [
+"h-ba",
+"h-model"
+]
+},
+{
+"id": "math-nanyang-2025-p2-9",
+"sec": "p2",
+"n": 9,
+"t": "m5-vol",
+"k": "long",
+"m": 4,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p2_9"
+},
+{
+"id": "math-nanyang-2025-p2-10",
+"sec": "p2",
+"n": 10,
+"t": "m5-fops",
+"k": "long",
+"m": 4,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p2_10",
+"h": [
+"h-model"
+]
+},
+{
+"id": "math-nanyang-2025-p2-11",
+"sec": "p2",
+"n": 11,
+"t": "m5-tri",
+"k": "long",
+"m": 4,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p2_11"
+},
+{
+"id": "math-nanyang-2025-p2-12",
+"sec": "p2",
+"n": 12,
+"t": "m5-quad",
+"k": "long",
+"m": 4,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p2_12"
+},
+{
+"id": "math-nanyang-2025-p2-13",
+"sec": "p2",
+"n": 13,
+"t": "m5-ops",
+"k": "long",
+"m": 5,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p2_13",
+"h": [
+"h-sup",
+"h-list"
+]
+},
+{
+"id": "math-nanyang-2025-p2-14",
+"sec": "p2",
+"n": 14,
+"t": "m5-pct",
+"k": "long",
+"m": 5,
+"np": 2,
+"img": "maths_nanyang_2025_p5_sa2_p2_14"
+},
+{
+"id": "math-nanyang-2025-p2-15",
+"sec": "p2",
+"n": 15,
+"t": "m5-num",
+"k": "long",
+"m": 5,
+"np": 3,
+"img": "maths_nanyang_2025_p5_sa2_p2_15",
+"h": [
+"h-pat"
+]
+}
+]
+},
+{
+"id": "math-tao-nan-2025-p5",
+"subj": "math",
+"sc": "tao-nan",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "p1a",
+"label": "Paper 1 Booklet A (no calculator)"
+},
+{
+"id": "p1b",
+"label": "Paper 1 Booklet B (no calculator)"
+},
+{
+"id": "p2",
+"label": "Paper 2 (calculator allowed)"
+}
+],
+"items": [
+{
+"id": "math-tao-nan-2025-p1a-1",
+"sec": "p1a",
+"n": 1,
+"t": "m5-num",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_1"
+},
+{
+"id": "math-tao-nan-2025-p1a-2",
+"sec": "p1a",
+"n": 2,
+"t": "m5-fdiv",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_2"
+},
+{
+"id": "math-tao-nan-2025-p1a-3",
+"sec": "p1a",
+"n": 3,
+"t": "m5-dec",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_3"
+},
+{
+"id": "math-tao-nan-2025-p1a-4",
+"sec": "p1a",
+"n": 4,
+"t": "m5-rate",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_4"
+},
+{
+"id": "math-tao-nan-2025-p1a-5",
+"sec": "p1a",
+"n": 5,
+"t": "m5-pct",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_5"
+},
+{
+"id": "math-tao-nan-2025-p1a-6",
+"sec": "p1a",
+"n": 6,
+"t": "m5-tri",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_6"
+},
+{
+"id": "math-tao-nan-2025-p1a-7",
+"sec": "p1a",
+"n": 7,
+"t": "m5-ang",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_7"
+},
+{
+"id": "math-tao-nan-2025-p1a-8",
+"sec": "p1a",
+"n": 8,
+"t": "m5-ops",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_8"
+},
+{
+"id": "math-tao-nan-2025-p1a-9",
+"sec": "p1a",
+"n": 9,
+"t": "m4-solid",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_9"
+},
+{
+"id": "math-tao-nan-2025-p1a-10",
+"sec": "p1a",
+"n": 10,
+"t": "m5-quad",
+"k": "mcq",
+"m": 1,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_10"
+},
+{
+"id": "math-tao-nan-2025-p1a-11",
+"sec": "p1a",
+"n": 11,
+"t": "m4-graph",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_11"
+},
+{
+"id": "math-tao-nan-2025-p1a-12",
+"sec": "p1a",
+"n": 12,
+"t": "m5-dec",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_12"
+},
+{
+"id": "math-tao-nan-2025-p1a-13",
+"sec": "p1a",
+"n": 13,
+"t": "m5-rate",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_13"
+},
+{
+"id": "math-tao-nan-2025-p1a-14",
+"sec": "p1a",
+"n": 14,
+"t": "m5-pct",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_14"
+},
+{
+"id": "math-tao-nan-2025-p1a-15",
+"sec": "p1a",
+"n": 15,
+"t": "m4-graph",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_15"
+},
+{
+"id": "math-tao-nan-2025-p1a-16",
+"sec": "p1a",
+"n": 16,
+"t": "m5-quad",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_16"
+},
+{
+"id": "math-tao-nan-2025-p1a-17",
+"sec": "p1a",
+"n": 17,
+"t": "m5-ratio",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_17",
+"h": [
+"h-model"
+]
+},
+{
+"id": "math-tao-nan-2025-p1a-18",
+"sec": "p1a",
+"n": 18,
+"t": "m5-pct",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1a_18"
+},
+{
+"id": "math-tao-nan-2025-p1b-19",
+"sec": "p1b",
+"n": 19,
+"t": "m5-num",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_19"
+},
+{
+"id": "math-tao-nan-2025-p1b-20",
+"sec": "p1b",
+"n": 20,
+"t": "m5-fops",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_20"
+},
+{
+"id": "math-tao-nan-2025-p1b-21",
+"sec": "p1b",
+"n": 21,
+"t": "m5-dec",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_21"
+},
+{
+"id": "math-tao-nan-2025-p1b-22",
+"sec": "p1b",
+"n": 22,
+"t": "m5-vol",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_22"
+},
+{
+"id": "math-tao-nan-2025-p1b-23",
+"sec": "p1b",
+"n": 23,
+"t": "m5-quad",
+"k": "draw",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_23"
+},
+{
+"id": "math-tao-nan-2025-p1b-24",
+"sec": "p1b",
+"n": 24,
+"t": "m4-graph",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_24"
+},
+{
+"id": "math-tao-nan-2025-p1b-25",
+"sec": "p1b",
+"n": 25,
+"t": "m5-quad",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_25"
+},
+{
+"id": "math-tao-nan-2025-p1b-26",
+"sec": "p1b",
+"n": 26,
+"t": "m5-ops",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_26"
+},
+{
+"id": "math-tao-nan-2025-p1b-27",
+"sec": "p1b",
+"n": 27,
+"t": "m5-pct",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_27"
+},
+{
+"id": "math-tao-nan-2025-p1b-28",
+"sec": "p1b",
+"n": 28,
+"t": "m5-fops",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_28"
+},
+{
+"id": "math-tao-nan-2025-p1b-29",
+"sec": "p1b",
+"n": 29,
+"t": "m5-ops",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_29"
+},
+{
+"id": "math-tao-nan-2025-p1b-30",
+"sec": "p1b",
+"n": 30,
+"t": "m4-graph",
+"k": "short",
+"m": 2,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p1b_30"
+},
+{
+"id": "math-tao-nan-2025-p2-1",
+"sec": "p2",
+"n": 1,
+"t": "m5-ops",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p2_1"
+},
+{
+"id": "math-tao-nan-2025-p2-2",
+"sec": "p2",
+"n": 2,
+"t": "m5-trip",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p2_2"
+},
+{
+"id": "math-tao-nan-2025-p2-3",
+"sec": "p2",
+"n": 3,
+"t": "m5-dec",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p2_3"
+},
+{
+"id": "math-tao-nan-2025-p2-4",
+"sec": "p2",
+"n": 4,
+"t": "m5-dec",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p2_4"
+},
+{
+"id": "math-tao-nan-2025-p2-5",
+"sec": "p2",
+"n": 5,
+"t": "m4-graph",
+"k": "short",
+"m": 2,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p2_5"
+},
+{
+"id": "math-tao-nan-2025-p2-6",
+"sec": "p2",
+"n": 6,
+"t": "m5-vol",
+"k": "long",
+"m": 3,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p2_6"
+},
+{
+"id": "math-tao-nan-2025-p2-7",
+"sec": "p2",
+"n": 7,
+"t": "m5-ops",
+"k": "long",
+"m": 3,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p2_7",
+"h": [
+"h-model"
+]
+},
+{
+"id": "math-tao-nan-2025-p2-8",
+"sec": "p2",
+"n": 8,
+"t": "m5-pct",
+"k": "long",
+"m": 4,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p2_8"
+},
+{
+"id": "math-tao-nan-2025-p2-9",
+"sec": "p2",
+"n": 9,
+"t": "m5-fops",
+"k": "long",
+"m": 4,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p2_9"
+},
+{
+"id": "math-tao-nan-2025-p2-10",
+"sec": "p2",
+"n": 10,
+"t": "m5-ops",
+"k": "long",
+"m": 3,
+"np": 1,
+"img": "maths_tao-nan_2025_p5_sa2_p2_10",
+"h": [
+"h-model",
+"h-ba"
+]
+},
+{
+"id": "math-tao-nan-2025-p2-11",
+"sec": "p2",
+"n": 11,
+"t": "m5-rate",
+"k": "long",
+"m": 4,
+"np": 4,
+"img": "maths_tao-nan_2025_p5_sa2_p2_11"
+},
+{
+"id": "math-tao-nan-2025-p2-12",
+"sec": "p2",
+"n": 12,
+"t": "m5-ops",
+"k": "long",
+"m": 5,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p2_12",
+"h": [
+"h-sup",
+"h-model"
+]
+},
+{
+"id": "math-tao-nan-2025-p2-13",
+"sec": "p2",
+"n": 13,
+"t": "m5-tri",
+"k": "long",
+"m": 4,
+"np": 2,
+"img": "maths_tao-nan_2025_p5_sa2_p2_13"
+},
+{
+"id": "math-tao-nan-2025-p2-14",
+"sec": "p2",
+"n": 14,
+"t": "m5-ang",
+"k": "long",
+"m": 5,
+"np": 5,
+"img": "maths_tao-nan_2025_p5_sa2_p2_14"
+},
+{
+"id": "math-tao-nan-2025-p2-15",
+"sec": "p2",
+"n": 15,
+"t": "m5-fops",
+"k": "long",
+"m": 5,
+"np": 3,
+"img": "maths_tao-nan_2025_p5_sa2_p2_15",
+"h": [
+"h-model",
+"h-ba"
+]
+}
+]
+},
+{
+"id": "sci-nanyang-2025-p5",
+"subj": "sci",
+"sc": "nanyang",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "a",
+"label": "Booklet A: multiple choice"
+},
+{
+"id": "b",
+"label": "Booklet B: open-ended"
+}
+],
+"items": [
+{
+"id": "sci-nanyang-2025-a-1",
+"sec": "a",
+"n": 1,
+"t": "humanrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_1",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-2",
+"sec": "a",
+"n": 2,
+"t": "humanrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_2",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-3",
+"sec": "a",
+"n": 3,
+"t": "plantrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_3",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-4",
+"sec": "a",
+"n": 4,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_4",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-5",
+"sec": "a",
+"n": 5,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_5",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-6",
+"sec": "a",
+"n": 6,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_6",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-7",
+"sec": "a",
+"n": 7,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_7",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-8",
+"sec": "a",
+"n": 8,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_8",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-9",
+"sec": "a",
+"n": 9,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_9",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-10",
+"sec": "a",
+"n": 10,
+"t": "digest",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_10",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-11",
+"sec": "a",
+"n": 11,
+"t": "digest",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_11",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-12",
+"sec": "a",
+"n": 12,
+"t": "lifecycle",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_12",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-13",
+"sec": "a",
+"n": 13,
+"t": "lifecycle",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_13",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-14",
+"sec": "a",
+"n": 14,
+"t": "lifecycle",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_14",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-15",
+"sec": "a",
+"n": 15,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_15",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-16",
+"sec": "a",
+"n": 16,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_16",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-17",
+"sec": "a",
+"n": 17,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_17",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-18",
+"sec": "a",
+"n": 18,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_18",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-19",
+"sec": "a",
+"n": 19,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_19",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-20",
+"sec": "a",
+"n": 20,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_20",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-21",
+"sec": "a",
+"n": 21,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_21",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-22",
+"sec": "a",
+"n": 22,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_22",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-23",
+"sec": "a",
+"n": 23,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_23",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-24",
+"sec": "a",
+"n": 24,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_24",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-25",
+"sec": "a",
+"n": 25,
+"t": "energy",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_25",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-26",
+"sec": "a",
+"n": 26,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_26",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-27",
+"sec": "a",
+"n": 27,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_27",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-28",
+"sec": "a",
+"n": 28,
+"t": "light",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_28",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-29",
+"sec": "a",
+"n": 29,
+"t": "light",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_29",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-a-30",
+"sec": "a",
+"n": 30,
+"t": "heat",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_nanyang_2025_p5_sa2_a_30",
+"g": "mcq"
+},
+{
+"id": "sci-nanyang-2025-b-31",
+"sec": "b",
+"n": 31,
+"t": "plantrep",
+"k": "open",
+"m": 5,
+"np": 4,
+"img": "science_nanyang_2025_p5_sa2_b_31",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-32",
+"sec": "b",
+"n": 32,
+"t": "breath",
+"k": "open",
+"m": 4,
+"np": 4,
+"img": "science_nanyang_2025_p5_sa2_b_32",
+"g": "data",
+"pl": [
+"(a)",
+"(b)(i)",
+"(b)(ii)",
+"(c)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-33",
+"sec": "b",
+"n": 33,
+"t": "digest",
+"k": "open",
+"m": 4,
+"np": 5,
+"img": "science_nanyang_2025_p5_sa2_b_33",
+"g": "data",
+"pl": [
+"(a)(i) bar drawn",
+"(a)(ii) bar drawn",
+"(b)(i)",
+"(b)(ii)",
+"(c)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-34",
+"sec": "b",
+"n": 34,
+"t": "lifecycle",
+"k": "open",
+"m": 4,
+"np": 4,
+"img": "science_nanyang_2025_p5_sa2_b_34",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b) graph drawn",
+"(c)(i) similarity",
+"(c)(ii) difference"
+]
+},
+{
+"id": "sci-nanyang-2025-b-35",
+"sec": "b",
+"n": 35,
+"t": "plantparts",
+"k": "open",
+"m": 3,
+"np": 3,
+"img": "science_nanyang_2025_p5_sa2_b_35",
+"g": "fair",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-36",
+"sec": "b",
+"n": 36,
+"t": "water",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_nanyang_2025_p5_sa2_b_36",
+"g": "fair",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-37",
+"sec": "b",
+"n": 37,
+"t": "matter",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_nanyang_2025_p5_sa2_b_37",
+"g": "oeq",
+"pl": [
+"(a)(i)",
+"(a)(ii)",
+"(b)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-38",
+"sec": "b",
+"n": 38,
+"t": "heat",
+"k": "open",
+"m": 4,
+"np": 2,
+"img": "science_nanyang_2025_p5_sa2_b_38",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-39",
+"sec": "b",
+"n": 39,
+"t": "magnets",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_nanyang_2025_p5_sa2_b_39",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-nanyang-2025-b-40",
+"sec": "b",
+"n": 40,
+"t": "circuit",
+"k": "open",
+"m": 5,
+"np": 4,
+"img": "science_nanyang_2025_p5_sa2_b_40",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d) drawing"
+]
+}
+]
+},
+{
+"id": "sci-rosyth-2025-p5",
+"subj": "sci",
+"sc": "rosyth",
+"y": 2025,
+"x": "sa2",
+"lvl": "p5",
+"secs": [
+{
+"id": "a",
+"label": "Booklet A: multiple choice"
+},
+{
+"id": "b",
+"label": "Booklet B: open-ended"
+}
+],
+"items": [
+{
+"id": "sci-rosyth-2025-a-1",
+"sec": "a",
+"n": 1,
+"t": "cells",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_1",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-2",
+"sec": "a",
+"n": 2,
+"t": "cells",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_2",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-3",
+"sec": "a",
+"n": 3,
+"t": "cells",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_3",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-4",
+"sec": "a",
+"n": 4,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_4",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-5",
+"sec": "a",
+"n": 5,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_5",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-6",
+"sec": "a",
+"n": 6,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_6",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-7",
+"sec": "a",
+"n": 7,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_7",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-8",
+"sec": "a",
+"n": 8,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_8",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-9",
+"sec": "a",
+"n": 9,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_9",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-10",
+"sec": "a",
+"n": 10,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_10",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-11",
+"sec": "a",
+"n": 11,
+"t": "humanrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_11",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-12",
+"sec": "a",
+"n": 12,
+"t": "plantrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_12",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-13",
+"sec": "a",
+"n": 13,
+"t": "living",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_13",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-14",
+"sec": "a",
+"n": 14,
+"t": "photo",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_14",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-15",
+"sec": "a",
+"n": 15,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_15",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-16",
+"sec": "a",
+"n": 16,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_16",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-17",
+"sec": "a",
+"n": 17,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_17",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-18",
+"sec": "a",
+"n": 18,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_18",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-19",
+"sec": "a",
+"n": 19,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_19",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-20",
+"sec": "a",
+"n": 20,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_20",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-21",
+"sec": "a",
+"n": 21,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_21",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-22",
+"sec": "a",
+"n": 22,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_22",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-23",
+"sec": "a",
+"n": 23,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_23",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-24",
+"sec": "a",
+"n": 24,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_24",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-25",
+"sec": "a",
+"n": 25,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_25",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-26",
+"sec": "a",
+"n": 26,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_26",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-27",
+"sec": "a",
+"n": 27,
+"t": "heat",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_27",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-a-28",
+"sec": "a",
+"n": 28,
+"t": "magnets",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p5_sa2_a_28",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-b-29",
+"sec": "b",
+"n": 29,
+"t": "cells",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_rosyth_2025_p5_sa2_b_29",
+"g": "oeq",
+"pl": [
+"(a) (i)-(iv)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-30",
+"sec": "b",
+"n": 30,
+"t": "plantparts",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p5_sa2_b_30",
+"g": "oeq",
+"pl": [
+"(a)(i) Leaves Y",
+"(a)(ii) Leaves Z",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-31",
+"sec": "b",
+"n": 31,
+"t": "plantparts",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p5_sa2_b_31",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-32",
+"sec": "b",
+"n": 32,
+"t": "plantrep",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p5_sa2_b_32",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-33",
+"sec": "b",
+"n": 33,
+"t": "photo",
+"k": "open",
+"m": 2,
+"np": 2,
+"img": "science_rosyth_2025_p5_sa2_b_33",
+"g": "data",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-34",
+"sec": "b",
+"n": 34,
+"t": "photo",
+"k": "open",
+"m": 5,
+"np": 4,
+"img": "science_rosyth_2025_p5_sa2_b_34",
+"g": "fair",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-35",
+"sec": "b",
+"n": 35,
+"t": "circuit",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p5_sa2_b_35",
+"g": "oeq",
+"pl": [
+"(a) drawing",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-36",
+"sec": "b",
+"n": 36,
+"t": "circuit",
+"k": "open",
+"m": 5,
+"np": 2,
+"img": "science_rosyth_2025_p5_sa2_b_36",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b) switches drawn"
+]
+},
+{
+"id": "sci-rosyth-2025-b-37",
+"sec": "b",
+"n": 37,
+"t": "water",
+"k": "open",
+"m": 3,
+"np": 3,
+"img": "science_rosyth_2025_p5_sa2_b_37",
+"g": "data",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-38",
+"sec": "b",
+"n": 38,
+"t": "water",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_rosyth_2025_p5_sa2_b_38",
+"g": "fair",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-39",
+"sec": "b",
+"n": 39,
+"t": "water",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_rosyth_2025_p5_sa2_b_39",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-b-40",
+"sec": "b",
+"n": 40,
+"t": "heat",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p5_sa2_b_40",
+"g": "fair",
+"pl": [
+"(a) (i)-(iv)",
+"(b)",
+"(c) drawing"
+]
+}
+]
+}
+]
+}
