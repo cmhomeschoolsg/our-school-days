@@ -2,7 +2,8 @@
    Beauty & Truth has no placement test, so this uses the real problems from each term's exam suggestions in the
    family's own guides (P.U.S. programme questions, B&T's own questions, and the Strayer-Upton pages they name).
    It is kept locked (data/bt/place.bin, same family code as the guide) because the site is public.
-   She works on paper or on the board, Mum marks each problem, and the check moves a term up or down until it
+   She works on paper or on the board and types her answer; where the answer is a number the app marks it right or
+   wrong at once (one try). Mum looks over the marks, marks the rest, and the check moves a term up or down until it
    finds the first term she has not yet got: that is where she starts.
    Pass rule (ours, not B&T's): no problem "not yet", and at most one small slip. */
 (function () {
@@ -139,6 +140,19 @@
     }
   }
   function marks(r, tid) { var x = r.res[tid] = r.res[tid] || { m: {} }; x.m = x.m || {}; return x; }
+  // ---------- her typed answer: the app marks it when the answer is one number; anything else Mum marks ----------
+  function nums(t) { return String(t).replace(/,(?=\d{3})/g, '').match(/-?\d+\s+\d+\/\d+|-?\d*\.?\d+\/\d*\.?\d+|-?\d*\.\d+|-?\d+/g) || []; }
+  function oneNum(t) { var v = numVal(t); if (v != null) return v; var n = nums(t); return n.length === 1 ? numVal(n[0]) : null; }
+  function autoAns(p) { return oneNum(ansText(String(p.a).replace(/⟬[^⟭]*⟭/g, ' ').replace(/⟦[^⟧]*⟧/g, ' ').replace(/[⟪⟫]/g, ''))); }
+  function sameNum(a, b) { return Math.abs(a - b) < 1e-9 * Math.max(1, Math.abs(b)); }
+  function ansBox(p, k, x, ro) {
+    var an = (x.ans || {})[k];
+    if (an) return '<p style="margin:10px 0 0">Your answer: <b>' + esc(an.v) + '</b> ' + (an.a === 'r' ? '<span class="bp-m on r" style="padding:3px 10px">✓ Right</span>' : an.a === 'x' ? '<span class="bp-m on x" style="padding:3px 10px">✗ Not right</span>' : '<span class="small muted">Mum will mark this one.</span>') + '</p>';
+    if (ro) return '';
+    var auto = autoAns(p) != null;
+    return '<div class="bl-in"><input id="bp-ans-' + esc(k) + '" value="' + esc((U.draft || {})[k] || '') + '" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your answer"><button class="btn" data-act="bp-chk" data-v="' + esc(k) + '">' + (auto ? 'Check' : 'Keep my answer') + '</button></div>' +
+      '<p class="small muted" style="margin:0">' + (auto ? 'One try, so check your working first.' : 'Mum will mark this one.') + '</p>';
+  }
   function judge(T, m) {
     var ps = probs(T), all = ps.every(function (q) { return m[q.k]; }), no = ps.filter(function (q) { return m[q.k] === 'x'; }).length, sl = ps.filter(function (q) { return m[q.k] === 's'; }).length;
     return { all: all, pass: no === 0 && sl <= 1, no: no, sl: sl };
@@ -152,7 +166,7 @@
   function homeView() {
     var R = rec(), r = run(), h = '';
     if (U.who === 'emily') { var Dl1 = lessonsData(); if (Dl1) migrate(Dl1); return (Dl1 ? lessonsHome(Dl1) : '<p class="muted">Opening the lessons…</p>') + mumBox(); }
-    h += '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 6px">Placement check</h3><p style="margin:0 0 10px">A few real problems from one term of Beauty & Truth. Work each one on paper or on the board, and show all your working. There is no time limit, and no hints: just do your best thinking. When you have done them all, call Mum.</p>';
+    h += '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 6px">Placement check</h3><p style="margin:0 0 10px">A few real problems from one term of Beauty & Truth. Work each one on paper or on the board, and show all your working. Then type your answer and tap Check: the app tells you if it is right. There is no time limit, and no hints: just do your best thinking. When you have done them all, call Mum.</p>';
     var a = active();
     if (a) {
       var ra = a.res[a.cur] || {};
@@ -189,8 +203,8 @@
     var r = active(); if (!r) { U.view = 'home'; return homeView(); }
     var T = term(r.cur), x = marks(r, T.id), n = 0, h = '<div class="btns"><button class="btn ghost small" data-act="bp-home">‹ Back</button></div>';
     h += '<h3 style="margin:6px 0 2px">' + (mark ? 'Marking: ' : 'Placement check: ') + name(T.id) + '</h3>';
-    if (!mark) h += '<p class="small muted" style="margin:0 0 10px">Show all your working, on paper or on the board. Label your answers. Take a photo of your paper when you finish each one.</p>';
-    else h += '<p class="small muted" style="margin:0 0 10px">Mark each one. ✓ right, ½ a small slip (right idea, a small mistake), ✗ not yet. You can talk her through a problem afterwards, but mark what she did on her own.' + (T.note ? ' ' + esc(T.note) : '') + '</p>';
+    if (!mark) h += '<p class="small muted" style="margin:0 0 10px">Show all your working, on paper or on the board. Then type your answer in the box and tap Check. Take a photo of your paper when you finish each one.</p>';
+    else h += '<p class="small muted" style="margin:0 0 10px">Mark each one. ✓ right, ½ a small slip (right idea, a small mistake), ✗ not yet. Where she typed a number, the app has marked it already: look at her working and change any mark you want (a ✗ may only be a small slip). You can talk her through a problem afterwards, but mark what she did on her own.' + (T.note ? ' ' + esc(T.note) : '') + '</p>';
     T.ideas.forEach(function (I, i) {
       h += '<h4 class="bp-idea">' + esc(I.name) + '</h4>';
       I.probs.forEach(function (p, j) {
@@ -200,10 +214,12 @@
           h += '<div class="bt-mum small"><b>Answer</b><p>' + fr(p.a) + '</p>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '<p class="muted">' + esc(p.src) + (p.by === 'ours' ? ' · answer worked out by us and checked twice' : p.by === 'guide' ? ' · answer from the Beauty & Truth guide' : p.by === 'su' ? ' · answer from Strayer-Upton’s answer pages' : ' · answer from Beauty & Truth’s answer key') + '</p></div>';
         }
         if (mark) {
+          var an = (x.ans || {})[k];
+          h += an ? '<p class="small" style="margin:6px 0">Her answer: <b>' + esc(an.v) + '</b>' + (an.a ? ' (the app marked it ' + (an.a === 'r' ? '✓' : '✗') + ')' : '') + '</p>' : '<p class="small muted" style="margin:6px 0">No answer typed.</p>';
           h += board(w, true) + photo(w, true);
           if (!inkVisible(inkOps(w)).length && !rec().ph[w]) h += '<p class="small muted">No working kept in the app (it may be on paper).</p>';
           h += '<div class="bp-marks">' + [['r', '✓ Right'], ['s', '½ Small slip'], ['x', '✗ Not yet']].map(function (b) { return '<button class="bp-m' + (m === b[0] ? ' on ' + b[0] : '') + '" data-act="bp-m" data-v="' + k + ',' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>';
-        } else h += '<div class="bp-work">' + board(w) + ' ' + photo(w) + '</div>';
+        } else h += '<div class="bp-work">' + board(w) + ' ' + photo(w) + '</div>' + ansBox(p, k, x, !!x.ready);
         h += '</div>';
       });
     });
@@ -681,7 +697,21 @@
       case 'bp-pen': if (v === 'er') PEN.er = !PEN.er; else { PEN.c = +v; PEN.er = false; } refresh(); break;
       case 'bp-undo': var o = inkOps(v); if (!o.length) { A().toast('Nothing to undo'); break; } o.pop(); inkPut(v, o); refresh(); break;
       case 'bp-clear': var o2 = inkOps(v); if (!inkVisible(o2).length) break; o2.push(['c']); inkPut(v, o2); A().toast('Cleared. ↶ Undo brings it back.'); refresh(); break;
-      case 'bp-ready': if (!r) break; marks(r, r.cur).ready = A().today(); if (U.tick) A().tick(U.tick); else A().save(); A().toast('Well done. Now call Mum.'); U.view = 'home'; refresh(true); break;
+      case 'bp-chk':
+        if (!r) break; var xc = marks(r, r.cur); if (xc.ready) break; xc.ans = xc.ans || {}; if (xc.ans[v]) break;
+        var pc = probs(term(r.cur)).filter(function (q) { return q.k === v; })[0], ic = document.getElementById('bp-ans-' + v), vc = ic ? ic.value.trim() : '';
+        if (!pc || !vc) break;
+        var wc = autoAns(pc.p), ac = '';
+        if (wc != null) {
+          var hc = oneNum(vc); if (hc == null) { A().toast('Type just your answer, as a number.'); break; }
+          ac = sameNum(hc, wc) ? 'r' : 'x'; if (!xc.m[v]) xc.m[v] = ac;   // Mum's own mark, if she has given one, stays
+        }
+        xc.ans[v] = { v: vc.slice(0, 80), a: ac, t: A().today() };
+        A().save(); A().toast(ac === 'r' ? 'Right ✓' : ac === 'x' ? 'Not right' : 'Kept. Mum will mark it.'); refresh(); break;
+      case 'bp-ready':
+        if (!r) break; var xr = marks(r, r.cur); xr.ready = A().today(); if (U.tick) A().tick(U.tick); else A().save();
+        var ar = Object.keys(xr.ans || {}).map(function (q) { return xr.ans[q].a; }), nr = ar.filter(function (q) { return q === 'r'; }).length, nm = ar.filter(function (q) { return q; }).length;
+        A().toast(nm ? 'Well done. ' + nr + ' of ' + nm + ' right. Now call Mum.' : 'Well done. Now call Mum.'); U.view = 'home'; refresh(true); break;
       case 'bp-m': if (!r || !isMum()) break; var p = v.split(','), x = marks(r, r.cur); x.m[p[0]] = x.m[p[0]] === p[1] ? undefined : p[1]; if (!x.m[p[0]]) delete x.m[p[0]]; A().save(); refresh(); break;
       case 'bp-save':
         if (!r || !isMum()) break; var T = term(r.cur), xm = marks(r, r.cur), j = judge(T, xm.m); if (!j.all) break;
@@ -691,6 +721,11 @@
         A().save(); refresh(true); break;
     }
   }
+  // what she has typed but not yet checked stays in the box when the screen redraws
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el.id || el.id.indexOf('bp-ans-') !== 0) return;
+    U.draft = U.draft || {}; U.draft[el.id.slice(7)] = el.value;
+  });
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el.getAttribute || el.getAttribute('data-bpsel') !== 'first' || !D) return;
     rec().first = el.value; A().save();
