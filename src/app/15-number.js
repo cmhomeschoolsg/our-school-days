@@ -896,27 +896,29 @@
   // y = the Beauty & Truth year when MOE wants it (B&T Year 2 = P1). Order and reasons: the "Beauty and Truth Math vs
   // MOE Primary Maths" comparison (Dec 2026), made from B&T's topic lists and MOE's 2021 syllabus.
   var GAPS = [
-    { y: 2, id: 'graph', why: 'MOE P1. Not in any Beauty & Truth topic list.' },
-    { y: 2, id: 'cm', why: 'MOE P1. Beauty & Truth lists the metric system only in Year 4.' },
+    { y: 2, id: 'ordinal', why: 'MOE P1. No Beauty & Truth lesson teaches first to tenth (checked lesson by lesson, 8 Dec 2026).' },
+    { y: 2, id: 'shapes2d', why: 'MOE P1. Beauty & Truth has no lesson on flat shapes before Intro to Geometry in Year 5.' },
+    { y: 2, id: 'graph', why: 'MOE P1. No Beauty & Truth lesson teaches picture graphs.' },
+    { y: 2, id: 'cm', why: 'MOE P1. Beauty & Truth measures in inches until the metric lessons in Year 4, Term 3.' },
     { y: 2, id: 'clock', why: 'MOE P1. Beauty & Truth teaches time in Year 3.' },
     { y: 2, id: 'money', why: 'MOE P1. Beauty & Truth\'s money is American (Year 1 lists pennies, nickels, dimes and quarters): here she learns Singapore money.' },
-    { y: 3, id: 'p2graph', why: 'MOE P2. Not in any Beauty & Truth topic list.' },
-    { y: 3, id: 'measures', why: 'MOE P2. Beauty & Truth lists the metric system only in Year 4.' },
-    { y: 3, id: 'shapes3d', why: 'MOE P2. Beauty & Truth comes to solids in Year 6.' },
+    { y: 3, id: 'p2graph', why: 'MOE P2. No Beauty & Truth lesson teaches picture graphs.' },
+    { y: 3, id: 'measures', why: 'MOE P2. Beauty & Truth comes to metres, litres and grams in Year 4, Term 3.' },
+    { y: 3, id: 'shapes3d', why: 'MOE P2. Beauty & Truth comes to solids in Intro to Geometry, Year 5.' },
     { y: 3, id: 'p2money', why: 'MOE P2. Singapore money written with a point.' },
-    { y: 3, id: 'frac', why: 'MOE P2. Beauty & Truth adds fractions only in Year 5.' },
-    { y: 4, id: 'p3time', why: 'MOE P3. The 24-hour clock is not in any Beauty & Truth topic list.' },
+    { y: 3, id: 'frac', why: 'MOE P2. Beauty & Truth adds fractions in Year 4, Term 1.' },
+    { y: 4, id: 'p3time', why: 'MOE P3. No Beauty & Truth lesson teaches the 24-hour clock.' },
     { y: 4, id: 'p3angle', why: 'MOE P3. Beauty & Truth comes to angles in Year 5 geometry.' },
     { y: 4, id: 'p3perp', why: 'MOE P3. Beauty & Truth comes to these lines in Year 5 and 6 geometry.' },
     { y: 4, id: 'p3bar', why: 'MOE P3. Beauty & Truth comes to bar graphs in Year 6.' },
-    { y: 5, id: 'p4sym', why: 'MOE P4. Not in any Beauty & Truth topic list.' },
-    { y: 5, id: 'p4nets', why: 'MOE P4. Nets are not in any Beauty & Truth topic list.' },
+    { y: 5, id: 'p4sym', why: 'MOE P4. Beauty & Truth teaches line symmetry only in Elementary Geometry (Year 7).' },
+    { y: 5, id: 'p4nets', why: 'MOE P4. Beauty & Truth comes to nets in Intro to Geometry, Year 6.' },
     { y: 5, id: 'p4rect', why: 'MOE P4. Beauty & Truth comes to quadrilaterals in Year 6 geometry.' },
-    { y: 5, id: 'p4graphs', why: 'MOE P4. Beauty & Truth has line graphs in Year 6 and pie charts only in Year 8, after the PSLE.' },
-    { y: 6, id: 'p5num', why: 'MOE P5. Beauty & Truth comes to large numbers in Year 7.' },
-    { y: 6, id: 'p5vol', why: 'MOE P5. Water in a tank and 1 litre = 1000 cm³ are not in any Beauty & Truth topic list.' },
+    { y: 5, id: 'p4graphs', why: 'MOE P4. Beauty & Truth has line graphs in Year 5 (Term 1) and Year 6, but no pie charts before Year 8, after the PSLE.' },
+    { y: 6, id: 'p5num', why: 'MOE P5. Beauty & Truth reads millions in Year 4; this is a short look at numbers to 10 million in words, the Singapore way.' },
+    { y: 6, id: 'p5vol', why: 'MOE P5. No Beauty & Truth lesson has water in a tank or 1 litre = 1000 cm³.' },
     { y: 6, id: 'p5interest', why: 'MOE P5. GST is Singapore\'s own; Beauty & Truth has interest but not GST or discounts.' },
-    { y: 7, id: 'p6circle', why: 'MOE P6. Beauty & Truth introduces circles but does not list their area and circumference.' }
+    { y: 7, id: 'p6circle', why: 'MOE P6. Beauty & Truth names the circumference but no lesson finds it or a circle\'s area.' }
   ];
   var GAP_FIRST = { emma: 4, emily: 2 }; // Emma is past the P1 and P2 ones
   var GAP_BASE = { emma: 2021, emily: 2025 }; // B&T year by calendar year: Emma Year 5 in 2026, Emily Year 2 in 2027
@@ -930,9 +932,14 @@
     var r = gapState(who);
     return r.yr || Math.max(1, +today().slice(0, 4) - GAP_BASE[who]);
   }
+  // a gap topic she already met in her own Number lessons (ticked known, or a step before where she is) is left out
+  function nmPast(who, id) {
+    var m = nmState(who), i = nmIdx(m.at), j = nmIdx(id);
+    return !!m.known[id] || (i >= 0 && j >= 0 && j < i);
+  }
   function gapList(who) {
     return GAPS.filter(function (x) {
-      return x.y >= GAP_FIRST[who] && nmIdx(x.id) >= 0;
+      return x.y >= GAP_FIRST[who] && nmIdx(x.id) >= 0 && !nmPast(who, x.id);
     });
   }
   function gapNext(who) {
