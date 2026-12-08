@@ -53,7 +53,16 @@
   function term(id) { for (var i = 0; i < D.terms.length; i++) if (D.terms[i].id === id) return D.terms[i]; return null; }
   function idx(id) { for (var i = 0; i < D.terms.length; i++) if (D.terms[i].id === id) return i; return -1; }
   function name(id) { var m = /^y(\d+)t(\d+)$/.exec(id || ''); return m ? 'Year ' + m[1] + ', Term ' + m[2] : ''; }
-  function rec() { var S = A().S(); S.btp = S.btp || {}; S.btp[U.who] = S.btp[U.who] || { runs: [], ink: {}, ph: {} }; var R = S.btp[U.who]; R.ink = R.ink || {}; R.ph = R.ph || {}; return R; }
+  function rec() { var S = A().S(); S.btp = S.btp || {}; S.btp[U.who] = S.btp[U.who] || { runs: [], ink: {}, ph: {} }; var R = S.btp[U.who]; R.ink = R.ink || {}; R.ph = R.ph || {};
+    // 8 Dec 2026: Emma's check moved from Year 5 Term 1 to Year 4 Term 3 (end of Year 4). Once: an old saved start and a first
+    // check that has nothing answered yet move with it. A check she has answered in is left exactly as it is.
+    if (U.who === 'emma' && !R.y4t3) {
+      R.y4t3 = 1; if (R.first === 'y5t1') R.first = 'y4t3';
+      var r0 = R.runs.length === 1 ? R.runs[0] : null;
+      if (r0 && !r0.place && !r0.redo && r0.start === 'y5t1' && r0.cur === 'y5t1' && emptyRun(r0)) { r0.start = r0.cur = 'y4t3'; r0.res = {}; }
+      A().save();
+    }
+    return R; }
   function run() { var R = rec(); return R.runs.length ? R.runs[R.runs.length - 1] : null; }
   function active() { var r = run(); return r && !r.place ? r : null; }
   function inRun(r, T, i) { return !(r && r.only) || (r.only[T.id] || []).indexOf(i) >= 0; }
