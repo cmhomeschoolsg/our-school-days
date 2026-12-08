@@ -163,6 +163,12 @@
     var l = (x.log || []).filter(function (e) { return e.k === k && e.e !== 'Mum'; }); if (l.length < 2) return '';
     return '<p class="small muted" style="margin:0 0 6px">Everything she typed: ' + l.map(function (e) { return esc(e.at.slice(11)) + ' ' + (e.e === 'taken back' ? 'took back ' : '') + '<b>' + esc(e.v) + '</b>' + (e.a && e.e !== 'taken back' ? ' (' + (e.a === 'r' ? '✓' : '✗') + ')' : ''); }).join(' → ') + '</p>';
   }
+  // the answer key for Mum: the answer, the source's own working where it gives any (p.how), notes and where it comes from
+  function keyHTML(p) {
+    var h = '<div class="bt-mum small"><b>Answer</b><p>' + fr(p.a) + '</p>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '<p class="muted">' + esc(p.src) + (p.by === 'ours' ? ' · answer worked out by us and checked twice' : p.by === 'claude' ? ' · answer worked out by Claude and checked again by computer (no answer key for this year)' : p.by === 'guide' ? ' · answer from the Beauty & Truth guide' : p.by === 'su' ? ' · answer from Strayer-Upton’s answer pages' : ' · answer from Beauty & Truth’s answer key') + '</p></div>';
+    if (p.how) { var hw = '<b>Working, as the source gives it</b><p>' + fr(p.how).replace(/\n/g, '<br>') + '</p>', at = h.indexOf('</p>') + 4; h = h.slice(0, at) + hw + h.slice(at); }
+    return h;
+  }
   function emptyRun(x) { return !Object.keys(x.res).some(function (t) { var y = x.res[t]; return y.marked || y.ready || Object.keys(y.ans || {}).length || Object.keys(y.m || {}).length || (y.log || []).length; }); }
   function judge(T, m, r) {
     var ps = probs(T, r), all = ps.every(function (q) { return m[q.k]; }), no = ps.filter(function (q) { return m[q.k] === 'x'; }).length, sl = ps.filter(function (q) { return m[q.k] === 's'; }).length;
@@ -328,10 +334,11 @@
     if (R.runs.length) {
       h += '<p style="margin:12px 0 4px"><b>Past checks</b></p>';
       R.runs.slice().reverse().forEach(function (x) {
-        var line = Object.keys(x.res).filter(function (t) { return x.res[t].marked; }).sort(function (p, q) { return idx(p) - idx(q); }).map(function (t) { var sx = score(x, t); return name(t) + (x.redo ? ' ' + sx.r + '/' + sx.n : x.res[t].pass ? ' ✓' : ' ✗'); }).join(' · ');
-        h += '<div class="bt-recrow"><b>' + esc(x.id) + (x.redo ? ' (checking again)' : '') + '</b>' + (x.place ? ': ' + esc(resultText(x)) : ' (still going: ' + name(x.cur) + ')') + '<small>' + esc(line || 'Nothing marked yet') + '</small></div>';
+        var ri = R.runs.indexOf(x), line = Object.keys(x.res).filter(function (t) { return term(t); }).sort(function (p, q) { return idx(p) - idx(q); }).map(function (t) { var sx = score(x, t); return '<button class="btn ghost small" data-act="bp-rev" data-v="' + ri + ',' + t + '">' + name(t) + (!x.res[t].marked ? ' (not marked yet)' : x.redo ? ' ' + sx.r + '/' + sx.n : x.res[t].pass ? ' ✓' : ' ✗') + '</button>'; }).join(' ');
+        h += '<div class="bt-recrow"><b>' + esc(x.id) + (x.redo ? ' (checking again)' : '') + '</b>' + (x.place ? ': ' + esc(resultText(x)) : ' (still going: ' + name(x.cur) + ')') + '<small>' + (line ? 'Tap a term to see the problems, her answers and the answer key: ' + line : 'Nothing answered yet') + '</small></div>';
       });
     }
+    h += '<p style="margin:12px 0 4px"><b>Problems and answers for any term</b></p><select class="input" data-bpsel="rev" style="font-size:16px;padding:6px">' + D.terms.map(function (T) { return '<option value="' + T.id + '"' + (T.id === first ? ' selected' : '') + '>' + name(T.id) + '</option>'; }).join('') + '</select> <button class="btn ghost small" data-act="bp-revsel">Show</button>';
     return h + '<p style="margin:10px 0 0"><button class="btn ghost small" data-act="bp-lock">Lock the Mum part</button></p></details>';
   }
   function checkView(mark) {
@@ -347,7 +354,7 @@
         n++; var k = i + '-' + j, w = wk(r, T.id, k), m = x.m[k];
         h += '<div class="bt-page bp-prob"><p class="bp-q"><b>' + n + '.</b> ' + fr(p.q) + '</p>';
         if (mark || isMum()) {
-          h += '<div class="bt-mum small"><b>Answer</b><p>' + fr(p.a) + '</p>' + (p.note ? '<p>' + esc(p.note) + '</p>' : '') + '<p class="muted">' + esc(p.src) + (p.by === 'ours' ? ' · answer worked out by us and checked twice' : p.by === 'guide' ? ' · answer from the Beauty & Truth guide' : p.by === 'su' ? ' · answer from Strayer-Upton’s answer pages' : ' · answer from Beauty & Truth’s answer key') + '</p></div>';
+          h += keyHTML(p);
         }
         if (mark) {
           var an = (x.ans || {})[k];
@@ -366,6 +373,35 @@
         '<button class="btn" data-act="bp-save"' + (j.all ? '' : ' disabled') + '>Save the marks and go on</button></div>';
     } else if (!x.ready) h += '<div class="bt-end"><button class="btn" data-act="bp-ready">I have finished. Call Mum</button></div>';
     else h += '<p class="bp-wait">Done! Mum will mark this.</p>' + (x.marked ? '' : '<button class="btn ghost small" data-act="bp-unready">↶ I’m not finished yet</button>');
+    return h;
+  }
+  // ---------- Mum: the problems, answers and working for any term, with what she typed and how it was marked ----------
+  function reviewView() {
+    if (!isMum()) { U.view = 'home'; return homeView(); }
+    var R = rec(), rv = U.rv || {}, x0 = rv.run >= 0 ? R.runs[rv.run] : null, T = term(rv.tid); if (!T) { U.view = 'home'; return homeView(); }
+    var x = x0 ? (x0.res[T.id] || { m: {} }) : null, Dl = lessonsData(), n = 0;
+    var h = '<div class="btns"><button class="btn ghost small" data-act="bp-home">‹ Back</button></div><h3 style="margin:6px 0 2px">Problems and answers: ' + name(T.id) + '</h3>';
+    h += '<p class="small muted" style="margin:0 0 10px">' + (x0 ? 'Her check of ' + esc(x0.id) + (x0.redo ? ' (checking again)' : '') + ': what she typed, her marks, and the answer key. ' : 'The answer key for this term. ') + 'Answers come from Beauty & Truth’s answer keys, the guides or Strayer-Upton’s answer pages, as each one says.' + (T.note ? ' ' + esc(T.note) : '') + '</p>';
+    T.ideas.forEach(function (I, i) {
+      if (x0 && !inRun(x0, T, i)) return;
+      h += '<h4 class="bp-idea">' + esc(I.name) + '</h4>';
+      if (I.les && I.les.length) {
+        var open = Dl ? I.les.filter(function (c) { return findL(Dl, c); }) : [];
+        h += '<p class="small" style="margin:0 0 6px">Taught in: ' + esc(lesText(I.les)) + (open.length ? ' ' + open.map(function (c) { return '<button class="btn ghost small" data-act="bp-lopen" data-v="' + esc(c) + '">Open ' + esc(lesText([c])) + '</button>'; }).join(' ') : '') + '</p>';
+      }
+      I.probs.forEach(function (p, j) {
+        n++; var k = i + '-' + j;
+        h += '<div class="bt-page bp-prob"><p class="bp-q"><b>' + n + '.</b> ' + fr(p.q) + '</p>' + keyHTML(p);
+        if (x) {
+          var an = (x.ans || {})[k], mk = (x.m || {})[k], w = wk(x0, T.id, k);
+          h += an ? '<p class="small" style="margin:6px 0">Her answer: <b>' + esc(an.v) + '</b></p>' : '<p class="small muted" style="margin:6px 0">No answer typed.</p>';
+          h += logHTML(x, k);
+          h += mk ? '<p class="small" style="margin:0 0 6px">Mark: <span class="bp-m on ' + mk + '" style="padding:2px 8px">' + (mk === 'r' ? '✓ Right' : mk === 's' ? '½ Small slip' : '✗ Not yet') + '</span></p>' : '';
+          h += board(w, true) + photo(w, true);
+        }
+        h += '</div>';
+      });
+    });
     return h;
   }
   // ======================= Emma's lessons: Beauty & Truth, Arithmetic Year 5 =======================
@@ -750,7 +786,7 @@
     else if (U.view === 'wsheet' && Dl) body = wsheetView(Dl);
     else if (U.view === 'lweek' && Dl) body = weekView(Dl);
     else if (U.view === 'lesson' && Dl) body = lessonView(Dl);
-    else body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : homeView();
+    else body = U.view === 'check' ? checkView(false) : U.view === 'mark' ? checkView(true) : U.view === 'review' ? reviewView() : homeView();
     setTimeout(initBoards, 0);
     return { title: title, who: U.who, body: body, wide: (U.view === 'lesson' || U.view === 'wsheet') && !U.supg && !U.hspg };
   }
@@ -880,6 +916,8 @@
         if (!isMum()) break; var Rc = rec(), rc = Rc.runs[Rc.runs.length - 1]; if (!rc || rc.place || !emptyRun(rc) || Rc.runs.length < 2) break;
         Rc.runs.pop(); var pr = Rc.runs[Rc.runs.length - 1]; if (pr && pr.byNew && pr.place === 'stopped') { delete pr.place; delete pr.done; delete pr.byNew; }
         A().save(); A().toast('Cancelled.'); refresh(); break;
+      case 'bp-rev': if (!isMum()) break; var pv5 = String(v).split(','); U.rv = { run: +pv5[0], tid: pv5[1] }; U.view = 'review'; refresh(true); break;
+      case 'bp-revsel': if (!isMum()) break; var sv = document.querySelector('[data-bpsel="rev"]'); if (!sv) break; U.rv = { run: -1, tid: sv.value }; U.view = 'review'; refresh(true); break;
       case 'bp-unmove': // Mum takes back the last move, so she can change that term's marks and save again
         if (!isMum()) break; var ru = run(); if (!ru || !ru.hist || !ru.hist.length || ru.place === 'stopped') break;
         if (U.sure !== 'unmove') { U.sure = 'unmove'; refresh(); setTimeout(function () { if (U.sure === 'unmove') { U.sure = ''; refresh(); } }, 4000); break; }

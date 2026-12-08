@@ -130,7 +130,7 @@
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
-    'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1
+    'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1, 'bp-rev': 1, 'bp-revsel': 1
   };
   var undo = { at: 0, act: '', snap: null, pre: null, post: null, bar: null, timer: null, busy: false };
   function undoArm(e) {
