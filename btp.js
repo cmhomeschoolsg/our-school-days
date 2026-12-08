@@ -157,25 +157,58 @@
     var ps = probs(T), all = ps.every(function (q) { return m[q.k]; }), no = ps.filter(function (q) { return m[q.k] === 'x'; }).length, sl = ps.filter(function (q) { return m[q.k] === 's'; }).length;
     return { all: all, pass: no === 0 && sl <= 1, no: no, sl: sl };
   }
+  // ---------- the score, the move up or down, and the topics to revise ----------
+  // A term is scored as soon as every problem has a mark (the app's own, or Mum's for answers it can't mark).
+  function score(r, tid) {
+    var T = term(tid), x = r.res[tid] || {}, m = x.m || {}, ps = probs(T), out = { n: ps.length, r: 0, s: 0, x: 0, rev: [] };
+    ps.forEach(function (q) { var v = m[q.k]; if (v === 'r') out.r++; else if (v === 's' || v === 'x') { out[v]++; if (out.rev.indexOf(q.idea) < 0) out.rev.push(q.idea); } });
+    return out;
+  }
+  function finishTerm(r) {
+    var T = term(r.cur), x = marks(r, T.id), j = judge(T, x.m); if (!j.all) return null;
+    x.marked = A().today(); x.pass = j.pass; r.hist = r.hist || []; r.hist.push(r.cur);
+    var was = r.cur; step(r); if (r.place) r.done = A().today();
+    return { was: was, pass: j.pass, sc: score(r, was) };
+  }
+  function moveText(f, r) {
+    var t = name(f.was) + ': ' + f.sc.r + ' of ' + f.sc.n + ' right. ';
+    if (r.place) return t + resultText(r);
+    return t + (f.pass ? 'Passed. Moving up to ' : 'Not yet. Moving down to ') + name(r.cur) + '.';
+  }
+  function scoreCard(r) {
+    var ts = Object.keys(r.res).filter(function (t) { return r.res[t].marked; }).sort(function (p, q) { return idx(p) - idx(q); });
+    if (!ts.length) return '';
+    var h = '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 6px">Scores</h3>', all = [];
+    ts.forEach(function (t) {
+      var sc = score(r, t), ok = r.res[t].pass;
+      h += '<p style="margin:6px 0"><b>' + name(t) + ': ' + sc.r + ' of ' + sc.n + ' right</b>' + (sc.s ? ', ' + sc.s + ' small slip' + (sc.s > 1 ? 's' : '') : '') + ' <span class="bp-m on ' + (ok ? 'r' : 'x') + '" style="padding:2px 8px;font-size:14px">' + (ok ? '✓ Passed' : 'Not yet') + '</span></p>';
+      if (sc.rev.length) h += '<p class="small" style="margin:0 0 6px 12px">Topics to revise: ' + esc(sc.rev.join('; ')) + '</p>';
+      sc.rev.forEach(function (x) { if (all.indexOf(x) < 0) all.push(x); });
+    });
+    if (r.place) h += '<p class="bp-wait" style="margin:10px 0 0"><b>' + esc(resultText(r)) + '</b>' + (all.length ? '<br><span class="small">Before you go on, revise: ' + esc(all.join('; ')) + '</span>' : '') + '</p>';
+    else h += '<p class="small muted" style="margin:8px 0 0">Next: ' + name(r.cur) + (idx(r.cur) > idx(ts[ts.length - 1]) ? ' (up a term)' : ' (down a term)') + '</p>';
+    return h + '</div>';
+  }
   // ---------- views ----------
   function resultText(r) {
-    if (r.place === 'done') return 'She has got every term up to the end of Year 6.';
+    if (r.place === 'done') return 'Every term up to the end of Year 6 is passed.';
     if (r.place === 'stopped') return 'Stopped before the end.';
     return 'Start at ' + name(r.place) + '.';
   }
   function homeView() {
     var R = rec(), r = run(), h = '';
     if (U.who === 'emily') { var Dl1 = lessonsData(); if (Dl1) migrate(Dl1); return (Dl1 ? lessonsHome(Dl1) : '<p class="muted">Opening the lessons…</p>') + mumBox(); }
-    h += '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 6px">Placement check</h3><p style="margin:0 0 10px">A few real problems from one term of Beauty & Truth. Work each one on paper or on the board, and show all your working. Then type your answer and tap Check: the app tells you if it is right. There is no time limit, and no hints: just do your best thinking. When you have done them all, call Mum.</p>';
+    h += '<div class="bt-page" style="min-height:0;margin:0 0 12px"><h3 style="margin:0 0 6px">Placement check</h3><p style="margin:0 0 10px">A few real problems from one term of Beauty & Truth. Work each one on paper or on the board, and show all your working. Then type your answer and tap Check: the app tells you if it is right. There is no time limit, and no hints: just do your best thinking. When you finish, the app scores it and tells you whether you go up or down a term, and what to revise.</p>';
     var a = active();
     if (a) {
       var ra = a.res[a.cur] || {};
-      h += ra.ready && !ra.marked ? '<p class="bp-wait">Done! Mum will mark ' + name(a.cur) + ' next.</p>' : '';
+      h += ra.ready && !ra.marked ? '<p class="bp-wait">Done! Mum will mark the answers the app could not mark, then you will see your score.</p>' : '';
       h += '<button class="bt-continue" data-act="bp-go"><b>' + (ra.ready ? 'Look at my check' : 'Go to my check') + ': ' + name(a.cur) + '</b><span>' + probs(term(a.cur)).length + ' problems</span></button>';
     } else if (r && r.place) {
-      h += '<p class="bp-wait"><b>' + esc(resultText(r)) + '</b><br><span class="small">Checked ' + esc(r.done || '') + '</span></p>';
+      h += '<p class="small muted" style="margin:0">Checked ' + esc(r.done || '') + '</p>';
     } else { var f0 = rec().first || FIRST[U.who] || D.terms[0].id; h += '<button class="bt-continue" data-act="bp-start"><b>Start my check: ' + name(f0) + '</b><span>' + probs(term(f0)).length + ' problems</span></button>'; }
     h += '</div>';
+    if (r) h += scoreCard(r);
     var Dl = lessonsData();
     if (lkey()) h += Dl ? lessonsHome(Dl) : '<p class="muted">Opening the lessons…</p>';
     h += mumBox();
@@ -186,9 +219,10 @@
     var h = '<details class="bt-mumbox"' + (isMum() ? ' open' : '') + '><summary><b>For Mum</b></summary>';
     if (!isMum()) return h + '<p class="small">Marking, answers and starting a check are here, behind your PIN.</p><button class="btn small" data-act="bp-mum">Open with my PIN</button></details>';
     var first = (R.first || FIRST[U.who] || D.terms[0].id);
-    h += '<p class="small" style="margin:6px 0">The check starts at one term. If she gets it, it moves up a term; if not, down a term. It stops at the first term she has not got yet, and that is where she starts. Pass: nothing marked “not yet”, and at most one small slip (our rule; Beauty & Truth has no placement test).</p>';
+    h += '<p class="small" style="margin:6px 0">The check starts at one term. When every problem has a mark, the app scores it: if she gets it, it moves up a term; if not, down a term. A wrong answer the app marked may only be a small slip: use “Undo the last move” to change it. It stops at the first term she has not got yet, and that is where she starts. Pass: nothing marked “not yet”, and at most one small slip (our rule; Beauty & Truth has no placement test).</p>';
     h += '<p style="margin:8px 0 4px"><b>Start the check at</b></p><select class="input" data-bpsel="first" style="font-size:16px;padding:6px">' + D.terms.map(function (T) { return '<option value="' + T.id + '"' + (T.id === first ? ' selected' : '') + '>' + name(T.id) + '</option>'; }).join('') + '</select>';
     h += '<div class="btns" style="margin-top:8px">' + (a ? '<button class="btn small" data-act="bp-mark">Mark ' + name(a.cur) + '</button>' : '') +
+      (r && r.hist && r.hist.length && r.place !== 'stopped' ? '<button class="btn ghost small" data-act="bp-unmove">' + (U.sure === 'unmove' ? 'Tap again to undo' : 'Undo the last move (' + name(r.hist[r.hist.length - 1]) + ') and change its marks') + '</button>' : '') +
       '<button class="btn ghost small" data-act="bp-new">' + (U.sure === 'new' ? 'Tap again to start a new check' : a ? 'Start again from the beginning' : 'Start a check') + '</button></div>';
     if (R.runs.length) {
       h += '<p style="margin:12px 0 4px"><b>Past checks</b></p>';
@@ -710,15 +744,18 @@
         A().save(); A().toast(ac === 'r' ? 'Right ✓' : ac === 'x' ? 'Not right' : 'Kept. Mum will mark it.'); refresh(); break;
       case 'bp-ready':
         if (!r) break; var xr = marks(r, r.cur); xr.ready = A().today(); if (U.tick) A().tick(U.tick); else A().save();
-        var ar = Object.keys(xr.ans || {}).map(function (q) { return xr.ans[q].a; }), nr = ar.filter(function (q) { return q === 'r'; }).length, nm = ar.filter(function (q) { return q; }).length;
-        A().toast(nm ? 'Well done. ' + nr + ' of ' + nm + ' right. Now call Mum.' : 'Well done. Now call Mum.'); U.view = 'home'; refresh(true); break;
+        var fr0 = finishTerm(r); A().save();
+        A().toast(fr0 ? moveText(fr0, r) : 'Well done. Now call Mum to mark the rest.'); U.view = 'home'; refresh(true); break;
       case 'bp-m': if (!r || !isMum()) break; var p = v.split(','), x = marks(r, r.cur); x.m[p[0]] = x.m[p[0]] === p[1] ? undefined : p[1]; if (!x.m[p[0]]) delete x.m[p[0]]; A().save(); refresh(); break;
       case 'bp-save':
         if (!r || !isMum()) break; var T = term(r.cur), xm = marks(r, r.cur), j = judge(T, xm.m); if (!j.all) break;
-        xm.marked = A().today(); xm.pass = j.pass; var was = r.cur; step(r);
-        if (r.place) { r.done = A().today(); A().toast(resultText(r)); U.view = 'home'; }
-        else { A().toast(name(was) + (j.pass ? ' passed. Next: ' : ' not yet. Next: ') + name(r.cur)); U.view = 'home'; }
+        var fs = finishTerm(r); if (fs) A().toast(moveText(fs, r)); U.view = 'home';
         A().save(); refresh(true); break;
+      case 'bp-unmove': // Mum takes back the last move, so she can change that term's marks and save again
+        if (!isMum()) break; var ru = run(); if (!ru || !ru.hist || !ru.hist.length || ru.place === 'stopped') break;
+        if (U.sure !== 'unmove') { U.sure = 'unmove'; refresh(); setTimeout(function () { if (U.sure === 'unmove') { U.sure = ''; refresh(); } }, 4000); break; }
+        U.sure = ''; var tu = ru.hist.pop(), xu = ru.res[tu]; delete xu.marked; delete xu.pass; delete ru.place; delete ru.done; ru.cur = tu;
+        A().save(); U.view = 'mark'; A().toast('Back to ' + name(tu) + '. Change the marks, then save.'); refresh(true); break;
     }
   }
   // what she has typed but not yet checked stays in the box when the screen redraws
