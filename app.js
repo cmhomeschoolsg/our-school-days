@@ -7858,6 +7858,8 @@
         '</p>'
       );
     if (b.dir) return '<p class="muted" style="margin:0;font-style:italic">[' + esc(b.dir) + ']</p>';
+    // a picture's caption or a footnote, kept where the book has it (the picture itself is not in the app)
+    if (b.cap) return '<p class="small muted" style="margin:0;padding-left:10px;border-left:3px solid #ddd">' + esc(b.cap) + '</p>';
     if (b.sub) return '<h3 style="font-size:19px;margin:8px 0 0">' + esc(b.sub) + '</h3>';
     if (b.part) return '<div class="kicker" style="margin-top:4px">' + esc(b.part) + '</div>';
     if (b.by) return '<p class="small muted" style="margin:0;text-align:right">' + esc(b.by) + '</p>';
@@ -8031,6 +8033,7 @@
       '</div><h3>' +
       esc(it.title) +
       '</h3>' +
+      (it.note ? '<p class="small muted" style="margin:0 0 8px">' + esc(it.note) + '</p>' : '') +
       '<div class="bible-text" style="display:flex;flex-direction:column;gap:10px">' +
       it.blocks.map(blockHTML).join('') +
       '</div></div>' +

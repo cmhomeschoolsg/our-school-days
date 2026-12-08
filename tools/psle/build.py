@@ -4,7 +4,7 @@
 # Sources (checked 8 Dec 2026): SEAB PSLE formats examined in 2026 (0001, 0005, 0008, 0009);
 # MOE 2023 Primary Science syllabus; sgexampapers.com paper lists; sabbathmoodhomeschool.com guide pages;
 # AmblesideOnline PNEU Programme 95 Form II; archive.org (Holden 1902, table of contents).
-import json, os
+import json, re, os
 
 SGX = 'https://sgexampapers.com/'
 
@@ -149,42 +149,56 @@ TOPICS = [
 
 # Holden, The Sciences: Book II Physics, Book III Chemistry, Book IV Meteorology, one reading a week.
 # Page numbers are the 1902 Ginn edition's (archive.org: sciencesreadingb00holdrich). PNEU Programme 95 set Form II pp. 73-109 for one term.
+# Each reading: (pages, what it is about, MOE topic tags, the words the reading starts with in the book)
 HR = [
- ('73–77', 'Solids, liquids and gases; tiny particles; heat makes things grow larger', 'matter heat'),
- ('77–81', 'Gases you cannot see; the diving bell; the air around the earth; balloons', 'matter'),
- ('81–86', 'Air is heavy; how a city gets its water; the barometer; measuring mountains', 'matter'),
- ('86–90', 'The barometer as a weather-glass; weather forecasts; thermometers', 'heat'),
- ('90–94', 'Steam; the steam engine', 'energy heat'),
- ('94–96', 'The locomotive; the steamship', 'energy'),
- ('96–101', 'Light: the sun’s rays travel in straight lines', 'light'),
- ('101–104', 'Shadows; eclipses of the sun and moon', 'light'),
- ('104–106', 'Reflection and refraction of light; the prism and the spectrum', 'light'),
- ('106–110', 'Lenses; spectacles', 'light'),
- ('110–113', 'Sound; how fast sound and light travel; sound is a shaking', 'energy'),
- ('113–117', 'Musical instruments; echoes; musical notes', 'energy'),
- ('117–119', 'The phonograph', 'energy'),
- ('119–123', 'Electricity: what you need; experiments; Franklin’s kite', 'circuit'),
- ('123–128', 'More experiments; electric batteries; the telegraph', 'circuit'),
- ('128–133', 'Magnetism: experiments; magnets; lodestones', 'magnets'),
- ('133–137', 'Electro-magnets; telegraph instruments; electric bells', 'magnets circuit'),
- ('137–140', 'The telephone; the mariner’s compass', 'magnets'),
- ('140–147', 'The electric light; the dynamo; electric railways', 'energy circuit'),
- ('149–152', 'Chemistry: changes, solutions, mixtures, things joining together', 'materials matter'),
- ('152–155', 'Why some things join; gunpowder; making bread', 'materials'),
- ('155–158', 'What air is made of: oxygen, nitrogen; burning; hydrogen; water', 'matter'),
- ('158–160', 'Elements: metals and non-metals; compounds', 'materials'),
- ('161–165', 'The weather: the air, sunset colours, dust in the air, the rainbow', 'water light'),
- ('165–168', 'Fog and clouds; dew; how high clouds are; rain', 'water'),
- ('168–171', 'Hail, snow and sleet; frost; rainfall and crops', 'water'),
- ('171–174', 'Winds; hurricanes; what makes the wind; land and sea breezes', 'water heat'),
- ('174–179', 'Weather; the seasons; storms; forecasts and signals', 'water'),
- ('179–184', 'Summer thunderstorms; lightning; thunder; lightning rods', 'circuit'),
+ ('73–77', 'Solids, liquids and gases; tiny particles; heat makes things grow larger', 'matter heat', 'BOOK II. PHYSICS'),
+ ('77–81', 'Gases you cannot see; the diving bell; the air around the earth; balloons', 'matter', 'Most Gases are Invisible.'),
+ ('81–86', 'Air is heavy; how a city gets its water; the barometer; measuring mountains', 'matter', 'Air is Heavy.'),
+ ('86–90', 'The barometer as a weather-glass; weather forecasts; thermometers', 'heat', 'The Barometer is a Weather-glass.'),
+ ('90–94', 'Steam; the steam engine', 'energy heat', 'Steam.'),
+ ('94–96', 'The locomotive; the steamship', 'energy', 'The Locomotive.'),
+ ('96–101', 'Light: the sun’s rays travel in straight lines', 'light', 'Light.'),
+ ('101–104', 'Shadows; eclipses of the sun and moon', 'light', 'Shadows.'),
+ ('104–106', 'Reflection and refraction of light; the prism and the spectrum', 'light', 'Reflection of Light.'),
+ ('106–110', 'Lenses; spectacles; the microscope', 'light', 'Lenses.'),
+ ('110–113', 'Sound; how fast sound and light travel; sound is a shaking', 'energy', 'SOUND'),
+ ('113–117', 'Musical instruments; echoes; musical notes', 'energy', 'Musical Instruments.'),
+ ('117–119', 'The phonograph', 'energy', 'The phonograph is a machine'),
+ ('119–123', 'Electricity: what you need; experiments; Franklin’s kite', 'circuit', 'ELECTRICITY'),
+ ('123–128', 'A battery; the telegraph; the telegraph alphabet', 'circuit', 'Now you children have seen the kind of electricity'),
+ ('128–133', 'Magnetism: experiments; magnets; lodestones', 'magnets', 'MAGNETISM'),
+ ('133–137', 'Electro-magnets; telegraph instruments; electric bells', 'magnets circuit', 'Electro-Magnets.'),
+ ('137–140', 'The telephone; the mariner’s compass', 'magnets', 'Fig. 127. THE TELEPHONE'),
+ ('140–147', 'The electric light; the dynamo; electric railways; experiments on solids, liquids and gases', 'energy circuit matter', 'The Electric Light.'),
+ ('149–152', 'Chemistry: changes, solutions, mixtures, things joining together', 'materials matter', 'BOOK III. CHEMISTRY'),
+ ('152–155', 'Why some things join; gunpowder; making bread', 'materials', 'Chemical Affinity.'),
+ ('155–158', 'What air is made of: oxygen, nitrogen; burning; hydrogen; water', 'matter', 'Composition of the Air.'),
+ ('158–160', 'Elements: metals and non-metals; compounds', 'materials', 'Chemical Elements.'),
+ ('161–165', 'The weather: the air, sunset colours, dust in the air, the rainbow', 'water light', 'Fig. 143. DIFFERENT FORMS OF CLOUDS'),
+ ('165–168', 'Fog and clouds; dew; how high clouds are; rain', 'water', 'Fog and Clouds.'),
+ ('168–171', 'Hail, snow and sleet; frost; rainfall and crops', 'water', 'Hail and Snow and Sleet.'),
+ ('171–174', 'Winds; hurricanes; what makes the wind; land and sea breezes', 'water heat', 'Winds.'),
+ ('174–179', 'Weather; the seasons; storms; forecasts and signals', 'water', 'Weather.'),
+ ('179–184', 'Summer thunderstorms; lightning; thunder; lightning rods', 'circuit', 'Lightning.'),
 ]
-holden = {'label': 'Object Lesson', 'book': 'The Sciences: Physics, Chemistry and Weather', 'author': 'Edward S. Holden', 'unit': 'reading', 'who': 'emma', 'own': True,
-  'url': 'https://archive.org/details/sciencesreadingb00holdrich',
-  'source': 'Holden’s The Sciences (Ginn, 1902), the general science book Charlotte Mason’s PNEU set for Form II (Programme 95: “pp. 73–109 … the children should make the experiments where possible”). It is out of copyright: read it free on archive.org, no borrowing needed. One reading a week, Books II to IV, about 30 weeks.',
-  'items': [{'title': 'pp. ' + p + ' · ' + t, 'blocks': [], 'tags': g.split(),
-             'note': 'Read the pages, then do any experiment they describe. Draw what you saw in your science notebook and narrate it.'} for p, t, g in HR]}
+# The book's text (Books II–IV), cleaned from the Internet Archive scan by holden.py (see holden_fixes.py)
+HP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'holden.json'), encoding='utf-8'))
+def hblock(kind, t):
+    if kind == 'pre': return {'lines': t}
+    if kind in ('cap', 'fig', 'note'): return {'cap': t}
+    if re.fullmatch(r'(BOOK [IV]+\..*|[A-Z ]{4,})', t): return {'sub': t}
+    return {'p': t}
+starts = []
+for _, _, _, w in HR:
+    k = next(i for i, (_, _, t) in enumerate(HP) if t.startswith(w) and (not starts or i > starts[-1]))
+    starts.append(k)
+starts.append(len(HP))
+holden = {'label': 'Object Lesson', 'book': 'The Sciences: Physics, Chemistry and Weather', 'author': 'Edward S. Holden', 'unit': 'reading', 'who': 'emma',
+  'source': 'Holden’s The Sciences (Ginn, 1902), the general science book Charlotte Mason’s PNEU set for Form II (Programme 95: “pp. 73–109 … the children should make the experiments where possible”). Books II to IV in full, from the Internet Archive scan (sciencesreadingb00holdrich). The pictures are not in the app; their captions are kept where they stand, in grey. Words in [square brackets] were lost in the scan. One reading a week, about 30 weeks.',
+  'items': [{'title': 'pp. ' + p + ' · ' + t, 'tags': g.split(),
+             'note': 'Do any experiment the reading describes. Draw what you saw in your science notebook and narrate it.',
+             'blocks': [hblock(k, x) for k, _, x in HP[starts[n]:starts[n + 1]]]} for n, (p, t, g, _) in enumerate(HR)]}
+assert all(it['blocks'] for it in holden['items'])
 
 out = {'note': 'Emma’s PSLE practice and Science topic map. Built by tools/psle/build.py.',
        'psleYear': 2028, 'names': NAMES, 'subjects': SUBJ, 'order': ['eng', 'math', 'sci', 'zh'], 'topics': TOPICS}
