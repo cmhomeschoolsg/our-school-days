@@ -172,6 +172,7 @@
   // A term is scored as soon as every problem has a mark (the app's own, or Mum's for answers it can't mark).
   function score(r, tid) {
     var T = term(tid), x = r.res[tid] || {}, m = x.m || {}, ps = probs(T, r), out = { n: ps.length, r: 0, s: 0, x: 0, rev: [] };
+    if (x.marked) { ps = ps.filter(function (q) { return m[q.k]; }); out.n = ps.length; }   // a problem added after the term was marked doesn't count against it
     ps.forEach(function (q) { var v = m[q.k]; if (v === 'r') out.r++; else if (v === 's' || v === 'x') { out[v]++; if (out.rev.indexOf(q.idea) < 0) out.rev.push(q.idea); } });
     return out;
   }
