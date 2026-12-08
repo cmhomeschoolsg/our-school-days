@@ -10,7 +10,7 @@ SETUP = re.compile(r"\b(lay|lays|place|put|hand|give|show|hold up|set out|set|li
 def num(w): return int(w) if w.isdigit() else NUM.get(w.lower())
 
 def coin_groups(s):
-    """'Lay a quarter next to the two dimes and nickel on the right' -> [[quarter 1], [dime 2, nickel 1]]"""
+    """'Put one quarter beside two dimes and a nickel' -> [[quarter 1], [dime 2, nickel 1]]"""
     segs = re.split(r'\s+(?:next to|beside|to the (?:left|right) of)\s+', s, flags=re.I)
     groups = []
     for seg in segs:
