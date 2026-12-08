@@ -644,7 +644,9 @@
     var h = '<div class="btns"><button class="btn ghost small" data-act="bp-home">‹ Back</button></div><h3 style="margin:6px 0">Term ' + T.term + ', Week ' + W.week + '</h3>';
     var Gd = geoData(), GW = Gd && Gd.terms[U.lt] && Gd.terms[U.lt].weeks.filter(function (x) { return x.week === W.week; })[0];
     W.lessons.concat(GW ? GW.lessons : []).forEach(function (L) {
-      h += '<button class="bt-day" data-act="bp-lopen" data-v="' + L.code + '"><b>' + (R.done[L.code] ? '✓ ' : '') + lname(L) + ': ' + esc(L.title) + (L.optional ? ' (optional)' : '') + '</b><small>' + (R.done[L.code] ? 'Done ' + esc(R.done[L.code]) : L.practice ? 'Practice, review or catch-up' : L.cards.length + (L.cards.length === 1 ? ' step' : ' steps')) + '</small></button>';
+      h += '<button class="bt-day" data-act="bp-lopen" data-v="' + L.code + '"><b>' + (R.done[L.code] ? '✓ ' : '') + lname(L) + ': ' + esc(L.title) + (L.optional ? ' (optional)' : '') + '</b><small>' + (R.done[L.code] ? 'Done ' + esc(R.done[L.code]) : L.practice ? 'Practice, review or catch-up' : L.cards.length + (L.cards.length === 1 ? ' step' : ' steps')) + '</small></button>' +
+        // 8 Dec 2026 (Mum's yes): tick or untick any lesson, or tick every lesson up to this one
+        '<div class="btns bt-dayt"><button class="btn ghost small" data-act="bp-ltick" data-v="' + L.code + '" aria-pressed="' + !!R.done[L.code] + '">' + (R.done[L.code] ? 'Untick' : 'Tick') + '</button><button class="btn ghost small" data-act="bp-lupto" data-v="' + L.code + '">Done up to here</button></div>';
     });
     if (!Y1() && (W.review.length || W.mental.length)) {
       h += '<div class="bt-page" style="min-height:0"><b>Review day</b><p class="small" style="margin:4px 0">Practice from Strayer-Upton, Book 2. Do some problems from each, not all of them.</p><ul>' +
@@ -909,6 +911,12 @@
       case 'bp-lchk': var sc = cst(U.lcode, U.ci); sc.chk = A().today(); A().save(); refresh(); break;
       case 'bp-lres': var sr = cst(U.lcode, U.ci); sr.res = +v; A().save(); refresh(); break;
       case 'bp-lfix': var sf = cst(U.lcode, U.ci); sf.stuck = v === '1' ? 1 : 2; A().save(); refresh(); break;
+      case 'bp-ltick': var Rt = lrec(); if (Rt.done[v]) delete Rt.done[v]; else Rt.done[v] = A().today(); A().save(); refresh(); break;
+      case 'bp-lupto': // every lesson before this one in the guide's order (arithmetic, or geometry) is ticked, and this one
+        var Du = lessonsData(); if (/^IG/.test(v)) Du = geoData(); if (!Du) break;
+        var Ru = lrec(), au = allLessons(Du), nu = 0;
+        for (var iu = 0; iu < au.length; iu++) { var Lu = au[iu].L; if (!Ru.done[Lu.code] && (!Lu.optional || Lu.code === v)) { Ru.done[Lu.code] = A().today(); nu++; } if (Lu.code === v) break; }
+        A().save(); A().toast(nu ? 'Ticked ' + nu + (nu === 1 ? ' lesson' : ' lessons') : 'All of these were ticked already'); refresh(); break;
       case 'bp-ldone': lrec().done[U.lcode] = A().today(); if (U.tick) A().tick(U.tick); else A().save(); A().toast('Lesson done ✓'); var Dd = lessonsData(), Pd = Dd && findL(Dd, U.lcode); if (Pd) { U.lt = Pd.t; U.lw = Pd.w; U.view = 'lweek'; } else U.view = 'home'; refresh(true); break;
       case 'bp-supg': if (U.view === 'lesson') { U.side = U.side || {}; U.side.tab = 'book'; U.side.pg = { n: +v }; refresh(); break; } U.supg = v; refresh(true); break;
       case 'bp-tab': U.side.tab = v; refresh(); break;
@@ -1208,5 +1216,22 @@
     var el = e.target; if (!el.getAttribute || el.getAttribute('data-bpsel') !== 'first' || !D) return;
     rec().first = el.value; A().save();
   });
-  window.SDBTP = { sheet: sheet, act: act };
+  // for the 🔖 bookmark (02c-bookmark.js): which lesson step (or week) is open, and how to open it again
+  function bmWhere() {
+    if (!D) return null;
+    if (U.view === 'lesson' && !U.supg && !U.hspg) return { c: U.lcode, s: U.ci || 0 };
+    if (U.view === 'lweek' && !U.supg && !U.hspg) return 'w' + U.lt + ',' + U.lw;
+    return U.view + (U.supg ? '|p' + U.supg : '') + (U.hspg ? '|h' + U.hspg : '');
+  }
+  function bmGo(w) {
+    if (w && w.c) { U.view = 'lesson'; U.lcode = w.c; U.ci = w.s || 0; U.supg = null; U.hspg = null; U.big = false; lrec().pos = { code: U.lcode, ci: U.ci }; A().save(); }
+    else if (/^w\d/.test(w || '')) { var q = w.slice(1).split(','); U.view = 'lweek'; U.lt = +q[0]; U.lw = +q[1]; U.supg = null; U.hspg = null; }
+  }
+  function bmLabel() {
+    var Dl = lessonsData(), P = Dl && U.view === 'lesson' && findL(Dl, U.lcode);
+    if (P) return 'Week ' + P.W.week + ', ' + lname(P.L, P.geo) + ': ' + P.L.title + ', step ' + ((U.ci || 0) + 1);
+    if (Dl && U.view === 'lweek') return 'Term ' + Dl.terms[U.lt].term + ', Week ' + Dl.terms[U.lt].weeks[U.lw].week;
+    return '';
+  }
+  window.SDBTP = { sheet: sheet, act: act, bmWhere: bmWhere, bmGo: bmGo, bmLabel: bmLabel };
 })();

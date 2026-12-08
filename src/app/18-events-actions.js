@@ -184,6 +184,14 @@
       return;
     }
     if (el.tagName === 'SELECT' || el.tagName === 'FORM' || el.tagName === 'INPUT') return;
+    if (act.indexOf('sq-') === 0) {
+      sqAct(act, v, el);
+      return;
+    }
+    if (act.indexOf('bm-') === 0) {
+      bmAct(act);
+      return;
+    }
     if (act.indexOf('rd-') === 0) {
       rdAct(act, v, el);
       return;
@@ -388,6 +396,13 @@
       case 'ptr':
         var key = el.getAttribute('data-k');
         var p = S.ptr[key] || { i: 0 };
+        // "Learned it · next poem" and "Lesson done · next" tick the one she has just done in its list
+        if ((key === 'chinese' || key === 'solfa') && el.getAttribute('data-d') === '1') {
+          var pl = (S.ptr[key] = p).log || (p.log = {});
+          var pn = ptrLen(key) || 1,
+            pi = key === 'solfa' ? p.i || 0 : (((p.i || 0) % pn) + pn) % pn;
+          if (!pl[pi]) pl[pi] = today();
+        }
         setPtr(key, (p.i || 0) + +el.getAttribute('data-d'), ptrLen(key));
         refreshSheet(1);
         render();
@@ -592,6 +607,10 @@
         delete S.ptr['bmk_' + v];
         var bk = 'bible_' + v;
         var bp = S.ptr[bk] || { i: 0 };
+        if (el.getAttribute('data-d') === '1') {
+          var blg = ((S.ptr[bk] = bp).log = bp.log || {});
+          if (!blg[bp.i || 0]) blg[bp.i || 0] = today();
+        }
         setPtr(bk, bp.i + +el.getAttribute('data-d'), ptrLen(bk));
         refreshSheet(1);
         render();
@@ -742,6 +761,8 @@
         var CL2 = craftData(ck2);
         var cp = (S.craft = S.craft || {});
         var ci = cp[ck2] == null ? CL2.start || 0 : cp[ck2];
+        var clg = (S.ptr['craft_' + ck2] = S.ptr['craft_' + ck2] || { i: 0 });
+        (clg.log = clg.log || {})[ci] = today();
         cp[ck2] = Math.min(CL2.lessons.length - 1, ci + 1);
         ui.craftView = null;
         save();
@@ -1693,6 +1714,10 @@
       case 'readstep':
         var rk = el.getAttribute('data-k');
         var ri = readingIndex(rk);
+        if (el.getAttribute('data-d') === '1') {
+          var rl = S.ptr['reading_' + rk].log || (S.ptr['reading_' + rk].log = {});
+          if (!rl[ri]) rl[ri] = today();
+        }
         S.ptr['reading_' + rk].i = Math.max(
           0,
           Math.min(C.readings[rk].contents.length - 1, ri + +el.getAttribute('data-d'))

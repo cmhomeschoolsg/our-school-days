@@ -585,6 +585,14 @@
         T.id +
         '" data-d="1">Lesson finished ›</button></div></div>';
     }
+    var bi = S.ptr['bible_' + T.id] ? S.ptr['bible_' + T.id].i || 0 : 0;
+    body += seqListHTML(
+      'bible_' + T.id,
+      T.lessons.map(function (x) {
+        return x.n + ' · ' + x.title;
+      }),
+      { cur: bi, before: bi, read: true }
+    );
     body +=
       '<div class="btns">' +
       tickButton(tickId, 'Bible done today', 'We read our Bible') +

@@ -132,7 +132,9 @@
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
     'bp-unmove': 1, 'bp-ansundo': 1, 'bp-cancel': 1, 'bp-lback': 1, 'bp-unready': 1, 'bp-rev': 1, 'bp-revsel': 1,
     // Strayer-Upton answers (btp.js): every entry is kept; "I typed it wrong" is their own way to type again
-    'su-chk': 1, 'su-undo': 1, 'su-rev': 1, 'su-revclose': 1
+    'su-chk': 1, 'su-undo': 1, 'su-rev': 1, 'su-revclose': 1,
+    // bookmarks (02c-bookmark.js): Mum asked for none; a second tap takes a bookmark away
+    'bm-place': 1, 'bm-off': 1, 'bm-go': 1, 'sq-open': 1
   };
   var undo = { at: 0, act: '', snap: null, pre: null, post: null, bar: null, timer: null, busy: false };
   function undoArm(e) {

@@ -1,5 +1,6 @@
   // ---------- sheets ----------
   function openSheet(name, arg, rerender) {
+    if (ui.sheet !== name) ui.bmPlace = null;
     ui.sheet = name;
     ui.sheetArg = arg || null;
     var r = sheetContent(name, arg);
@@ -31,6 +32,7 @@
       '"><div class="sheet-head"><h2>' +
       r.title +
       '</h2><div class="sheet-tools">' +
+      bmHeadBtn(name) +
       (say ? sayHeadBtn() : '') +
       '<button class="iconbtn" data-act="close" aria-label="Close">✕</button></div></div><div class="sheet-body"' +
       (say ? ' data-say="1"' : '') +
@@ -61,6 +63,8 @@
     }
     ui.bmkJump = !rerender && name === 'bible';
     fillRefs(body);
+    bmApply(body, !rerender || ui.bmJumpNext);
+    ui.bmJumpNext = false;
     if (ui.bmkJump)
       setTimeout(function () {
         applyBmk(body, true);
@@ -85,6 +89,7 @@
     ui.selOpen = null;
     ui.sheet = null;
     ui.sheetArg = null;
+    ui.bmPlace = null;
     var s = document.querySelector('.scrim');
     if (s) s.remove();
     render();
@@ -266,54 +271,17 @@
       '" data-d="1">Next ›</button></div></div>'
     );
   }
-  // Every poem of the term, with the ones already read ticked, and a way to pick the place again.
+  // Every poem of the term, with the ones already read ticked, and a way to tick, untick or pick the place again.
   function poemListHTML(who, key) {
     var P = C.poets[who];
     var p = ptr(key);
     var len = P.poems.length;
-    var ci = ((p.i % len) + len) % len;
-    var log = p.log || {};
-    var nRead = Object.keys(log).length;
-    return (
-      '<details class="card"' +
-      (ui.poemUpto === key || ui.poemListOpen === key ? ' open' : '') +
-      '><summary style="cursor:pointer;font-weight:800" data-act="poemlist" data-k="' +
-      key +
-      '">All ' +
-      len +
-      ' poems · ' +
-      nRead +
-      ' read</summary><p class="small muted" style="margin:6px 0 8px">Tap a poem to make it today\'s poem. Ticks show the poems read, with the date.</p><ul class="list">' +
-      P.poems
-        .map(function (q, k) {
-          return (
-            '<li class="' +
-            (k === ci ? 'cur' : '') +
-            '"><span>' +
-            (log[k] ? '✓ ' : '') +
-            '<b>' +
-            (k + 1) +
-            '. ' +
-            esc(q.title) +
-            '</b>' +
-            (/^\d{4}-/.test(log[k] || '') ? ' <span class="small muted">' + esc(fmtDate(log[k])) + '</span>' : '') +
-            '</span>' +
-            (k === ci
-              ? '<span class="small">Today</span>'
-              : '<button class="btn ghost small" data-act="setptr" data-k="' +
-                key +
-                '" data-v="' +
-                k +
-                '">Read this</button>') +
-            '</li>'
-          );
-        })
-        .join('') +
-      '</ul><div class="btns" style="margin-top:8px"><button class="btn ghost small" data-act="poemsupto" data-k="' +
-      key +
-      '">' +
-      (ui.poemUpto === key ? 'Now tap the last poem you read' : 'Mark poems already read…') +
-      '</button></div></details>'
+    return seqListHTML(
+      key,
+      P.poems.map(function (q) {
+        return q.title;
+      }),
+      { unit: 'poem', cur: ((p.i % len) + len) % len, read: true }
     );
   }
   function poemSheet(which, tickId) {
@@ -406,23 +374,22 @@
       esc(CH.intro) +
       '</p><p class="small muted" style="margin:0">Poets already studied: ' +
       esc(CH.done.join(', ')) +
-      '.</p><ul class="list" style="margin-top:10px">' +
-      CH.poems
-        .map(function (q, k) {
-          return (
-            '<li class="' +
-            (k === i ? 'cur' : '') +
-            '"><span><b style="font-family:var(--f-zh)">' +
-            esc(q.title) +
-            '</b> <span class="muted small">' +
-            esc(q.en) +
-            '</span></span><button class="btn ghost small" data-act="setptr" data-k="chinese" data-v="' +
-            k +
-            '">Go</button></li>'
-          );
-        })
-        .join('') +
-      '</ul><p class="small muted">' +
+      '.</p></div>' +
+      seqListHTML(
+        'chinese',
+        CH.poems.map(function (q) {
+          return q.title;
+        }),
+        {
+          unit: 'poem',
+          cur: i,
+          read: true,
+          sub: function (k) {
+            return CH.poems[k].en;
+          }
+        }
+      ) +
+      '<div class="card"><p class="small muted" style="margin:0">' +
       esc(CH.source) +
       '</p></div>';
     return { title: '唐诗 · ' + esc(CH.poet.split(' ')[0]), body: body };

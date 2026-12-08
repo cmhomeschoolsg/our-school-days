@@ -739,7 +739,7 @@
       render();
     }
     save();
-    refreshSheet(true);
+    refreshSheet(act !== 'gap-tick' && act !== 'gap-upto');
   }
 
   function nmAct(act, v, el) {
@@ -1000,17 +1000,32 @@
         nmLessonView(null, 'gap_' + who, foot);
     }
     h +=
-      '<details class="nm-about"><summary class="small muted">All the topics</summary><ol class="small">' +
+      '<details class="nm-about"' +
+      (ui.sqOpen === 'gap_' + who ? ' open' : '') +
+      '><summary class="small muted" data-act="sq-open" data-k="gap_' +
+      who +
+      '">All the topics · tick, untick or jump</summary><p class="small muted" style="margin:6px 0">The first topic not ticked is the one she does next. “Done up to here” ticks that topic and every one before it.</p><ol class="list small">' +
       gapList(who)
-        .map(function (x) {
+        .map(function (x, k) {
           var st = NX.steps[nmIdx(x.id)];
           return (
-            '<li>' +
+            '<li class="' +
+            (g && g.id === x.id ? 'cur' : '') +
+            '"><span>' +
+            (r.done[x.id] ? '<b style="color:var(--who)">✓</b> ' : '') +
             esc(st.name) +
             ' <span class="muted">· B&amp;T Year ' +
             x.y +
             (r.done[x.id] ? ' · done ' + esc(String(r.done[x.id])) : '') +
-            '</span></li>'
+            '</span></span><span class="btns" style="flex:none"><button class="btn ghost small" data-act="gap-upto" data-v="' +
+            k +
+            '">Done up to here</button><button class="btn ghost small" data-act="gap-tick" data-v="' +
+            x.id +
+            '" aria-pressed="' +
+            !!r.done[x.id] +
+            '">' +
+            (r.done[x.id] ? 'Untick' : 'Tick') +
+            '</button></span></li>'
           );
         })
         .join('') +
@@ -1024,6 +1039,16 @@
     if (act === 'gap-yr') r.yr = Math.max(1, Math.min(8, gapYear(who) + +v));
     else if (act === 'gap-done') r.done[v] = today();
     else if (act === 'gap-knew') r.done[v] = 'knew it ' + today();
+    else if (act === 'gap-tick') {
+      if (r.done[v]) delete r.done[v];
+      else r.done[v] = today();
+      ui.sqOpen = 'gap_' + who;
+    } else if (act === 'gap-upto') {
+      gapList(who).forEach(function (x, k) {
+        if (k <= +v && !r.done[x.id]) r.done[x.id] = today();
+      });
+      ui.sqOpen = 'gap_' + who;
+    }
     ui.nm = ui.nm || {};
     ui.nm.sums = null;
     save();

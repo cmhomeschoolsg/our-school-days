@@ -118,6 +118,7 @@
     var idx = Math.max(0, Math.min(L.lessons.length - 1, pos[key] == null ? L.start || 0 : pos[key]));
     var view = ui.craftView && ui.craftView.key === key ? ui.craftView.i : idx;
     var les = L.lessons[view];
+    ui.craftShown = { key: key, i: view };
     var done = L.lessons.filter(function (x, k) {
       return !x.skip && k < idx;
     }).length;
@@ -262,6 +263,13 @@
         '" data-v="' +
         idx +
         '">Back to my lesson</button></div>';
+    body += seqListHTML(
+      'craft_' + key,
+      L.lessons.map(function (x) {
+        return x.title;
+      }),
+      { cur: idx, before: idx, go: 'craftgo', goK: key }
+    );
     if (L.source && L.source !== les.src) body += '<p class="small muted">' + esc(L.source) + '</p>';
     return { title: L.title, who: who, body: body };
   }
@@ -855,7 +863,9 @@
       key +
       '" data-d="-1">‹ Previous chapter</button><button class="btn small" data-act="readstep" data-k="' +
       key +
-      '" data-d="1">Finished · next chapter ›</button></div><p class="small muted">' +
+      '" data-d="1">Finished · next chapter ›</button></div>' +
+      seqListHTML('reading_' + key, R.contents, { unit: 'chapter', cur: i, read: true }) +
+      '<p class="small muted">' +
       esc(R.source) +
       '</p>';
     return { title: esc(R.label), who: 'together', body: body };

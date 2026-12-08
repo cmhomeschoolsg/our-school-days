@@ -839,24 +839,13 @@
       '<p class="small muted" style="margin:10px 0 0">Opens the lesson video on YouTube, so it needs internet. <a href="' +
       esc(F.resources) +
       '" target="_blank" rel="noopener">Unit 3 printables ↗</a></p></div>' +
-      '<div class="card"><ul class="list">' +
-      F.lessons
-        .map(function (l, k) {
-          return (
-            '<li class="' +
-            (k === i ? 'cur' : '') +
-            '"><span>' +
-            (k < i ? '✓ ' : '') +
-            esc(l) +
-            '</span><span class="btns"><a class="btn ghost small" style="text-decoration:none" href="' +
-            yt(k) +
-            '" target="_blank" rel="noopener">▶ Play</a><button class="btn ghost small" data-act="setptr" data-k="solfa" data-v="' +
-            k +
-            '">Set as current</button></span></li>'
-          );
-        })
-        .join('') +
-      '</ul></div>';
+      seqListHTML('solfa', F.lessons, {
+        cur: i,
+        before: i,
+        extra: function (k) {
+          return '<a class="btn ghost small" style="text-decoration:none" href="' + yt(k) + '" target="_blank" rel="noopener">▶ Play</a>';
+        }
+      });
     return { title: 'Solfa', who: 'together', body: body };
   }
   function pictureSheet() {
@@ -970,6 +959,19 @@
         })
         .join('') +
       '</div>' +
+      seqListHTML(
+        'picture',
+        P.list.map(function (q) {
+          return q.title;
+        }),
+        {
+          unit: 'picture',
+          cur: i,
+          sub: function (k) {
+            return P.list[k].artist;
+          }
+        }
+      ) +
       '<p class="small muted">' +
       esc(P.label) +
       '. ' +
@@ -1048,25 +1050,10 @@
           .join('') +
         '</details>';
     body +=
-      '<div class="card"><ul class="list">' +
-      M.list
-        .map(function (m, k) {
-          return (
-            '<li class="' +
-            (k === i ? 'cur' : '') +
-            '"><span>' +
-            (k + 1) +
-            '. ' +
-            esc(m) +
-            '</span><button class="btn ghost small" data-act="setptr" data-k="music" data-v="' +
-            k +
-            '">Go</button></li>'
-          );
-        })
-        .join('') +
-      '</ul><p class="small muted">' +
+      seqListHTML('music', M.list, { unit: 'piece', cur: i }) +
+      '<p class="small muted">' +
       esc(M.source) +
-      '</p></div>';
+      '</p>';
     return { title: 'Composer study', who: 'together', body: body };
   }
   var aurls = {};
