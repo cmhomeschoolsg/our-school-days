@@ -96,9 +96,10 @@ def add_scenes(G):
     return n
 
 if __name__ == '__main__':
-    tests = ['Lay a quarter next to the two dimes and nickel on the right.', 'Lay down three pennies in a triangular arrangement.', 'Lay down two pennies in a horizontal line.',
-             'Hand the student one penny, nickel, dime, and quarter.', 'You have two popsicle sticks.', 'Lay out 3 bundles and 4 single popsicle sticks.',
-             'Fill the top row with red counters.', 'Place 4 red counters and 3 yellow counters in front of the student.', 'Hold up the 7 number card.', 'How many pennies make a nickel?', 'Here are two dimes and a nickel.']
+    # our own test sentences (never the guide's words: bought text stays off GitHub)
+    tests = ['Put one quarter beside two dimes and a nickel.', 'Lay down three pennies.', 'Lay down two pennies in a row.',
+             'Give her a penny, a nickel, a dime and a quarter.', 'You have two popsicle sticks.', 'Lay out 2 bundles and 5 single popsicle sticks.',
+             'Fill the top row with red counters.', 'Put 5 red counters and 2 yellow counters on the table.', 'Hold up the 4 number card.', 'How many pennies make a dime?', 'Here are three dimes.']
     for s in tests: print(s, '->', scenes_for(s))
 
 # ---------- the child lays the coins herself: a coin mat she drags coins onto ----------
