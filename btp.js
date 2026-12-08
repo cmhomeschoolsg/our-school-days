@@ -10,7 +10,7 @@
   var A = function () { return window.SDapp; };
   var D = null, KEY = null, LOADING = false, ERR = '';
   var U = { who: 'emma', view: 'home', mum: 0, open: {}, sure: '', tick: null };
-  var FIRST = { emma: 'y5t1' }; // where each girl's first check starts (Mum can change it)
+  var FIRST = { emma: 'y4t3' }; // where each girl's first check starts (Mum can change it): the end of Year 4, so a pass means ready for Year 5
   function esc(s) { return A().esc(s); }
   // Mum's view stays open for 30 minutes after she last used it, then needs the PIN again
   function isMum() { return U.mum && Date.now() - U.mum < 30 * 60000; }
