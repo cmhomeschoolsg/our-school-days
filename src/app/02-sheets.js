@@ -3,6 +3,8 @@
     ui.sheet = name;
     ui.sheetArg = arg || null;
     var r = sheetContent(name, arg);
+    sayStop();
+    var say = sayFor(name, r);
     var scrim = document.querySelector('.scrim');
     var keepScroll = 0;
     if (scrim) {
@@ -23,7 +25,11 @@
       whoVar +
       '"><div class="sheet-head"><h2>' +
       r.title +
-      '</h2><button class="iconbtn" data-act="close" aria-label="Close">✕</button></div><div class="sheet-body">' +
+      '</h2><div class="sheet-tools">' +
+      (say ? sayHeadBtn() : '') +
+      '<button class="iconbtn" data-act="close" aria-label="Close">✕</button></div></div><div class="sheet-body"' +
+      (say ? ' data-say="1"' : '') +
+      '>' +
       r.body +
       '</div></div>';
     document.body.appendChild(scrim);
@@ -38,6 +44,7 @@
       }, 600);
   }
   function closeSheet() {
+    sayStop();
     ui.lrView = null;
     ui.ubCh = null;
     ui.ubScroll = null;

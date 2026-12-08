@@ -28,6 +28,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 |---|---|
 | 01-core | saved state, Undo after each tap, the school calendar, the girls' daily and weekly lists |
 | 02-sheets | the page that opens when a job is tapped |
+| 02b-read-aloud | 🔊 read to me on Emily's pages: the iPad's own voice, Chinese and English, tap any words to hear them |
 | 03-bible-smyth | Bible readings, Smyth's references, place markers |
 | 04-copywork-dictation | copywork and prepared dictation |
 | 05-narration-recordings | narrations and recordings kept over time |

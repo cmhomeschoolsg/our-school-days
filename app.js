@@ -126,7 +126,7 @@
   // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
   // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
   var UNDO_QUIET = {
-    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1,
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1, 'say-all': 1,
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
@@ -2380,6 +2380,8 @@
     ui.sheet = name;
     ui.sheetArg = arg || null;
     var r = sheetContent(name, arg);
+    sayStop();
+    var say = sayFor(name, r);
     var scrim = document.querySelector('.scrim');
     var keepScroll = 0;
     if (scrim) {
@@ -2400,7 +2402,11 @@
       whoVar +
       '"><div class="sheet-head"><h2>' +
       r.title +
-      '</h2><button class="iconbtn" data-act="close" aria-label="Close">✕</button></div><div class="sheet-body">' +
+      '</h2><div class="sheet-tools">' +
+      (say ? sayHeadBtn() : '') +
+      '<button class="iconbtn" data-act="close" aria-label="Close">✕</button></div></div><div class="sheet-body"' +
+      (say ? ' data-say="1"' : '') +
+      '>' +
       r.body +
       '</div></div>';
     document.body.appendChild(scrim);
@@ -2415,6 +2421,7 @@
       }, 600);
   }
   function closeSheet() {
+    sayStop();
     ui.lrView = null;
     ui.ubCh = null;
     ui.ubScroll = null;
@@ -2781,6 +2788,348 @@
     var i = S.ptr['bible_' + track] ? S.ptr['bible_' + track].i : 0;
     return T.lessons[i] || null;
   }
+  // ---------- read aloud (Emily) ----------
+  // Emily can't read on her own yet, so on her pages the tablet's own voice reads the words to her:
+  // 🔊 at the top reads the page from what is on the screen, and tapping any words reads from there
+  // to the end of that card (tapping one Chinese character says just that character).
+  // Chinese is read with a Chinese voice, English with an English one; pinyin is never read out.
+  // It is the iPad's built-in speech: free, works offline, nothing leaves the iPad. The words on the page are never changed.
+  // Pages that are not hers to listen to: the reading lessons (she reads those herself), pages that
+  // already have their own 🔊 (maths, 识字), and Mum's pages.
+  var SAY_NOT = {
+    rd: 1,
+    btp: 1,
+    btm: 1,
+    zi: 1,
+    ms: 1,
+    settings: 1,
+    pin: 1,
+    work: 1,
+    report: 1,
+    dayed: 1
+  };
+  var SAY_SKIP = 'button,a,input,select,textarea,script,style,rt,rp,svg,canvas,iframe,div.py,.py>b,.verse-num,.vn,sup,.no-say,[aria-hidden="true"]';
+  var SAY_TAP_NOT = 'button,a,input,select,textarea,label,summary,canvas,svg,iframe,.btn,.iconbtn,.seg,[data-act]:not(.scrim)';
+  var SAY_CONT_SKIP = '.muted,.en,.kicker,summary,.list,figcaption';
+  var sayRun = { gen: 0, on: false, el: null, keep: [] };
+
+  function sayFor(name, r) {
+    if (!window.speechSynthesis || SAY_NOT[String(name).split(':')[0]]) return false;
+    return ui.tab === 'emily' || (r && r.who === 'emily');
+  }
+  function sayHeadBtn() {
+    return '<button class="iconbtn" data-act="say-all" aria-label="Read to me" title="Read to me">🔊</button>';
+  }
+
+  function sayInline(d) {
+    return /^(inline|ruby|contents)/.test(d);
+  }
+  // The words of the page, in reading order, grouped by the paragraph, line or poem they belong to.
+  function sayBlocks(box) {
+    var out = [],
+      disp = new Map(),
+      w = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null),
+      n,
+      last = null;
+    function dOf(el) {
+      var d = disp.get(el);
+      if (d === undefined) {
+        d = getComputedStyle(el).display;
+        disp.set(el, d);
+      }
+      return d;
+    }
+    function blockOf(el) {
+      while (el && el !== box) {
+        var d = dOf(el);
+        var up = el.parentElement;
+        // a block inside an inline box (each character with its pinyin above it) belongs to the line around it
+        if (!sayInline(d) && !(up && up !== box && sayInline(dOf(up)))) return el;
+        el = up;
+      }
+      return box;
+    }
+    while ((n = w.nextNode())) {
+      var p = n.parentElement;
+      if (!p || !n.nodeValue.trim() || p.closest(SAY_SKIP)) continue;
+      if (!p.getClientRects().length || getComputedStyle(p).visibility === 'hidden') continue;
+      if (sayPinyin(n.nodeValue)) continue;
+      var b = blockOf(p);
+      // words in two different tags (verses side by side) still need a space between them
+      if (last && last.el === b)
+        last.t += (/[A-Za-z0-9.,;:!?'"’”)]$/.test(last.t) && /^[A-Za-z0-9‘“"'(]/.test(n.nodeValue) && p !== last.p ? ' ' : '') + n.nodeValue;
+      else out.push((last = { el: b, t: n.nodeValue }));
+      last.p = p;
+    }
+    return out;
+  }
+
+  var SAY_HAN = /[㐀-鿿豈-﫿]/;
+  var SAY_TONE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i;
+  // pinyin on its own (a line or word of it): not read out
+  function sayPinyin(t) {
+    if (SAY_HAN.test(t) || !SAY_TONE.test(t)) return false;
+    var ws = t.split(/\s+/).filter(Boolean);
+    return (
+      ws.filter(function (w) {
+        return SAY_TONE.test(w);
+      }).length *
+        2 >=
+      ws.length
+    );
+  }
+  // Split a piece of text into Chinese and English parts, each read with its own voice.
+  function sayParts(text, poemish) {
+    var lines = poemish ? text.split(/\n+/) : [text.replace(/\s*\n\s*/g, ' ')];
+    var out = [];
+    lines.forEach(function (line) {
+      var runs = [],
+        re = /([㐀-鿿豈-﫿　-〿＀-￯]+)|([^㐀-鿿豈-﫿　-〿＀-￯]+)/g,
+        m;
+      while ((m = re.exec(line))) runs.push({ zh: !!m[1], t: m[0] });
+      // numbers and marks between Chinese words go with the Chinese; pinyin is not read
+      var merged = [];
+      runs.forEach(function (r) {
+        if (!r.zh && SAY_TONE.test(r.t)) {
+          // a line of pinyin is left out; a pinyin word beside an English meaning is left out on its own
+          var ws = r.t.split(/\s+/).filter(Boolean),
+            toned = ws.filter(function (w) {
+              return SAY_TONE.test(w);
+            }).length;
+          r.t =
+            toned * 2 >= ws.length
+              ? ' '
+              : r.t
+                  .split(/(\s+)/)
+                  .filter(function (w) {
+                    return !SAY_TONE.test(w);
+                  })
+                  .join('');
+        }
+        if (!r.zh && !/[A-Za-z]/.test(r.t)) {
+          var prev = merged[merged.length - 1];
+          if (prev) prev.t += r.t;
+          else merged.push({ zh: false, t: r.t, loose: true });
+          return;
+        }
+        var pv = merged[merged.length - 1];
+        if (pv && pv.loose) {
+          pv.zh = r.zh;
+          pv.t += r.t;
+          pv.loose = false;
+        } else if (pv && pv.zh === r.zh) pv.t += r.t;
+        else merged.push({ zh: r.zh, t: r.t });
+      });
+      merged.forEach(function (r) {
+        var t = r.t.replace(/\p{Extended_Pictographic}\uFE0F?/gu, ' ').replace(/\s+/g, ' ').trim();
+        if (!/[A-Za-z0-9㐀-鿿豈-﫿]/.test(t)) return;
+        // long paragraphs are said a sentence or two at a time, so no voice cuts off halfway
+        var bits = t.match(r.zh ? /[^。！？；]+[。！？；」”]*/g : /[^.!?;]+[.!?;'"’”)]*\s*/g) || [t],
+          cur = '';
+        bits.forEach(function (b) {
+          if (cur && (cur + b).length > 180) {
+            out.push({ zh: r.zh, t: cur.trim() });
+            cur = '';
+          }
+          cur += b;
+        });
+        if (cur.trim()) out.push({ zh: r.zh, t: cur.trim() });
+      });
+    });
+    return out;
+  }
+
+  var sayV = {};
+  function sayVoice(zh) {
+    var k = zh ? 'zh' : 'en';
+    if (sayV[k]) return sayV[k];
+    var vs = [];
+    try {
+      vs = speechSynthesis.getVoices() || [];
+    } catch (e) {}
+    var L = function (re) {
+      return vs.filter(function (v) {
+        return re.test(String(v.lang).replace('_', '-'));
+      });
+    };
+    var pick = function (list) {
+      return (
+        list.filter(function (v) {
+          return v.localService && v.default;
+        })[0] ||
+        list.filter(function (v) {
+          return v.localService;
+        })[0] ||
+        list[0]
+      );
+    };
+    var v = zh
+      ? pick(L(/^zh-(CN|SG|Hans)/i)) || pick(L(/^zh-TW/i)) || pick(L(/^(zh|cmn)(?!-HK)/i))
+      : pick(L(/^en-(GB|SG|AU|IE|NZ)/i)) || pick(L(/^en/i));
+    if (v) sayV[k] = v;
+    return v || null;
+  }
+  if (window.speechSynthesis && 'onvoiceschanged' in speechSynthesis)
+    speechSynthesis.addEventListener('voiceschanged', function () {
+      sayV = {};
+    });
+
+  function sayMark(el) {
+    if (sayRun.el && sayRun.el !== el) sayRun.el.classList.remove('saying');
+    sayRun.el = el;
+    if (!el) return;
+    el.classList.add('saying');
+    var r = el.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 20)
+      try {
+        el.scrollIntoView({ block: r.height > window.innerHeight * 0.6 ? 'start' : 'center', behavior: 'smooth' });
+      } catch (e) {}
+  }
+  function sayBtnShow(on) {
+    var b = document.querySelector('.sheet-head [data-act="say-all"]');
+    if (b) {
+      b.textContent = on ? '⏹' : '🔊';
+      b.setAttribute('aria-label', on ? 'Stop reading' : 'Read to me');
+      b.classList.toggle('on', on);
+    }
+  }
+  // Stop our reading only: other voices (maths, 识字) look after themselves.
+  function sayStop() {
+    if (!sayRun.on) return;
+    sayRun.gen++;
+    sayRun.on = false;
+    sayRun.keep = [];
+    try {
+      speechSynthesis.cancel();
+    } catch (e) {}
+    sayMark(null);
+    sayBtnShow(false);
+  }
+  // Read a list of { el, parts } one after the other.
+  function sayQueue(items) {
+    var ss = window.speechSynthesis;
+    if (!ss) {
+      toast('This tablet has no voice for reading.');
+      return;
+    }
+    sayStop();
+    try {
+      ss.cancel();
+    } catch (e) {}
+    var q = [];
+    items.forEach(function (it) {
+      it.parts.forEach(function (p) {
+        q.push({ el: it.el, p: p });
+      });
+    });
+    if (!q.length) return;
+    var gen = ++sayRun.gen,
+      k = 0;
+    sayRun.on = true;
+    sayBtnShow(true);
+    var next = function () {
+      if (gen !== sayRun.gen) return;
+      if (k >= q.length) {
+        sayRun.on = false;
+        sayMark(null);
+        sayBtnShow(false);
+        return;
+      }
+      var x = q[k++];
+      // the iPad voice clips a very short Chinese phrase unless it ends with a stop
+      var t = x.p.zh && !/[。！？，；」”]$/.test(x.p.t) ? x.p.t + '。' : x.p.t;
+      var u = new SpeechSynthesisUtterance(t),
+        v = sayVoice(x.p.zh);
+      u.lang = v ? v.lang : x.p.zh ? 'zh-CN' : 'en-GB';
+      if (v) u.voice = v;
+      u.rate = x.p.zh ? 0.85 : 0.9;
+      // Safari can drop an utterance halfway if nothing holds on to it
+      sayRun.keep = sayRun.keep.concat([u]).slice(-4);
+      u.onend = function () {
+        setTimeout(next, x.p.zh ? 220 : 120);
+      };
+      u.onerror = function (e) {
+        if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+        setTimeout(next, 50);
+      };
+      sayMark(x.el);
+      ss.speak(u);
+    };
+    next();
+  }
+
+  // Tapped words: read from there to the end of that card. 🔊: read on to the end of the page,
+  // leaving out notes for Mum, lists to pick from and anything folded away.
+  function sayFrom(blocks, i, tapped) {
+    var start = blocks[i],
+      sec = tapped ? start.el.closest('.card,details,.zh-col') : null,
+      inDet = start.el.closest('details'),
+      items = [];
+    for (var j = i; j < blocks.length; j++) {
+      var b = blocks[j];
+      if (j > i) {
+        if (sec && !sec.contains(b.el)) break;
+        if (tapped && !sec && b.el.closest('.card,details')) break;
+        if (b.el.closest(SAY_CONT_SKIP)) continue;
+        if (!tapped && b.el.closest('details') && b.el.closest('details') !== inDet) continue;
+      } else if (!tapped && b.el.closest(SAY_CONT_SKIP)) continue;
+      var poemish = /pre/.test(getComputedStyle(b.el).whiteSpace);
+      items.push({ el: b.el, parts: sayParts(b.t, poemish) });
+    }
+    sayQueue(items);
+  }
+
+  // 🔊 at the top: read from the first words on the screen to the end of the page.
+  function sayAll() {
+    if (sayRun.on) {
+      sayStop();
+      return;
+    }
+    var body = document.querySelector('.scrim .sheet-body');
+    if (!body) return;
+    var blocks = sayBlocks(body),
+      head = document.querySelector('.scrim .sheet-head'),
+      top = head ? head.getBoundingClientRect().bottom + 4 : 0;
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      if (b.el.closest(SAY_CONT_SKIP)) continue;
+      if (b.el.getBoundingClientRect().bottom > top) break;
+    }
+    if (i >= blocks.length) i = 0;
+    if (!blocks.length) return;
+    if (!sayAll.told) {
+      sayAll.told = true;
+      toast('Tap any words to hear them');
+    }
+    sayFrom(blocks, i, false);
+  }
+
+  // Tapping words on Emily's page reads them.
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var body = t.closest('.scrim .sheet-body');
+    if (!body || !body.hasAttribute('data-say') || t.closest(SAY_TAP_NOT)) return;
+    // one Chinese character with its pinyin: say just that character
+    var py = t.closest('.py');
+    if (py && !py.matches('div.py')) {
+      var ch = (py.querySelector('i') || py).textContent.trim();
+      if (SAY_HAN.test(ch)) {
+        sayQueue([{ el: py, parts: [{ zh: true, t: ch }] }]);
+        return;
+      }
+    }
+    if (t.closest(SAY_SKIP)) return;
+    var blocks = sayBlocks(body);
+    // the deepest block holding the tap
+    var best = -1;
+    for (var j = 0; j < blocks.length; j++)
+      if (blocks[j].el === t || blocks[j].el.contains(t)) {
+        if (best < 0 || blocks[best].el.contains(blocks[j].el)) best = j;
+      }
+    if (best < 0) return;
+    sayFrom(blocks, best, true);
+  });
   // ---------- Smyth's references made tappable: "Exod. VI. 1-12", "(ch. vii. 15-25)", "(vv. 6, 7, 8)", "(St. Matt. xviii. 6)" ----------
   // A bare chapter ("ch. xi. 10", "(xii. 37)") means the lesson's own book; "v."/"vv." means a verse of the lesson's reading when that settles it, otherwise the chapter last named.
   var SM_BOOK =
@@ -6683,7 +7032,7 @@
     }
     if (vhave[id] === 'loading') return '<p class="small muted" style="margin:8px 0 0">Looking for the video…</p>';
     return (
-      '<div class="card" style="margin-top:8px;background:var(--sunk)"><p class="small" style="margin:0 0 8px">🎬 No video yet. Add it once from Photos and it stays in the app on this iPad, ready to play without wifi.</p><button class="btn small" data-act="vidpick" data-v="' +
+      '<div class="card no-say" style="margin-top:8px;background:var(--sunk)"><p class="small" style="margin:0 0 8px">🎬 No video yet. Add it once from Photos and it stays in the app on this iPad, ready to play without wifi.</p><button class="btn small" data-act="vidpick" data-v="' +
       id +
       '">Add video from Photos</button><p class="small" data-vidmsg="' +
       id +
@@ -21184,6 +21533,9 @@
         break;
       case 'close':
         closeSheet();
+        break;
+      case 'say-all':
+        sayAll();
         break;
       case 'ptr':
         var key = el.getAttribute('data-k');
