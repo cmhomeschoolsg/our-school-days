@@ -25,6 +25,7 @@ SRC = {
  'bpz':   ('moe', 'Bukit Panjang Primary, 2025 Chinese reading comprehension (五六年级)', 'https://www.bukitpanjangpri.moe.edu.sg/files/2025_____________a.pdf'),
  'rvz':   ('moe', 'Rivervale Primary, P5–P6 Chinese sharing (2022)', 'https://rivervalepri.moe.edu.sg/files/Communications/Subject%20Sharing%202022/P5%2020P6%2020Mother%2020Tongue%2020CL%2020Sharing%2020Session%20202022.pdf'),
  'yh':    ('moe', 'Yuhua Primary, 2025 P6 Chinese for parents', 'https://www.yuhuapri.moe.edu.sg/files/2025_P6_Parent_Engagement_CL.pdf'),
+ 'mat21': ('moe', 'MOE Primary Mathematics Syllabus P1–P6 (2021)', 'https://www.chuachukangpri.moe.edu.sg/files/2021_Primary_Mathematics_Syllabus_P1_to_P6.pdf'),
  'own':   ('own', 'Our own suggestion (not from a source)', ''),
 }
 

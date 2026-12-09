@@ -136,7 +136,7 @@
     // bookmarks (02c-bookmark.js): Mum asked for none; a second tap takes a bookmark away
     'bm-place': 1, 'bm-off': 1, 'bm-go': 1, 'sq-open': 1,
     // PSLE questions (17d-psle-q.js): every try is kept, as in an exam; moving on and opening are not changes
-    'psq-code': 1, 'psq-pick': 1, 'psq-tfn': 1, 'psq-check': 1, 'psq-send': 1, 'psq-next': 1, 'psq-key': 1, 'psq-markopen': 1
+    'psq-code': 1, 'psq-pick': 1, 'psq-tfn': 1, 'psq-check': 1, 'psq-send': 1, 'psq-next': 1, 'psq-key': 1, 'psq-markopen': 1, 'psq-open': 1
   };
   var undo = { at: 0, act: '', snap: null, pre: null, post: null, bar: null, timer: null, busy: false };
   function undoArm(e) {

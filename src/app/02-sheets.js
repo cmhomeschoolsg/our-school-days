@@ -202,6 +202,8 @@
         return psqSheet(parts[1]) || psleSheet(parts[1]);
       case 'psg':
         return psgSheet(parts.slice(1).join(':'));
+      case 'psqlist':
+        return psqListSheet(parts[1], parts[2]);
       case 'psqmark':
         return psqMarkSheet(parts[1]);
       case 'pslesci':

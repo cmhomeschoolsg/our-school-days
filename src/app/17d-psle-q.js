@@ -405,6 +405,7 @@
     if (fb) body += '<p style="margin:10px 0 0;font-weight:700;color:' + (fb.good ? '#1a7f37' : '#a15c00') + '">' + esc(fb.msg) + '</p>' + (fb.hint ? '<p class="small" style="margin:4px 0 0">💡 ' + esc(fb.hint) + '</p>' : '');
     else if (rec && rec.ok === true) body += '<p style="margin:10px 0 0;font-weight:700;color:#1a7f37">✓ Right.</p>';
     else if (rec && done) body += '<p style="margin:10px 0 0" class="small">Kept for Mum to look at with you.</p>';
+    if (psqExOk(rec)) body += psqExHTML(F.p.id, id);
     var canAuto = key ? psqAuto(it, key) : it.k === 'mcq' || it.k === 'mcqn' || it.k === 'short' || it.k === 'tfn' || it.k === 'syn';
     body += '<div class="btns" style="margin-top:10px">';
     if (!done) body += canAuto ? '<button class="btn" data-act="psq-check">Check</button>' : '<button class="btn" data-act="psq-send">Done: Mum will mark it</button>';
@@ -418,7 +419,7 @@
     if (g.i === 0 && !rec)
       body +=
         '<details class="card"><summary style="cursor:pointer;font-weight:800">How this works</summary><p class="small" style="margin:8px 0 0">Answer each question here. If it is wrong, look again and try once more; after that you get one hint, and one more try. You will not be shown the answer: Mum goes over the hard ones with you. Long questions: do the working on paper, type the final answers, and take a photo of your working. If a question is on something you have not learnt yet, say so to Mum and go on.</p></details>';
-    body += '<div class="btns" style="margin-top:6px"><button class="btn ghost small" data-act="sheet" data-v="psg:' + sk + '">📘 All the ' + esc(S1.name) + ' guides</button></div>';
+    body += '<div class="btns" style="margin-top:6px"><button class="btn ghost small" data-act="sheet" data-v="psqlist:' + sk + '">📋 Contents: every question</button><button class="btn ghost small" data-act="sheet" data-v="psg:' + sk + '">📘 All the ' + esc(S1.name) + ' guides</button></div>';
     return { title: title, who: 'emma', body: body };
   }
   function psqRead(it, key) {
@@ -468,6 +469,21 @@
           PSQ.err = 'That code did not open it. Check it and try again.';
           refreshSheet();
         });
+      return;
+    }
+    if (act === 'psq-open') {
+      var o = v.split('|'); // sk|id: do this one question now, then go back to where she was
+      if (st.go[o[0]] && st.go[o[0]].set !== 'pick') (st.goBack || (st.goBack = {}))[o[0]] = st.go[o[0]];
+      st.go[o[0]] = { list: [o[1]], i: 0, d: today(), set: 'pick', label: 'Chosen from the contents' };
+      ui.psqFb = null;
+      save();
+      openSheet('psle:' + o[0]);
+      return;
+    }
+    if (act === 'psq-exwhen') {
+      st.exWhen = v;
+      save();
+      refreshSheet();
       return;
     }
     if (act === 'psq-focus') {
@@ -589,6 +605,13 @@
       if (C.g.i >= C.g.list.length) {
         if (C.g.set === 'paper') psqAdvance(sk);
         delete st.go[sk];
+        if (C.g.set === 'pick') {
+          if (st.goBack && st.goBack[sk]) st.go[sk] = st.goBack[sk];
+          if (st.goBack) delete st.goBack[sk];
+          save();
+          openSheet('psqlist:' + sk);
+          return;
+        }
         psTick('psle:' + sk);
         save();
         toast('Done for this time. Well done!');
@@ -685,6 +708,13 @@
         body = psgGuide(g) + psgSources(psgAllLines([g]));
         return { title: 'How to answer · ' + esc(g.name), who: 'together', body: body };
       }
+      var tl = sk === 'sci' && PSG.sciTopics ? PSG.sciTopics[id] : null;
+      if (tl) {
+        var tn = psqTopicName(sk, id);
+        body = '<div class="card"><p style="margin:2px 0 4px;font-weight:700">' + esc(tn) + '</p><ul style="margin:0;padding-left:4px;list-style:none">' + tl.map(psgLine).join('') + '</ul></div>' + psgSources(tl);
+        body += '<div class="btns"><button class="btn ghost small" data-act="sheet" data-v="psg:' + sk + '">📘 All the ' + esc(S1.name) + ' guides</button></div>';
+        return { title: 'What to know · ' + esc(tn), who: 'together', body: body };
+      }
     }
     body += '<p class="small muted" style="margin:0 0 8px">How to answer each kind of PSLE ' + esc(S1.name) + ' question, and what to know for each topic. ✅ checked against MOE or SEAB documents; 💡 a suggestion.</p>';
     body += gs.map(psgGuide).join('');
@@ -711,6 +741,164 @@
     return { title: 'PSLE ' + esc(S1.name) + ' guides', who: 'together', body: body };
   }
   // ----- for Mum: how it is going, what to mark, practise this -----
+  // ----- explanations (in the locked file with the answers: ex[id] = { t: [lines], by: 'claude' | 'key' }) -----
+  function psqExOk(rec) {
+    var w = psqState().exWhen || 'right';
+    if (!rec || w === 'mum') return false;
+    if (rec.ok === true || rec.mm !== undefined) return true;
+    return w === 'done' && (rec.tr >= 3 || rec.sent || rec.ok === false);
+  }
+  function psqExHTML(pid, id) {
+    var P = PSQ.papers[pid],
+      e = P && P.ex ? P.ex[id] : null;
+    if (!e) return '';
+    return (
+      '<div style="margin-top:10px;padding:10px;border-radius:12px;background:#f4f7fb"><b>💬 Why</b>' +
+      e.t
+        .map(function (l) {
+          return '<p style="margin:4px 0 0">' + esc(l) + '</p>';
+        })
+        .join('') +
+      '<p class="small muted" style="margin:6px 0 0">' +
+      (e.by === 'key' ? 'From the school’s answer key.' : 'Explained by Claude: the answer is the school’s own; the working and words are Claude’s. Mum may want to check it.') +
+      (e.s && e.s.length
+        ? ' Sources: ' +
+          e.s
+            .map(function (k) {
+              if (k === 'key') return 'the school’s answer key for this paper';
+              var x = PSG.src[k];
+              return x ? (x.u ? '<a href="' + esc(x.u) + '" target="_blank" rel="noopener">' + esc(x.t) + '</a>' : esc(x.t)) : esc(k);
+            })
+            .join('; ') +
+          '.'
+        : '') +
+      '</p></div>'
+    );
+  }
+  // ----- contents: every question of every paper, by paper or by topic, with how it went -----
+  function psqStatus(it, r) {
+    if (!r || (!r.tr && !r.sent && r.mm === undefined)) return ['○', 'not tried', '#888'];
+    if (r.mm !== undefined) return ['✎', 'Mum marked: ' + r.mm + '/' + it.m, r.mm === it.m ? '#1a7f37' : '#a15c00'];
+    if (r.ok === true && r.tr === 1) return ['✓', 'right first time', '#1a7f37'];
+    if (r.ok === true) return ['✓', 'right after ' + r.tr + ' tries', '#5a8f2a'];
+    if (r.sent || ((it.k === 'long' || it.k === 'draw' || it.k === 'open') && r.tr)) return ['⏳', 'waiting for Mum to mark', '#2b6cb0'];
+    if (r.ok === false || r.tr >= 3) return ['✗', 'not right yet', '#c0392b'];
+    return ['…', 'started', '#a15c00'];
+  }
+  function psqListSheet(sk, by) {
+    var S1 = PS.subjects[sk],
+      st = psqState(),
+      P = PSB.papers.filter(function (p) {
+        return p.subj === sk;
+      });
+    by = by === 'topic' ? 'topic' : 'paper';
+    var tot = { n: 0, tried: 0, first: 0, marks: 0, of: 0 };
+    function row(p, it) {
+      var r = st.q[it.id],
+        s = psqStatus(it, r);
+      return (
+        '<li><span><b>' +
+        (it.pl && it.pl.length > 1 ? 'Q' + it.pl[0] + '–' + it.pl[it.pl.length - 1] : 'Q' + it.n) +
+        '</b> · ' +
+        esc(by === 'topic' ? (PS.names[p.sc] || p.sc) + ' ' + p.y : psqTopicName(sk, it.t)) +
+        ' · ' +
+        it.m +
+        ' mark' +
+        (it.m === 1 ? '' : 's') +
+        '<br><span class="small" style="color:' +
+        s[2] +
+        ';font-weight:700">' +
+        s[0] +
+        ' ' +
+        esc(s[1]) +
+        '</span></span><button class="btn ghost small" data-act="psq-open" data-v="' +
+        sk +
+        '|' +
+        esc(it.id) +
+        '">' +
+        (s[1] === 'not tried' ? 'Try it' : 'Open') +
+        '</button></li>'
+      );
+    }
+    P.forEach(function (p) {
+      p.items.forEach(function (it) {
+        var r = st.q[it.id];
+        tot.n++;
+        if (r && (r.tr || r.sent)) tot.tried++;
+        if (r && r.ok === true && r.tr === 1) tot.first++;
+      });
+    });
+    var body =
+      '<div class="card"><p style="margin:0"><b>' +
+      tot.tried +
+      ' of ' +
+      tot.n +
+      '</b> questions tried · <b>' +
+      tot.first +
+      '</b> right first time.</p><p class="small muted" style="margin:6px 0 0">○ not tried · ✓ right · ✗ not right yet · ⏳ waiting for Mum · ✎ Mum marked. Tap a question to do it now; afterwards you come back here.</p><div class="btns" style="margin-top:8px">' +
+      [['paper', 'By paper'], ['topic', 'By topic']]
+        .map(function (o) {
+          return '<button class="btn small' + (by === o[0] ? '' : ' ghost') + '" data-act="sheet" data-v="psqlist:' + sk + ':' + o[0] + '">' + o[1] + '</button>';
+        })
+        .join('') +
+      '</div></div>';
+    if (by === 'paper')
+      P.forEach(function (p) {
+        body += '<div class="card"><h3 style="margin:0 0 4px">' + esc((PS.names[p.sc] || p.sc) + ' · ' + p.lvl.toUpperCase() + ' end-of-year ' + p.y) + '</h3>';
+        p.secs.forEach(function (sec) {
+          var its = p.items.filter(function (it) {
+            return it.sec === sec.id;
+          });
+          if (!its.length) return;
+          body += '<div class="kicker" style="margin-top:8px">' + esc(sec.label) + '</div><ul class="list">' + its.map(function (it) { return row(p, it); }).join('') + '</ul>';
+        });
+        body += '</div>';
+      });
+    else {
+      var groups = {},
+        order = [];
+      P.forEach(function (p) {
+        p.items.forEach(function (it) {
+          if (!groups[it.t]) {
+            groups[it.t] = [];
+            order.push(it.t);
+          }
+          groups[it.t].push([p, it]);
+        });
+      });
+      order.sort(function (a, b) {
+        return psqTopicName(sk, a).localeCompare(psqTopicName(sk, b));
+      });
+      order.forEach(function (t) {
+        var g = groups[t],
+          right = g.filter(function (x) {
+            var r = st.q[x[1].id];
+            return r && r.ok === true;
+          }).length;
+        body +=
+          '<details class="card"><summary style="cursor:pointer;font-weight:800">' +
+          esc(psqTopicName(sk, t)) +
+          ' <span class="small muted">· ' +
+          g.length +
+          ' question' +
+          (g.length === 1 ? '' : 's') +
+          ', ' +
+          right +
+          ' right</span></summary><ul class="list">' +
+          g
+            .map(function (x) {
+              return row(x[0], x[1]);
+            })
+            .join('') +
+          '</ul><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="psg:' +
+          sk +
+          ':' +
+          esc(t) +
+          '">📘 Guide for this topic</button></div></details>';
+      });
+    }
+    return { title: 'PSLE contents · ' + esc(S1.name), who: 'emma', body: body };
+  }
   function psqStats(sk) {
     var st = psqState(),
       by = { t: {}, k: {} },
@@ -790,10 +978,21 @@
               .join('') +
             '</ul><p class="small muted">Topics in plain type, kinds of question in <i>italics</i>.</p>'
           : '<p class="small muted">Nothing done yet.</p>') +
-        '<div class="btns"><button class="btn ghost small" data-act="sheet" data-v="psg:' +
+        '<div class="btns"><button class="btn ghost small" data-act="sheet" data-v="psqlist:' +
+        sk +
+        '">📋 Contents: every question</button><button class="btn ghost small" data-act="sheet" data-v="psg:' +
         sk +
         '">📘 The guides</button></div></details>';
     });
+    var ew = psqState().exWhen || 'right';
+    h +=
+      '<p class="small" style="margin:10px 0 4px"><b>Explanations</b> (why the answer is right) show to her:</p><div class="btns">' +
+      [['right', 'once she has it right, or you have marked it'], ['done', 'when she has finished it, right or not'], ['mum', 'only here, when you mark']]
+        .map(function (o) {
+          return '<button class="btn small' + (ew === o[0] ? '' : ' ghost') + '" data-act="psq-exwhen" data-v="' + o[0] + '">' + o[1] + '</button>';
+        })
+        .join('') +
+      '</div>';
     return h + '</div>';
   }
   function psqMarkSheet(sk) {
@@ -819,6 +1018,7 @@
         (r.a && r.a.join('') ? '<p><b>Her answer:</b> ' + esc(r.a.join(' · ')) + '</p>' : '') +
         (r.ph ? wkPhoto({ key: 'psq_' + it.id, ent: r.ph }) : '<p class="small muted">No photo of her working.</p>') +
         (key && key.a && key.a.length ? '<p><b>The paper’s answer:</b> ' + esc(key.a.join(' · ')) + '</p>' : '') +
+        psqExHTML(x.p.id, it.id) +
         '<div class="btns"><button class="btn ghost small" data-act="psq-key" data-v="' +
         esc(it.id) +
         '">' +

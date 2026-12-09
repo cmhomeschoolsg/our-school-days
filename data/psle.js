@@ -1503,6 +1503,11 @@ window.PSLE = {
 "t": "Yuhua Primary, 2025 P6 Chinese for parents",
 "u": "https://www.yuhuapri.moe.edu.sg/files/2025_P6_Parent_Engagement_CL.pdf"
 },
+"mat21": {
+"k": "moe",
+"t": "MOE Primary Mathematics Syllabus P1–P6 (2021)",
+"u": "https://www.chuachukangpri.moe.edu.sg/files/2021_Primary_Mathematics_Syllabus_P1_to_P6.pdf"
+},
 "own": {
 "k": "own",
 "t": "Our own suggestion (not from a source)",

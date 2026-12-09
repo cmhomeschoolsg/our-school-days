@@ -18,7 +18,15 @@ code = os.environ['PSCODE'].strip()
 salt = base64.b64decode(open(os.path.join(ROOT, 'data', 'bt', 'salt.txt')).read().strip())
 A = AESGCM(PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=200000).derive(code.encode()))
 def enc(b): iv = os.urandom(12); return iv + A.encrypt(iv, b, None)
-def put(name, b): open(os.path.join(OUT, name + '.bin'), 'wb').write(enc(b))
+def put(name, b):
+    # keep an existing file when what it holds has not changed, so a rebuild does not rewrite every file
+    f = os.path.join(OUT, name + '.bin')
+    if os.path.exists(f):
+        old = open(f, 'rb').read()
+        try:
+            if A.decrypt(old[:12], old[12:], None) == b: return
+        except Exception: pass
+    open(f, 'wb').write(enc(b))
 work = sys.argv[1]
 SECNAMES = {}
 papers = []
@@ -26,7 +34,10 @@ for f in sorted(glob.glob(os.path.join(work, '*.json'))):
     J = json.load(open(f)); P = J['paper']
     pid = '%s-%s-%d-%s' % (P['subj'], P['sc'], P['y'], P['lvl'])
     secs = [{'id': sec, 'label': name} for name, sec, *_ in P['parts']]
-    items, ans, kp = [], {}, {}
+    items, ans, kp, ex = [], {}, {}, {}
+    # explanations (why the answer is right), kept with the answers: ex/<paper>.json = {"sec-n": {"t": [lines], "by": "claude"|"key"}}
+    exf = os.path.join(work, 'ex', os.path.splitext(P['pdf'])[0] + '.json')
+    EX = json.load(open(exf)) if os.path.exists(exf) else {}
     for it in J['items']:
         img = it['img'][:-4]
         put(img, open(os.path.join(work, it['img']), 'rb').read())
@@ -37,6 +48,8 @@ for f in sorted(glob.glob(os.path.join(work, '*.json'))):
             if it.get(extra): pub[extra] = it[extra]
         items.append(pub)
         ans[it['id']] = {'a': a}
+        e = EX.get('%s-%s' % (it['sec'], it['n']))
+        if e: ex[it['id']] = e
         kp[it['id']] = it['kp'] if isinstance(it['kp'], list) else [it['kp']]
     # the answer key pages, for Mum
     pdf = os.path.join(work, 'pdf', P['pdf'])
@@ -47,7 +60,7 @@ for f in sorted(glob.glob(os.path.join(work, '*.json'))):
             im = Image.open(src).convert('L').convert('P', palette=Image.ADAPTIVE, colors=16)
             out = td + '/o.png'; im.save(out, optimize=True); os.remove(src)
             put('%s-k%d' % (pid, n), open(out, 'rb').read())
-    put(pid, json.dumps({'a': ans, 'kp': kp}, ensure_ascii=False).encode())
+    put(pid, json.dumps({'a': ans, 'kp': kp, 'ex': ex}, ensure_ascii=False).encode())
     papers.append({'id': pid, 'subj': P['subj'], 'sc': P['sc'], 'y': P['y'], 'x': P['x'], 'lvl': P['lvl'], 'secs': secs, 'items': items})
-    print(pid, len(items), 'questions')
+    print(pid, len(items), 'questions,', len(ex), 'explained')
 json.dump({'papers': papers}, open(os.path.join(ROOT, 'tools', 'psle', 'bank.json'), 'w'), ensure_ascii=False, indent=0)
