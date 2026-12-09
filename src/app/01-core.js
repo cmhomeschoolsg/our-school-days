@@ -126,7 +126,7 @@
   // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
   // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
   var UNDO_QUIET = {
-    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1,
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, back: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1,
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1, 'bp-fing': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
@@ -1933,6 +1933,16 @@
         .join('') +
       '</div></div>';
     html += '<section class="section"><h2>Today<small>' + doneN + ' of ' + main.length + ' done</small></h2>';
+    if (d && d.w === w) {
+      var ltT = ltTotals(key, w);
+      if (ltT.day)
+        html +=
+          '<p class="small muted lt-day" style="margin:-4px 0 8px">About ' +
+          ltHM(ltT.day) +
+          ' of work today' +
+          (ltT.dayLeft < ltT.day ? (ltT.dayLeft ? ' · ' + ltHM(ltT.dayLeft) + ' left' : ' · all done') : '') +
+          '</p>';
+    }
     var secs = [];
     rows.forEach(function (r) {
       if (secs.indexOf(r.sec) < 0) secs.push(r.sec);
@@ -1966,7 +1976,7 @@
         );
       order.forEach(function (r) {
         var tags = [];
-        var ltN = ltMins(r.it);
+        var ltN = r.pick ? ltRowMins(key, r, w).all : ltMins(r.it);
         if (ltN && !r.done) tags.push(ltN + ' min');
         if (r.it.opt) tags.push('optional');
         if (r.mom) tags.push('with Mum');
@@ -2162,7 +2172,8 @@
 
   function labelPart(it, act, extra) {
     var meta = [];
-    if (it.mins) meta.push(it.mins + ' min');
+    var ltN = ltMinsAny(it);
+    if (ltN) meta.push(ltN + ' min');
     if (it.note) meta.push(it.note);
     var peek = peekFor(it);
     return (
@@ -2265,7 +2276,7 @@
         '</span>';
     boxes += '</span>';
     var meta = [];
-    if (it.mins) meta.push(it.mins + ' min');
+    if (ltMins(it)) meta.push(ltMins(it) + ' min');
     meta.push(todayN ? todayN + ' done today' : 'ticks itself');
     return (
       '<div class="row' +

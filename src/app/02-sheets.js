@@ -1,5 +1,151 @@
   // ---------- sheets ----------
+  // ---------- going back: every page opened from another page remembers the page it came from ----------
+  // ui.nav is a pile of the pages underneath this one. "‹ Back" (top left) takes the top one off and opens it again
+  // where she was; ✕ still closes them all. The iPad's swipe from the left edge and a phone's back button do the same.
+  // Only where she is on the screen is kept here, never her ticks.
+  var NAV_VIEW = ['lrView', 'ubCh', 'ubScroll', 'ubFail', 'li', 'liView', 'orView', 'orEnd', 'tx', 'gram', 'gramView', 'gramHide', 'selOpen'];
+  ui.nav = [];
+  var navH = { trap: false };
+  function navKey(name, arg) {
+    return (
+      name +
+      '|' +
+      JSON.stringify(arg || {}, function (k, v) {
+        return v == null ? undefined : v;
+      })
+    );
+  }
+  function navTitle(t) {
+    var d = document.createElement('div');
+    d.innerHTML = t || '';
+    return (d.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  // a new page is opening: put the one she is on underneath it (or, if she is going to the page underneath, take it off)
+  function navMove(name, arg) {
+    if (!ui.sheet && !ui.navKeep) ui.nav = [];
+    var k = navKey(name, arg),
+      at = -1;
+    ui.nav.forEach(function (p, i) {
+      if (p.key === k) at = i;
+    });
+    // going to a page that is already underneath: go back down to it
+    if (at >= 0) {
+      var top = ui.nav[at];
+      ui.nav.length = at;
+      NAV_VIEW.forEach(function (f) {
+        ui[f] = top.view[f];
+      });
+      return top;
+    }
+    if (!ui.sheet || ui.sheet === 'pin' || navKey(ui.sheet, ui.sheetArg) === k) return null;
+    var sb = document.querySelector('.scrim .sheet-body'),
+      h2 = document.querySelector('.scrim .sheet-head h2'),
+      view = {};
+    NAV_VIEW.forEach(function (f) {
+      view[f] = ui[f];
+    });
+    ui.nav.push({
+      key: navKey(ui.sheet, ui.sheetArg),
+      name: ui.sheet,
+      arg: ui.sheetArg,
+      title: h2 ? navTitle(h2.innerHTML) : '',
+      top: sb ? sb.scrollTop : 0,
+      view: view
+    });
+    return null;
+  }
+  function navBack() {
+    var top = ui.nav.pop();
+    if (!top) {
+      closeSheet();
+      return;
+    }
+    if (ui.sheet === 'pin') ui.pin = null;
+    NAV_VIEW.forEach(function (f) {
+      ui[f] = top.view[f];
+    });
+    openSheet(top.name, top.arg, 'back');
+    navScroll(top.top);
+  }
+  function navScroll(y) {
+    var b = document.querySelector('.scrim .sheet-body');
+    if (!b || !y) return;
+    b.scrollTop = y;
+    // pictures may still be opening, so the page is shorter for a moment: try again unless she has scrolled
+    var got = b.scrollTop;
+    [80, 300, 800].forEach(function (ms) {
+      setTimeout(function () {
+        if (b.isConnected && b.scrollTop === got && got < y) {
+          b.scrollTop = y;
+          got = b.scrollTop;
+        }
+      }, ms);
+    });
+  }
+  function navBackBtn() {
+    var top = ui.nav[ui.nav.length - 1];
+    if (!top) return '';
+    var t = top.title || 'Back';
+    return (
+      '<button class="iconbtn sheet-back" data-act="back" aria-label="Back to ' +
+      esc(t) +
+      '"><span aria-hidden="true">‹</span><span class="sheet-back-t">' +
+      esc(t) +
+      '</span></button>'
+    );
+  }
+  // the iPad's and phone's own "back": one extra step in the browser's history while a page is open
+  function navTrap() {
+    if (!ui.sheet || navH.trap || !window.history || !history.pushState) return;
+    try {
+      history.pushState({ sdSheet: 1 }, '');
+      navH.trap = true;
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function () {
+    navH.trap = false;
+    if (!ui.sheet) return;
+    if (ui.nav.length) navBack();
+    else closeSheet();
+    navTrap();
+  });
+  // on the iPad's Home Screen app there is no browser back, so a swipe in from the left edge goes back
+  (function () {
+    if (window.navigator.standalone !== true) return;
+    var sw = null;
+    document.addEventListener(
+      'touchstart',
+      function (e) {
+        sw = null;
+        if (!ui.sheet || e.touches.length !== 1) return;
+        var t = e.touches[0];
+        if (t.clientX > 24) return;
+        if (e.target.closest && e.target.closest('canvas, input, textarea, select, [data-noswipe]')) return;
+        sw = { x: t.clientX, y: t.clientY };
+      },
+      { passive: true }
+    );
+    document.addEventListener(
+      'touchend',
+      function (e) {
+        if (!sw) return;
+        var t = e.changedTouches[0],
+          dx = t.clientX - sw.x,
+          dy = Math.abs(t.clientY - sw.y);
+        sw = null;
+        if (dx > 80 && dy < 60 && ui.sheet) {
+          if (ui.nav.length) navBack();
+          else closeSheet();
+        }
+      },
+      { passive: true }
+    );
+  })();
+
   function openSheet(name, arg, rerender) {
+    var back = rerender === 'back';
+    if (back) rerender = false;
+    var navTo = !rerender && !back ? navMove(name, arg) : null;
     if (ui.sheet !== name) ui.bmPlace = null;
     ui.sheet = name;
     ui.sheetArg = arg || null;
@@ -29,9 +175,11 @@
       esc(r.title) +
       '" style="--who:' +
       whoVar +
-      '"><div class="sheet-head"><h2>' +
+      '"><div class="sheet-head"><div class="sheet-lead">' +
+      navBackBtn() +
+      '<h2>' +
       r.title +
-      '</h2><div class="sheet-tools">' +
+      '</h2></div><div class="sheet-tools">' +
       bmHeadBtn(name) +
       (say ? sayHeadBtn() : '') +
       '<button class="iconbtn" data-act="close" aria-label="Close">✕</button></div></div><div class="sheet-body"' +
@@ -61,17 +209,27 @@
         });
       });
     }
-    ui.bmkJump = !rerender && name === 'bible';
+    var fresh = !rerender && !back && !navTo;
+    ui.bmkJump = fresh && name === 'bible';
     fillRefs(body);
-    bmApply(body, !rerender || ui.bmJumpNext);
+    bmApply(body, fresh || ui.bmJumpNext);
     ui.bmJumpNext = false;
+    if (navTo) navScroll(navTo.top);
+    navTrap();
     if (ui.bmkJump)
       setTimeout(function () {
         applyBmk(body, true);
         ui.bmkJump = false;
       }, 600);
   }
-  function closeSheet() {
+  // keepNav: the PIN page closing before the page it was asked for opens, so the pages underneath stay
+  function closeSheet(keepNav) {
+    if (keepNav === true) {
+      ui.navKeep = true;
+      setTimeout(function () {
+        ui.navKeep = false;
+      }, 0);
+    } else ui.nav = [];
     sayStop();
     ui.lrView = null;
     ui.ubCh = null;

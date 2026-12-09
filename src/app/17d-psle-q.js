@@ -743,7 +743,7 @@
   // ----- for Mum: how it is going, what to mark, practise this -----
   // ----- explanations (in the locked file with the answers: ex[id] = { t: [lines], by: 'claude' | 'key' }) -----
   function psqExOk(rec) {
-    var w = psqState().exWhen || 'right';
+    var w = psqState().exWhen || 'done';
     if (!rec || w === 'mum') return false;
     if (rec.ok === true || rec.mm !== undefined) return true;
     return w === 'done' && (rec.tr >= 3 || rec.sent || rec.ok === false);
@@ -984,7 +984,7 @@
         sk +
         '">📘 The guides</button></div></details>';
     });
-    var ew = psqState().exWhen || 'right';
+    var ew = psqState().exWhen || 'done';
     h +=
       '<p class="small" style="margin:10px 0 4px"><b>Explanations</b> (why the answer is right) show to her:</p><div class="btns">' +
       [['right', 'once she has it right, or you have marked it'], ['done', 'when she has finished it, right or not'], ['mum', 'only here, when you mark']]

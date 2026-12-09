@@ -126,7 +126,7 @@
   // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
   // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
   var UNDO_QUIET = {
-    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1,
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, back: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1,
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1, 'bp-fing': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
@@ -1933,6 +1933,16 @@
         .join('') +
       '</div></div>';
     html += '<section class="section"><h2>Today<small>' + doneN + ' of ' + main.length + ' done</small></h2>';
+    if (d && d.w === w) {
+      var ltT = ltTotals(key, w);
+      if (ltT.day)
+        html +=
+          '<p class="small muted lt-day" style="margin:-4px 0 8px">About ' +
+          ltHM(ltT.day) +
+          ' of work today' +
+          (ltT.dayLeft < ltT.day ? (ltT.dayLeft ? ' · ' + ltHM(ltT.dayLeft) + ' left' : ' · all done') : '') +
+          '</p>';
+    }
     var secs = [];
     rows.forEach(function (r) {
       if (secs.indexOf(r.sec) < 0) secs.push(r.sec);
@@ -1966,7 +1976,7 @@
         );
       order.forEach(function (r) {
         var tags = [];
-        var ltN = ltMins(r.it);
+        var ltN = r.pick ? ltRowMins(key, r, w).all : ltMins(r.it);
         if (ltN && !r.done) tags.push(ltN + ' min');
         if (r.it.opt) tags.push('optional');
         if (r.mom) tags.push('with Mum');
@@ -2162,7 +2172,8 @@
 
   function labelPart(it, act, extra) {
     var meta = [];
-    if (it.mins) meta.push(it.mins + ' min');
+    var ltN = ltMinsAny(it);
+    if (ltN) meta.push(ltN + ' min');
     if (it.note) meta.push(it.note);
     var peek = peekFor(it);
     return (
@@ -2265,7 +2276,7 @@
         '</span>';
     boxes += '</span>';
     var meta = [];
-    if (it.mins) meta.push(it.mins + ' min');
+    if (ltMins(it)) meta.push(ltMins(it) + ' min');
     meta.push(todayN ? todayN + ' done today' : 'ticks itself');
     return (
       '<div class="row' +
@@ -2391,7 +2402,153 @@
   }
 
   // ---------- sheets ----------
+  // ---------- going back: every page opened from another page remembers the page it came from ----------
+  // ui.nav is a pile of the pages underneath this one. "‹ Back" (top left) takes the top one off and opens it again
+  // where she was; ✕ still closes them all. The iPad's swipe from the left edge and a phone's back button do the same.
+  // Only where she is on the screen is kept here, never her ticks.
+  var NAV_VIEW = ['lrView', 'ubCh', 'ubScroll', 'ubFail', 'li', 'liView', 'orView', 'orEnd', 'tx', 'gram', 'gramView', 'gramHide', 'selOpen'];
+  ui.nav = [];
+  var navH = { trap: false };
+  function navKey(name, arg) {
+    return (
+      name +
+      '|' +
+      JSON.stringify(arg || {}, function (k, v) {
+        return v == null ? undefined : v;
+      })
+    );
+  }
+  function navTitle(t) {
+    var d = document.createElement('div');
+    d.innerHTML = t || '';
+    return (d.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  // a new page is opening: put the one she is on underneath it (or, if she is going to the page underneath, take it off)
+  function navMove(name, arg) {
+    if (!ui.sheet && !ui.navKeep) ui.nav = [];
+    var k = navKey(name, arg),
+      at = -1;
+    ui.nav.forEach(function (p, i) {
+      if (p.key === k) at = i;
+    });
+    // going to a page that is already underneath: go back down to it
+    if (at >= 0) {
+      var top = ui.nav[at];
+      ui.nav.length = at;
+      NAV_VIEW.forEach(function (f) {
+        ui[f] = top.view[f];
+      });
+      return top;
+    }
+    if (!ui.sheet || ui.sheet === 'pin' || navKey(ui.sheet, ui.sheetArg) === k) return null;
+    var sb = document.querySelector('.scrim .sheet-body'),
+      h2 = document.querySelector('.scrim .sheet-head h2'),
+      view = {};
+    NAV_VIEW.forEach(function (f) {
+      view[f] = ui[f];
+    });
+    ui.nav.push({
+      key: navKey(ui.sheet, ui.sheetArg),
+      name: ui.sheet,
+      arg: ui.sheetArg,
+      title: h2 ? navTitle(h2.innerHTML) : '',
+      top: sb ? sb.scrollTop : 0,
+      view: view
+    });
+    return null;
+  }
+  function navBack() {
+    var top = ui.nav.pop();
+    if (!top) {
+      closeSheet();
+      return;
+    }
+    if (ui.sheet === 'pin') ui.pin = null;
+    NAV_VIEW.forEach(function (f) {
+      ui[f] = top.view[f];
+    });
+    openSheet(top.name, top.arg, 'back');
+    navScroll(top.top);
+  }
+  function navScroll(y) {
+    var b = document.querySelector('.scrim .sheet-body');
+    if (!b || !y) return;
+    b.scrollTop = y;
+    // pictures may still be opening, so the page is shorter for a moment: try again unless she has scrolled
+    var got = b.scrollTop;
+    [80, 300, 800].forEach(function (ms) {
+      setTimeout(function () {
+        if (b.isConnected && b.scrollTop === got && got < y) {
+          b.scrollTop = y;
+          got = b.scrollTop;
+        }
+      }, ms);
+    });
+  }
+  function navBackBtn() {
+    var top = ui.nav[ui.nav.length - 1];
+    if (!top) return '';
+    var t = top.title || 'Back';
+    return (
+      '<button class="iconbtn sheet-back" data-act="back" aria-label="Back to ' +
+      esc(t) +
+      '"><span aria-hidden="true">‹</span><span class="sheet-back-t">' +
+      esc(t) +
+      '</span></button>'
+    );
+  }
+  // the iPad's and phone's own "back": one extra step in the browser's history while a page is open
+  function navTrap() {
+    if (!ui.sheet || navH.trap || !window.history || !history.pushState) return;
+    try {
+      history.pushState({ sdSheet: 1 }, '');
+      navH.trap = true;
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', function () {
+    navH.trap = false;
+    if (!ui.sheet) return;
+    if (ui.nav.length) navBack();
+    else closeSheet();
+    navTrap();
+  });
+  // on the iPad's Home Screen app there is no browser back, so a swipe in from the left edge goes back
+  (function () {
+    if (window.navigator.standalone !== true) return;
+    var sw = null;
+    document.addEventListener(
+      'touchstart',
+      function (e) {
+        sw = null;
+        if (!ui.sheet || e.touches.length !== 1) return;
+        var t = e.touches[0];
+        if (t.clientX > 24) return;
+        if (e.target.closest && e.target.closest('canvas, input, textarea, select, [data-noswipe]')) return;
+        sw = { x: t.clientX, y: t.clientY };
+      },
+      { passive: true }
+    );
+    document.addEventListener(
+      'touchend',
+      function (e) {
+        if (!sw) return;
+        var t = e.changedTouches[0],
+          dx = t.clientX - sw.x,
+          dy = Math.abs(t.clientY - sw.y);
+        sw = null;
+        if (dx > 80 && dy < 60 && ui.sheet) {
+          if (ui.nav.length) navBack();
+          else closeSheet();
+        }
+      },
+      { passive: true }
+    );
+  })();
+
   function openSheet(name, arg, rerender) {
+    var back = rerender === 'back';
+    if (back) rerender = false;
+    var navTo = !rerender && !back ? navMove(name, arg) : null;
     if (ui.sheet !== name) ui.bmPlace = null;
     ui.sheet = name;
     ui.sheetArg = arg || null;
@@ -2421,9 +2578,11 @@
       esc(r.title) +
       '" style="--who:' +
       whoVar +
-      '"><div class="sheet-head"><h2>' +
+      '"><div class="sheet-head"><div class="sheet-lead">' +
+      navBackBtn() +
+      '<h2>' +
       r.title +
-      '</h2><div class="sheet-tools">' +
+      '</h2></div><div class="sheet-tools">' +
       bmHeadBtn(name) +
       (say ? sayHeadBtn() : '') +
       '<button class="iconbtn" data-act="close" aria-label="Close">✕</button></div></div><div class="sheet-body"' +
@@ -2453,17 +2612,27 @@
         });
       });
     }
-    ui.bmkJump = !rerender && name === 'bible';
+    var fresh = !rerender && !back && !navTo;
+    ui.bmkJump = fresh && name === 'bible';
     fillRefs(body);
-    bmApply(body, !rerender || ui.bmJumpNext);
+    bmApply(body, fresh || ui.bmJumpNext);
     ui.bmJumpNext = false;
+    if (navTo) navScroll(navTo.top);
+    navTrap();
     if (ui.bmkJump)
       setTimeout(function () {
         applyBmk(body, true);
         ui.bmkJump = false;
       }, 600);
   }
-  function closeSheet() {
+  // keepNav: the PIN page closing before the page it was asked for opens, so the pages underneath stay
+  function closeSheet(keepNav) {
+    if (keepNav === true) {
+      ui.navKeep = true;
+      setTimeout(function () {
+        ui.navKeep = false;
+      }, 0);
+    } else ui.nav = [];
     sayStop();
     ui.lrView = null;
     ui.ubCh = null;
@@ -3739,7 +3908,9 @@
   // The minutes for a job: Mum's own number if she set one, else the piece's (a loop piece can have its own), else the list's.
   function ltMins(it, li) {
     var f = ltFind(it.id),
-      m = f ? ltOpts(f.key).mins : null;
+      o = f ? ltOpts(f.key) : {},
+      m = o.mins;
+    if (li && o.li && o.li[li.id] != null) return +o.li[li.id] || 0;
     if (m && m[it.id] != null) return +m[it.id] || 0;
     return (li && li.mins) || it.mins || 0;
   }
@@ -3767,21 +3938,110 @@
       '</button>'
     );
   }
-  // the ⏱ for any list row: a job on a girl's list, or a piece in one of her loops
-  function ltBtnFor(x) {
-    if (ltFind(x.id)) return ltRowBtn(x);
+  // the job a loop piece belongs to
+  function ltParentOf(x) {
     for (var lk in C.loops) {
       var Lp = C.loops[lk];
       if (
         Lp.items.some(function (li) {
           return li === x;
         })
-      ) {
-        var p = ltLoopParent(Lp);
-        return p ? ltRowBtn(p, x) : '';
-      }
+      )
+        return ltLoopParent(Lp);
     }
-    return '';
+    return null;
+  }
+  // the ⏱ for any list row: a job on a girl's list, or a piece in one of her loops
+  function ltBtnFor(x) {
+    if (ltFind(x.id)) return ltRowBtn(x);
+    var p = ltParentOf(x);
+    return p ? ltRowBtn(p, x) : '';
+  }
+  // the minutes shown on any list row
+  function ltMinsAny(x) {
+    if (ltFind(x.id)) return ltMins(x);
+    var p = ltParentOf(x);
+    return p ? ltMins(p, x) : x.mins || 0;
+  }
+  function ltHM(n) {
+    n = Math.round(n);
+    var h = Math.floor(n / 60),
+      m = n % 60;
+    return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min';
+  }
+  // Minutes of work for one Today row: all of it, and what is still to do. A row from a loop counts the pieces for today.
+  function ltRowMins(key, r, w) {
+    if (!r.pick) {
+      var n = ltMins(r.it);
+      return { all: n, left: r.done ? 0 : n };
+    }
+    var d = cur(),
+      wd = weekDone(w),
+      all = 0,
+      left = 0;
+    r.pick.split(',').forEach(function (pk) {
+      var g = null;
+      C.lists[key].sections.forEach(function (s) {
+        s.items.forEach(function (it) {
+          if (it.pick === pk && !g) g = it;
+        });
+      });
+      var Lp = C.loops[pk];
+      if (!g || !Lp) return;
+      var today = d && d.w === w
+          ? Lp.items.filter(function (li) {
+              return wd[li.id] === d.n;
+            })
+          : [],
+        next = loopPlan(Lp, wd, w).next.slice(0, Math.max(0, (g.n || 1) - today.length));
+      today.concat(next).forEach(function (li) {
+        all += ltMins(g, li);
+      });
+      next.forEach(function (li) {
+        left += ltMins(g, li);
+      });
+    });
+    return { all: all, left: left };
+  }
+  // Today's work and the week's, in minutes (optional jobs not counted)
+  function ltTotals(key, w) {
+    var day = 0,
+      dayLeft = 0,
+      wk = 0,
+      wkLeft = 0,
+      wd = weekDone(w);
+    planRows(key, w).forEach(function (r) {
+      if (r.it.opt) return;
+      var x = ltRowMins(key, r, w);
+      day += x.all;
+      dayLeft += x.left;
+    });
+    C.lists[key].sections.forEach(function (s) {
+      s.items.forEach(function (it) {
+        if (it.opt) return;
+        if (!it.pick) {
+          var n = ltMins(it),
+            made = Math.min(5, dList(w, it.id).length);
+          wk += 5 * n;
+          wkLeft += (5 - made) * n;
+          return;
+        }
+        var Lp = C.loops[it.pick];
+        if (!Lp) return;
+        var lp = loopPlan(Lp, wd, w);
+        Lp.items
+          .filter(function (li) {
+            return wd[li.id];
+          })
+          .concat(lp.next)
+          .forEach(function (li) {
+            var n = ltMins(it, li);
+            wk += n;
+            if (!wd[li.id]) wkLeft += n;
+          });
+      });
+    });
+    return { day: day, dayLeft: dayLeft, wk: wk, wkLeft: wkLeft };
   }
   function ltFmt(ms) {
     var s = Math.max(0, Math.ceil(ms / 1000));
@@ -3962,6 +4222,29 @@
       '<div class="card"><h3>Lesson timer</h3><p class="small muted" style="margin:0 0 8px">When a girl opens a job on her Today list, a small countdown shows how long is left, with a soft chime at the end. Change the minutes for each job here.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="ltmins:emma">Emma’s minutes</button><button class="btn ghost small" data-act="sheet" data-v="ltmins:emily">Emily’s minutes</button></div></div>'
     );
   }
+  // Grown-ups › Lesson timer: today's and this week's work added up
+  function ltTotalsCard(key) {
+    var d = cur();
+    if (!d) return '';
+    var T = ltTotals(key, d.w);
+    return (
+        '<div class="card lt-total"><h3>How much work</h3><p style="margin:0">Today (Day ' +
+        d.n +
+        '): about <b>' +
+        ltHM(T.day) +
+        '</b>' +
+        (T.dayLeft && T.dayLeft < T.day ? ', ' + ltHM(T.dayLeft) + ' still to do' : '') +
+        '.<br>This week (Week ' +
+        d.w +
+        '): about <b>' +
+        ltHM(T.wk) +
+        '</b>, so about ' +
+        ltHM(T.wk / 5) +
+        ' a day' +
+        (T.wkLeft && T.wkLeft < T.wk ? '; ' + ltHM(T.wkLeft) + ' still to do' : '') +
+        '.</p><p class="small muted" style="margin:6px 0 0">Added up from the minutes below. Optional jobs are not counted. A loop counts the pieces due today and this week.</p></div>'
+    );
+  }
   function ltMinsSheet(key) {
     var L = C.lists[key];
     if (!L) return { title: 'Lesson timer', body: '<p class="muted">No such list.</p>' };
@@ -3976,6 +4259,7 @@
       '">' +
       (o.quiet ? 'Off · turn on' : 'On · turn off') +
       '</button></label></div>';
+    body += ltTotalsCard(key);
     L.sections.forEach(function (s) {
       body += '<h3 style="margin:14px 0 6px">' + esc(s.name) + '</h3>';
       s.items.forEach(function (it) {
@@ -3986,7 +4270,7 @@
           esc(it.icon ? it.icon + ' ' : '') +
           esc(it.label) +
           '</b>' +
-          (!dflt && it.pick ? '<span class="small muted"> · each piece has its own</span>' : '') +
+          (!dflt && it.pick ? '<span class="small muted"> · each piece has its own, below</span>' : '') +
           '</span><input type="number" inputmode="numeric" min="0" max="120" style="width:80px" data-act="ltset" data-k="' +
           key +
           '" data-v="' +
@@ -3998,6 +4282,41 @@
           '" aria-label="Minutes for ' +
           esc(it.label) +
           '"></label>';
+        var Lp = it.pick && C.loops[it.pick];
+        if (Lp) {
+          var mp = o.li || {};
+          body +=
+            '<details class="lt-pieces"' +
+            (!dflt ? ' open' : '') +
+            '><summary class="small">Each piece of ' +
+            esc(it.label.replace(/ (Loop|·).*$/, '')) +
+            ' (' +
+            Lp.items.length +
+            ')</summary>' +
+            Lp.items
+              .map(function (li) {
+                var pd = li.mins || dflt;
+                return (
+                  '<label class="goal" style="gap:12px;padding-left:18px"><span style="min-width:0">' +
+                  esc(li.label) +
+                  '</span><input type="number" inputmode="numeric" min="0" max="120" style="width:80px" data-act="ltset" data-k="' +
+                  key +
+                  '" data-v="' +
+                  esc(it.id) +
+                  '" data-li="' +
+                  esc(li.id) +
+                  '" value="' +
+                  (mp[li.id] != null ? mp[li.id] : '') +
+                  '" placeholder="' +
+                  (m[it.id] != null ? m[it.id] : pd) +
+                  '" aria-label="Minutes for ' +
+                  esc(li.label) +
+                  '"></label>'
+                );
+              })
+              .join('') +
+            '</details>';
+        }
       });
     });
     return { title: 'Lesson timer · ' + ltName(key), body: body };
@@ -4016,20 +4335,25 @@
       });
     return hit;
   }
-  function ltSetMins(key, id, val) {
+  function ltSetMins(key, id, val, liId) {
     S.lt = S.lt || {};
     var o = (S.lt[key] = S.lt[key] || {});
-    o.mins = o.mins || {};
+    var m = liId ? (o.li = o.li || {}) : (o.mins = o.mins || {}),
+      k = liId || id;
     val = String(val).trim();
-    if (val === '') delete o.mins[id];
-    else o.mins[id] = Math.max(0, Math.min(120, Math.round(+val) || 0));
+    if (val === '') delete m[k];
+    else m[k] = Math.max(0, Math.min(120, Math.round(+val) || 0));
     save();
   }
   document.addEventListener('change', function (e) {
     var el = e.target;
     if (!el || !el.matches || !el.matches('[data-act="ltset"]')) return;
-    ltSetMins(el.getAttribute('data-k'), el.getAttribute('data-v'), el.value);
+    ltSetMins(el.getAttribute('data-k'), el.getAttribute('data-v'), el.value, el.getAttribute('data-li'));
     render();
+    // the totals at the top follow; the page stays where it was
+    var tot = ltTotalsCard(el.getAttribute('data-k'));
+    var c = document.querySelector('.lt-total');
+    if (c && tot) c.outerHTML = tot;
   });
   function ltQuiet(key) {
     S.lt = S.lt || {};
@@ -8391,7 +8715,7 @@
         toast(PIN_WHO[P.who] + '’s PIN is set');
         var t = P.then;
         ui.pin = null;
-        closeSheet();
+        closeSheet(true);
         if (t) t();
       });
       return;
@@ -8400,7 +8724,7 @@
     if (!rec) {
       var t0 = P.then;
       ui.pin = null;
-      closeSheet();
+      closeSheet(true);
       if (t0) t0();
       return;
     }
@@ -8409,7 +8733,7 @@
         pinLock.n = 0;
         var t = P.then;
         ui.pin = null;
-        closeSheet();
+        closeSheet(true);
         if (t) t();
       } else {
         pinLock.n++;
@@ -22862,7 +23186,7 @@
   // ----- for Mum: how it is going, what to mark, practise this -----
   // ----- explanations (in the locked file with the answers: ex[id] = { t: [lines], by: 'claude' | 'key' }) -----
   function psqExOk(rec) {
-    var w = psqState().exWhen || 'right';
+    var w = psqState().exWhen || 'done';
     if (!rec || w === 'mum') return false;
     if (rec.ok === true || rec.mm !== undefined) return true;
     return w === 'done' && (rec.tr >= 3 || rec.sent || rec.ok === false);
@@ -23103,7 +23427,7 @@
         sk +
         '">📘 The guides</button></div></details>';
     });
-    var ew = psqState().exWhen || 'right';
+    var ew = psqState().exWhen || 'done';
     h +=
       '<p class="small" style="margin:10px 0 4px"><b>Explanations</b> (why the answer is right) show to her:</p><div class="btns">' +
       [['right', 'once she has it right, or you have marked it'], ['done', 'when she has finished it, right or not'], ['mum', 'only here, when you mark']]
@@ -23564,6 +23888,9 @@
         break;
       case 'close':
         closeSheet();
+        break;
+      case 'back':
+        navBack();
         break;
       case 'say-all':
         sayAll();

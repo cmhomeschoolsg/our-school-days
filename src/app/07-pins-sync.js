@@ -102,7 +102,7 @@
         toast(PIN_WHO[P.who] + '’s PIN is set');
         var t = P.then;
         ui.pin = null;
-        closeSheet();
+        closeSheet(true);
         if (t) t();
       });
       return;
@@ -111,7 +111,7 @@
     if (!rec) {
       var t0 = P.then;
       ui.pin = null;
-      closeSheet();
+      closeSheet(true);
       if (t0) t0();
       return;
     }
@@ -120,7 +120,7 @@
         pinLock.n = 0;
         var t = P.then;
         ui.pin = null;
-        closeSheet();
+        closeSheet(true);
         if (t) t();
       } else {
         pinLock.n++;

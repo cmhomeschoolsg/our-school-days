@@ -27,7 +27,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | Part | What it does |
 |---|---|
 | 01-core | saved state, Undo after each tap, the school calendar, the girls' daily and weekly lists |
-| 02-sheets | the page that opens when a job is tapped |
+| 02-sheets | the page that opens when a job is tapped; ‹ Back to the page it was opened from (a pile of pages, also the iPad's swipe from the left edge and a phone's back button) |
 | 02b-read-aloud | 🔊 read to me on Emily's pages: the iPad's own voice, Chinese and English, tap any words to hear them |
 | 02c-bookmark | 🔖 on every page (tap where you stopped, tap again to take it away, goes back to it) and the tick lists for subjects that go in order (tick, untick, done up to here, go) |
 | 03-bible-smyth | Bible readings, Smyth's references, place markers |

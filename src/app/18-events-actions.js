@@ -399,6 +399,9 @@
       case 'close':
         closeSheet();
         break;
+      case 'back':
+        navBack();
+        break;
       case 'say-all':
         sayAll();
         break;
