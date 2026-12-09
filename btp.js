@@ -645,11 +645,17 @@
     REFS.sort(function (a, b) { return b.re.source.length - a.re.source.length; });
     REFS.steps = {}; P.L.cards.forEach(function (x, j) { if (x.n && x.sec !== 'resp' && REFS.steps[x.n] == null) REFS.steps[x.n] = j; });
   }
+  // Our own notes beside a step of the guide, where the guide itself slips (the guide's words stay as they are).
+  // Key: lesson code|card number in the lesson|part letter. In our words, never the guide's.
+  var OURNOTE = {
+    'T3W8L1|3|d': 'Our note: the reason in the guide’s answer here is not right. Look at your number line: is 4.51 really halfway between 4.5 and 4.6?'   // 9 Dec 2026, Mum said yes
+  };
+  function ourNote(c, k) { var Dn = lessonsData(), L = Dn && U.lcode && findL(Dn, U.lcode), j = L ? L.L.cards.indexOf(c) : -1, n = j >= 0 && OURNOTE[U.lcode + '|' + j + '|' + k]; return n ? '<p class="small" style="background:#fff8d6;border-radius:8px;padding:6px 9px;margin:6px 0 0">' + esc(n) + '</p>' : ''; }
   function stepHTML(c, show, pages) {
     BL.n = 0;
     var h = '<div class="bl-step"><p class="bp-q">' + rt(c.t, show, pages) + '</p>';
     if (c.subs.length) h += '<ol class="bl-subs" type="a">' + c.subs.map(function (x) {
-      return '<li value="' + (x.k.charCodeAt(0) - 96) + '">' + rt(x.t, show, pages) + (x.subs.length ? '<ol type="i">' + x.subs.map(function (r) { return '<li>' + rt(r.t, show, pages) + '</li>'; }).join('') + '</ol>' : '') + '</li>';
+      return '<li value="' + (x.k.charCodeAt(0) - 96) + '">' + rt(x.t, show, pages) + ourNote(c, x.k) + (x.subs.length ? '<ol type="i">' + x.subs.map(function (r) { return '<li>' + rt(r.t, show, pages) + '</li>'; }).join('') + '</ol>' : '') + '</li>';
     }).join('') + '</ol>';
     if (c.links && c.links.length) h += linkNotes(c.links);
     return h + '</div>';
