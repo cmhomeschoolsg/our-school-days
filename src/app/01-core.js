@@ -1933,6 +1933,16 @@
         .join('') +
       '</div></div>';
     html += '<section class="section"><h2>Today<small>' + doneN + ' of ' + main.length + ' done</small></h2>';
+    if (d && d.w === w) {
+      var ltT = ltTotals(key, w);
+      if (ltT.day)
+        html +=
+          '<p class="small muted lt-day" style="margin:-4px 0 8px">About ' +
+          ltHM(ltT.day) +
+          ' of work today' +
+          (ltT.dayLeft < ltT.day ? (ltT.dayLeft ? ' · ' + ltHM(ltT.dayLeft) + ' left' : ' · all done') : '') +
+          '</p>';
+    }
     var secs = [];
     rows.forEach(function (r) {
       if (secs.indexOf(r.sec) < 0) secs.push(r.sec);
@@ -1966,7 +1976,7 @@
         );
       order.forEach(function (r) {
         var tags = [];
-        var ltN = ltMins(r.it);
+        var ltN = r.pick ? ltRowMins(key, r, w).all : ltMins(r.it);
         if (ltN && !r.done) tags.push(ltN + ' min');
         if (r.it.opt) tags.push('optional');
         if (r.mom) tags.push('with Mum');
@@ -2162,7 +2172,8 @@
 
   function labelPart(it, act, extra) {
     var meta = [];
-    if (it.mins) meta.push(it.mins + ' min');
+    var ltN = ltMinsAny(it);
+    if (ltN) meta.push(ltN + ' min');
     if (it.note) meta.push(it.note);
     var peek = peekFor(it);
     return (
@@ -2265,7 +2276,7 @@
         '</span>';
     boxes += '</span>';
     var meta = [];
-    if (it.mins) meta.push(it.mins + ' min');
+    if (ltMins(it)) meta.push(ltMins(it) + ' min');
     meta.push(todayN ? todayN + ' done today' : 'ticks itself');
     return (
       '<div class="row' +
