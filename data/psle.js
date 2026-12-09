@@ -1508,6 +1508,21 @@ window.PSLE = {
 "t": "MOE Primary Mathematics Syllabus P1–P6 (2021)",
 "u": "https://www.chuachukangpri.moe.edu.sg/files/2021_Primary_Mathematics_Syllabus_P1_to_P6.pdf"
 },
+"cgt": {
+"k": "tip",
+"t": "Cambridge Dictionary, English Grammar Today",
+"u": "https://dictionary.cambridge.org/grammar/british-grammar/"
+},
+"cd": {
+"k": "tip",
+"t": "Cambridge Dictionary (word meanings)",
+"u": "https://dictionary.cambridge.org/"
+},
+"zd": {
+"k": "tip",
+"t": "汉典 zdic.net (Chinese word meanings)",
+"u": "https://www.zdic.net/"
+},
 "own": {
 "k": "own",
 "t": "Our own suggestion (not from a source)",
