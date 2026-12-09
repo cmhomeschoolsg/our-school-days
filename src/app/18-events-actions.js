@@ -1069,6 +1069,11 @@
           render();
         })();
         break;
+      case 'esvsave':
+      case 'esvsoon':
+      case 'esvclear':
+        esvAct(act);
+        break;
       case 'ltquiet':
         ltQuiet(v);
         break;

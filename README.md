@@ -39,6 +39,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | 09-english-chinese | grammar, 作文, oral, listening, comprehension |
 | 10-my-books | books Mum adds herself |
 | 11-news-scripture | 时事 and Scripture memory |
+| 11b-esv | the ESV for memory verses and the Bible pieces in recitation: fetched on each iPad from Crossway's free ESV API with Mum's own key (Grown-ups › ESV, never in this code), at most 450 verses kept on an iPad, the KJV when offline or with no key |
 | 12-loops-settings | loops and settings |
 | 13-emily-reading | Emily's reading lessons |
 | 14-shizi | 识字: characters, strokes, flash cards |

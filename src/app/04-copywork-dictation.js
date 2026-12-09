@@ -56,6 +56,18 @@
               .join('')
           });
         });
+      } else if (p[0] === 'bible' && p[1] === 'esv') {
+        var er = p.slice(2).join(':'),
+          ev = esvCached(er);
+        out.title = er + ' (ESV)';
+        if (ev)
+          ev.forEach(function (x) {
+            out.paras.push({ t: x.t });
+          });
+        else
+          esvPassage(er).then(function () {
+            refreshSheet();
+          });
       } else if (p[0] === 'bible') {
         var rr = parseRef(p.slice(2).join(':')),
           bb = BIB[p[1]];

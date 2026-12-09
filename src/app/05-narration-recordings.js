@@ -500,7 +500,11 @@
     }
     if (r.ref)
       return (
-        '<div data-ref="' + esc(r.ref) + '" data-lang="' + (r.lang || 'en') + '"><p class="muted">Loading…</p></div>'
+        '<div data-ref="' +
+        esc(r.ref) +
+        '" data-lang="' +
+        ((r.lang || 'en') === 'en' && esvOn() ? 'esv' : r.lang || 'en') +
+        '"><p class="muted">Loading…</p></div>'
       );
     if (r.hymnZh) {
       var hz = C.hymnTextZh[r.hymnZh];

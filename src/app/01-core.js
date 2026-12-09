@@ -610,12 +610,37 @@
   }
   // Fill elements marked data-ref with scripture once the Bible file has loaded.
   function fillRefs(root) {
-    var els = root.querySelectorAll('[data-ref]');
-    els.forEach(function (el) {
+    root.querySelectorAll('[data-ref]').forEach(function (el) {
+      fillRef(el, root);
+    });
+  }
+  function fillRef(el, root) {
+    {
       var lang = el.getAttribute('data-lang') || 'en';
       var r = parseRef(el.getAttribute('data-ref'));
       if (!r) {
         el.innerHTML = '<p class="muted">Could not read that reference.</p>';
+        return;
+      }
+      if (lang === 'esv') {
+        // The ESV from this iPad's saved verses or Crossway (11b-esv.js); else the KJV, labelled.
+        var eref = el.getAttribute('data-ref');
+        esvPassage(eref).then(
+          function (vs) {
+            el.innerHTML =
+              passageHTML(vs, 'en', vs.length && vs[0].c !== vs[vs.length - 1].c) +
+              (el.hasAttribute('data-nocw')
+                ? ''
+                : '<div class="btns" style="margin-top:6px">' + cwBtn('bible:esv:' + eref, false) + '</div>') +
+              esvNoticeHTML();
+            applyBmk(root, ui.bmkJump);
+          },
+          function (e) {
+            el.setAttribute('data-lang', 'en');
+            fillRef(el, root);
+            el.insertAdjacentHTML('afterend', kjvForNow(e && e.message));
+          }
+        );
         return;
       }
       (lang === 'zh'
@@ -643,7 +668,7 @@
           el.innerHTML =
             '<p class="muted">The Bible text could not load. Open the app once with internet so it can be saved.</p>';
         });
-    });
+    }
   }
 
   // ---------- timer & chime ----------

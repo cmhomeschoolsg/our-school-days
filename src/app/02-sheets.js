@@ -212,6 +212,7 @@
     var fresh = !rerender && !back && !navTo;
     ui.bmkJump = fresh && name === 'bible';
     fillRefs(body);
+    esvFill(body);
     bmApply(body, fresh || ui.bmJumpNext);
     ui.bmJumpNext = false;
     if (navTo) navScroll(navTo.top);

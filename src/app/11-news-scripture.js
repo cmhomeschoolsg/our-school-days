@@ -355,7 +355,11 @@
     }, 0);
   }
   function scmText(c) {
-    return '<div class="scm-text">' + esc(c.text) + '</div>';
+    return scmTextFor(c); // the ESV when this iPad has a key (11b-esv.js), else the KJV
+  }
+  function scmEsvWords(c) {
+    var vs = esvOn() && esvCached(c.vv ? c.ref.split(':')[0] + ':' + c.vv : c.ref);
+    return vs ? vsJoin(vs) : '';
   }
   function scmCardHTML(id, open, said) {
     var c = scmCard(id);
@@ -531,7 +535,8 @@
         d.getDate() +
         ' ' +
         MONTHS[d.getMonth()] +
-        ' · KJV</p>';
+        (esvOn() ? ' · ESV' : ' · KJV') +
+        '</p>';
       scmToday().forEach(function (g) {
         body +=
           '<div><div class="kicker" style="margin-bottom:4px">' +
@@ -763,7 +768,7 @@
       var list = (C.scm.bank || []).filter(function (c) {
         return (
           (!pk || String(c.pack) === pk) &&
-          (!q || (c.ref + ' ' + c.text + ' ' + (c.label || '') + ' ' + (c.cat || '')).toLowerCase().indexOf(q) >= 0)
+          (!q || (c.ref + ' ' + c.text + ' ' + scmEsvWords(c) + ' ' + (c.label || '') + ' ' + (c.cat || '')).toLowerCase().indexOf(q) >= 0)
         );
       });
       body +=
@@ -792,7 +797,12 @@
         '</div>';
       if (list.length > 120) body += '<p class="small muted">Showing the first 120. Search to narrow it down.</p>';
     }
-    body += '<p class="small muted">' + esc(C.scm.src) + '</p>';
+    body += esvOn()
+      ? '<p class="small muted">' +
+        esc(C.scm.src.replace(/^Verses in the King James Version \(public domain\)\. /, '')) +
+        '</p>' +
+        esvNoticeHTML()
+      : '<p class="small muted">' + esc(C.scm.src) + '</p>';
     return { title: 'Scripture memory', who: 'together', body: body };
   }
 
