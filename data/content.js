@@ -11149,7 +11149,7 @@ window.CONTENT = {
 "icon": "🔊",
 "label": "Read aloud",
 "open": "aloud:emma",
-"mins": 10
+"mins": 0
 },
 {
 "id": "e_reading",
