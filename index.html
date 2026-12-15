@@ -507,7 +507,23 @@ textarea{min-height:120px;font-size:13px;font-family:ui-monospace,Menlo,monospac
 
 <script>
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  // 15 Dec 2026: an iPad that only wakes the app from the background never looked for a new version, so a fix could
+  // take days to arrive. Now it looks each time the app comes back to the screen, and once a new version has been
+  // saved it says so in a bar at the top; one tap starts it (her ticks are saved already and stay as they are).
+  var hadSW = !!navigator.serviceWorker.controller;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+    }).catch(function () {});
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadSW || document.getElementById('sw-new')) return;
+    var b = document.createElement('button'); b.id = 'sw-new';
+    b.textContent = '🔄 A new version of the app is ready. Tap here to start it.';
+    b.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;padding:14px;font-size:18px;font-weight:700;background:#c99a2e;color:#fff;border:0';
+    b.onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+  });
 }
 </script>
 </body>
