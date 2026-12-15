@@ -742,10 +742,21 @@
     return h;
   }
   function cst(code, i) { var R = lrec(), k = code + '|' + i; return R.st[k] = R.st[k] || {}; }
+  // The pages and sheets each "Your own work" page names (15 Dec 2026). Those pages are pictures, so the app could not
+  // see that "Read p. 16" meant Strayer-Upton page 16; this list was read off every picture (Year 5 and Intro to Geometry 1)
+  // and every page in it is checked against the app's own pages by tools/check/check.py. p: Strayer-Upton, Book 2 pages;
+  // sh: the guide's printables and reference pages.
+  var ISWREF = {T1W1L1: {"sh":["5-rf-14"]}, T1W1L2: {"p":[16,17],"sh":["5-rf-14"]}, T1W1L3: {"p":[278]}, T1W1L4: {"p":[278]}, T1W2L1: {"p":[262]}, T1W2L2: {"p":[263],"sh":["5-rf-5"]}, T1W2L3: {"sh":["5-rf-14"]}, T1W3L2: {"p":[10]}, T1W3L3: {"p":[259]}, T1W4L1: {"sh":["5-pr-5"]}, T1W4L2: {"sh":["5-pr-5"]}, T1W5L1: {"sh":["ours-dist"]}, T1W5L2: {"p":[24],"sh":["ours-dist"]}, T1W6L2: {"sh":["ours-dist"]}, T1W6L3: {"sh":["5-rf-14"]}, T1W7L1: {"sh":["5-rf-14"]}, T1W8L1: {"sh":["5-rf-14"]}, T1W8L2: {"sh":["5-pr-6","5-rf-6"]}, T1W8L3: {"p":[285,286],"sh":["5-rf-6"]}, T1W8L4: {"p":[287],"sh":["5-rf-14"]}, T1W9L2: {"p":[288]}, T1W9L3: {"p":[290]}, T2W1L1: {"sh":["5-rf-14"]}, T2W1L2: {"sh":["5-rf-14"]}, T2W1L3: {"sh":["5-pr-15"]}, T2W1L4: {"sh":["5-pr-16"]}, T2W2L2: {"sh":["5-pr-17","5-pr-18","5-rf-18"]}, T2W2L3: {"sh":["5-pr-19","5-rf-18"]}, T2W3L2: {"p":[298]}, T2W3L3: {"p":[298]}, T2W4L2: {"sh":["5-pr-28"]}, T2W4L3: {"sh":["5-pr-29"]}, T2W5L2: {"sh":["5-rf-18"]}, T2W7L3: {"p":[147]}, T2W8L1: {"sh":["5-pr-33"]}, T2W8L3: {"p":[153]}, T2W9L1: {"sh":["5-rf-18"]}, T2W9L2: {"p":[163]}, T2W9L3: {"p":[164],"sh":["5-rf-14"]}, T2W10L3: {"sh":["5-pr-35"]}, T2W10L4: {"p":[312],"sh":["5-rf-18"]}, T3W1L2: {"sh":["5-rf-18"]}, T3W1L3: {"p":[313]}, T3W1L4: {"sh":["5-rf-18"]}, T3W2L1: {"p":[316]}, T3W2L2: {"p":[317]}, T3W2L3: {"p":[321]}, T3W2L4: {"p":[321],"sh":["5-rf-32"]}, T3W3L1: {"p":[319]}, T3W3L2: {"p":[323]}, T3W4L1: {"p":[331]}, T3W4L2: {"sh":["5-pr-47"]}, T3W4L3: {"p":[333]}, T3W5L1: {"sh":["5-pr-49"]}, T3W5L2: {"p":[339]}, T3W5L3: {"p":[340]}, T3W5L4: {"p":[341]}, T3W6L1: {"p":[345]}, T3W6L2: {"p":[347]}, T3W7L1: {"p":[349]}, T3W7L2: {"p":[349]}, T3W8L1: {"p":[350]}, T3W8L2: {"p":[350],"sh":["5-rf-32"]}, T3W9L1: {"sh":["5-pr-55"]}, T3W9L2: {"sh":["5-pr-55","5-pr-56"]}, T3W9L3: {"sh":["5-rf-33"]}, T3W10L1: {"p":[486]}, T3W10L3: {"p":[487],"sh":["5-rf-33"]}, T3W10L4: {"p":[480],"sh":["5-rf-33"]}, IGT1W4L1: {"sh":["ig1-rf-3"]}, IGT2W2L1: {"sh":["ig1-rf-3"]}, IGT2W4L1: {"sh":["ig1-rf-3"]}, IGT2W7L1: {"sh":["ig1-rf-3"]}, IGT3W1L1: {"sh":["ig1-rf-3"]}, IGT3W2L1: {"sh":["ig1-rf-3"]}, IGT3W4L1: {"sh":["ig1-pr-5"]}, IGT3W5L1: {"sh":["ig1-rf-3"]}, IGT3W6L1: {"sh":["ig1-rf-3"]}};
   function iswOf(Dl, P) { var isw = (Dl === P.D ? Dl.isw : (P.D && P.D.isw)) || {}; return isw[P.L.code] || []; }
   function firstRespOf(L) { var i = L.cards.map(function (x) { return x.sec; }).indexOf('resp'); return i >= 0 ? i : L.cards.length - 1; }   // a lesson with no "Your work" step: her own work comes on the last step
-  function iswHTML(list) {
-    return '<p class="bl-iswh">📝 Your own work</p><p class="small muted" style="margin:0 0 6px">Beauty &amp; Truth\'s own words to you. Tap the page to make it bigger.</p>' + list.map(function (x) { var u = img(x[0]); return u ? '<div class="bl-iswwrap"><img src="' + u + '" alt="Your own work" data-act="zoompic" style="aspect-ratio:' + x[1] + '/' + x[2] + '"></div>' : '<p class="muted">Opening…</p>'; }).join('');
+  function iswLinks(Dl, P) {
+    var r = ISWREF[P.L.code] || {}, sh = (P.D && P.D.sheets) || Dl.sheets || [], out = [];
+    (r.p || []).forEach(function (n) { out.push('<button class="bl-chip" data-act="bp-sidepg" data-v="s' + n + '">📖 Strayer-Upton p. ' + n + '</button>'); });
+    (r.sh || []).forEach(function (id) { var e = sh.filter(function (x) { return x.id === id; })[0]; if (e) out.push('<button class="bl-chip" data-act="bp-sh" data-v="' + id + '">📄 ' + esc(e.title) + '</button>'); });
+    return out.length ? '<p class="small" style="margin:8px 0 2px"><b>The pages it names</b> (tap one to open it; tap 📝 Your own work to come back)</p><div class="bl-pgs">' + out.join('') + '</div>' : '';
+  }
+  function iswHTML(list, links) {
+    return '<p class="bl-iswh">📝 Your own work</p><p class="small muted" style="margin:0 0 6px">Beauty &amp; Truth\'s own words to you. Tap the page to make it bigger.</p>' + (links || '') + list.map(function (x) { var u = img(x[0]); return u ? '<div class="bl-iswwrap"><img src="' + u + '" alt="Your own work" data-act="zoompic" style="aspect-ratio:' + x[1] + '/' + x[2] + '"></div>' : '<p class="muted">Opening…</p>'; }).join('');
   }
   function lessonView(Dl) {
     var P = findL(Dl, U.lcode); if (!P) { if (/^IG/.test(U.lcode || '') && !geoData()) return '<p class="muted">Opening…</p>'; U.view = 'home'; return homeView(); }
@@ -760,12 +771,12 @@
       if (L.obj || L.note || L.prep) left += '<div class="bl-note small">' + (L.obj ? '<p>' + rt(L.obj) + '</p>' : '') + (L.note ? '<p>' + rt(L.note) + '</p>' : '') + (L.prep ? '<p>Before the lesson: ' + rt(L.prep) + '</p>' : '') + '</div>';
     }
     // 15 Dec 2026 (Mum): Beauty & Truth's own instructions for her own work were a small picture at the bottom of the
-    // step, easy to miss. Now a clear box at the top of the first "Your work" step, and the page itself opens on the
+    // step, easy to miss. Now a clear box at the top of the first "Your own work" step, and the page itself opens on the
     // right in its own 📝 tab (big enough to read; ⤢ Bigger for the whole screen; tap the picture to zoom).
-    if (iswOf(Dl, P).length && !L.practice && ci >= firstRespOf(L)) left += '<div class="bl-iswcall"><p class="bl-iswh">📝 Your own work</p>' + (ci === firstRespOf(L) ? '<p>Beauty &amp; Truth has written out today\'s work for you. <b>Read all of it first</b>, then do every part, in order, on paper.</p>' : '<p>Keep going with your own work. The instructions are still in the 📝 tab.</p>') + '<button class="btn" data-act="bp-iswopen">📝 Read my instructions</button></div>';
+    if (iswOf(Dl, P).length && !L.practice && ci >= firstRespOf(L)) left += '<div class="bl-iswcall"><p class="bl-iswh">📝 Your own work</p>' + (ci === firstRespOf(L) ? '<p>Beauty &amp; Truth has written out today\'s work for you. <b>Read all of it first</b>, then do every part, in order, on paper.</p>' : '<p>Keep going with your own work. The instructions are still in the 📝 tab.</p>') + '<button class="btn" data-act="bp-iswopen">📝 Read my instructions</button>' + iswLinks(Dl, P) + '</div>';
     if (L.practice) left += dayHTML(Dl, P, L);
     else {
-      left += '<p class="small muted" style="margin:6px 0 2px">' + (c.tbl ? 'Problems' : c.sec === 'resp' ? 'Your work' : c.sec === 'acts' ? 'Review activity' : c.n ? 'Step ' + c.n : '') + '</p>';
+      left += '<p class="small muted" style="margin:6px 0 2px">' + (c.tbl ? 'Problems' : c.sec === 'resp' ? 'Your own work' : c.sec === 'acts' ? 'Review activity' : c.n ? 'Step ' + c.n : '') + '</p>';
       left += stepHTML(c, mum, pages);
     }
     if (BL.ans.length && !mum) {
@@ -808,7 +819,7 @@
     var ansPg = !P.geo && S.pg && !S.pg.hs && (Dl.answers || []).indexOf(S.pg.n) >= 0 ? S.pg.n : null;
     if (ansPg) tabs.push(['ans', '✅ Book answers']);
     var h = '<div class="bl-tabs">' + '<button class="bl-tab bl-big" data-act="bp-big">' + (U.big ? '‹ Back to the step' : '⤢ Bigger') + '</button>' + tabs.map(function (t) { return '<button class="bl-tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="bp-tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    if (S.tab === 'isw' && iswl.length) h += iswHTML(iswl);
+    if (S.tab === 'isw' && iswl.length) h += iswHTML(iswl, iswLinks(Dl, P));
     else if (S.tab === 'su' && sut.length) h += suSide(sut);
     else if (S.tab === 'sheet' && shs.length) h += sheetView(P, shs, S);
     else if (S.tab === 'book' && S.pg) {

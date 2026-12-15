@@ -13,8 +13,21 @@ DEEP = '--deep' in sys.argv
 # buttons a check must not press: they wipe, restore, sign out, record sound or open other pages
 SKIP = re.compile(r'sync|pin|reset|restore|backup|signout|sign-out|logout|del|remove|clear|rec|mic|camera|photo|upload|file|pick|import|link|share|print|open-url|vidpick|wipe|forget', re.I)
 
+def check_named_pages():
+    """Every Strayer-Upton page that a "Your own work" page names (ISWREF in btp.js) must be a page the app has
+    (data/bt/su2p-N.bin), so a lesson never sends her to a page she cannot open (15 Dec 2026)."""
+    import json
+    src = open(os.path.join(ROOT, 'btp.js'), encoding='utf-8').read()
+    m = re.search(r'var ISWREF = (\{.*?\});\n', src)
+    if not m: return ['btp.js: ISWREF not found']
+    ref = json.loads(re.sub(r'([{,]\s*)(\w+):', r'\1"\2":', m.group(1)))
+    return ['Your own work %s names Strayer-Upton p. %d, which is not in the app' % (k, n)
+            for k, v in ref.items() for n in v.get('p', []) if not os.path.exists(os.path.join(ROOT, 'data', 'bt', 'su2p-%d.bin' % n))]
+
 async def run():
     import subprocess
+    miss = check_named_pages()
+    if miss: print('\n'.join(miss)); sys.exit(1)
     if subprocess.run(['node', os.path.join(ROOT, 'tools', 'build-app.js'), '--check']).returncode: sys.exit(1)
     problems = []; opened = 0; pressed = 0
     async with async_playwright() as p:
