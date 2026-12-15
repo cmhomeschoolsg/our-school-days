@@ -592,12 +592,22 @@
   function stepAnswers(c) { var out = [], add = function (t, k) { (t.match(/⟨[^⟩]*⟩/g) || []).forEach(function (m) { out.push({ x: m.slice(1, -1), sub: k }); }); }; add(c.t, -1); c.subs.forEach(function (x, k) { add(x.t, k); x.subs.forEach(function (r) { add(r.t, k); }); }); return out; }
   // pages a step names: Strayer-Upton page numbers, or Hall & Stevens pages and chapters
   var GEO = false, SUP = [];
+  // Strayer-Upton pages that send her on to other pages ("Test 1A … on page 17", "See pages 18 and 19"), read off the
+  // book's pages (15 Dec 2026, Mum: every page a step leads to must open from that step, not a few pages back).
+  // Only pages the app has are listed. Named in the book but not in the app yet: 38 (from 39), 131 and 136 (from 133
+  // and 153), 194 (from 222), 264-266 (from 258).
+  var SUREF = {16: [17, 18, 19, 20], 33: [18], 51: [18], 59: [37], 119: [118], 153: [133], 222: [180], 255: [256], 314: [313]};
   function stepPages(c) {
     var t = [c.t].concat(c.subs.map(function (x) { return x.t + ' ' + x.subs.map(function (r) { return r.t; }).join(' '); })).join(' '), out = [], seen = {};
     var push = function (o) { var k = (o.hs ? 'h' : 's') + o.n; if (!seen[k]) { seen[k] = 1; out.push(o); } };
     (t.match(/\b(?:pp?\.|pages?)\s*(?:\d+(?:\s*[-–]\s*\d+)?(?:\s*(?:,|and|&)\s*)?)+/g) || []).forEach(function (m) {
-      (m.match(/\d+/g) || []).forEach(function (n) { n = +n; if (GEO) { if (HSMAP[n]) push({ hs: 1, n: HSMAP[n], from: n }); } else if (SUP.indexOf(n) >= 0) push({ n: n }); });
+      // a range (pp. 16-19) gives every page in it, not only the first and last
+      m.replace(/(\d+)(?:\s*[-–]\s*(\d+))?/g, function (x, a, b) {
+        a = +a; b = b ? +b : a; if (b < a || b - a > 12) b = a;
+        for (var n = a; n <= b; n++) { if (GEO) { if (HSMAP[n]) push({ hs: 1, n: HSMAP[n], from: n }); } else if (SUP.indexOf(n) >= 0) push({ n: n }); }
+      });
     });
+    if (!GEO) out.slice().forEach(function (o) { (SUREF[o.n] || []).forEach(function (n) { if (SUP.indexOf(n) >= 0) push({ n: n, via: o.n }); }); });
     if (GEO) (t.match(/\bCh\.\s*[IVX]+\b/g) || []).forEach(function (m) { var c2 = m.replace(/^Ch\.\s*/, ''); if (HSCH[c2]) push({ hs: 1, n: HSCH[c2] }); });
     return out;
   }
@@ -742,22 +752,6 @@
     return h;
   }
   function cst(code, i) { var R = lrec(), k = code + '|' + i; return R.st[k] = R.st[k] || {}; }
-  // The pages and sheets each "Your own work" page names (15 Dec 2026). Those pages are pictures, so the app could not
-  // see that "Read p. 16" meant Strayer-Upton page 16; this list was read off every picture (Year 5 and Intro to Geometry 1)
-  // and every page in it is checked against the app's own pages by tools/check/check.py. p: Strayer-Upton, Book 2 pages;
-  // sh: the guide's printables and reference pages.
-  var ISWREF = {T1W1L1: {"sh":["5-rf-14"]}, T1W1L2: {"p":[16,17],"sh":["5-rf-14"]}, T1W1L3: {"p":[278]}, T1W1L4: {"p":[278]}, T1W2L1: {"p":[262]}, T1W2L2: {"p":[263],"sh":["5-rf-5"]}, T1W2L3: {"sh":["5-rf-14"]}, T1W3L2: {"p":[10]}, T1W3L3: {"p":[259]}, T1W4L1: {"sh":["5-pr-5"]}, T1W4L2: {"sh":["5-pr-5"]}, T1W5L1: {"sh":["ours-dist"]}, T1W5L2: {"p":[24],"sh":["ours-dist"]}, T1W6L2: {"sh":["ours-dist"]}, T1W6L3: {"sh":["5-rf-14"]}, T1W7L1: {"sh":["5-rf-14"]}, T1W8L1: {"sh":["5-rf-14"]}, T1W8L2: {"sh":["5-pr-6","5-rf-6"]}, T1W8L3: {"p":[285,286],"sh":["5-rf-6"]}, T1W8L4: {"p":[287],"sh":["5-rf-14"]}, T1W9L2: {"p":[288]}, T1W9L3: {"p":[290]}, T2W1L1: {"sh":["5-rf-14"]}, T2W1L2: {"sh":["5-rf-14"]}, T2W1L3: {"sh":["5-pr-15"]}, T2W1L4: {"sh":["5-pr-16"]}, T2W2L2: {"sh":["5-pr-17","5-pr-18","5-rf-18"]}, T2W2L3: {"sh":["5-pr-19","5-rf-18"]}, T2W3L2: {"p":[298]}, T2W3L3: {"p":[298]}, T2W4L2: {"sh":["5-pr-28"]}, T2W4L3: {"sh":["5-pr-29"]}, T2W5L2: {"sh":["5-rf-18"]}, T2W7L3: {"p":[147]}, T2W8L1: {"sh":["5-pr-33"]}, T2W8L3: {"p":[153]}, T2W9L1: {"sh":["5-rf-18"]}, T2W9L2: {"p":[163]}, T2W9L3: {"p":[164],"sh":["5-rf-14"]}, T2W10L3: {"sh":["5-pr-35"]}, T2W10L4: {"p":[312],"sh":["5-rf-18"]}, T3W1L2: {"sh":["5-rf-18"]}, T3W1L3: {"p":[313]}, T3W1L4: {"sh":["5-rf-18"]}, T3W2L1: {"p":[316]}, T3W2L2: {"p":[317]}, T3W2L3: {"p":[321]}, T3W2L4: {"p":[321],"sh":["5-rf-32"]}, T3W3L1: {"p":[319]}, T3W3L2: {"p":[323]}, T3W4L1: {"p":[331]}, T3W4L2: {"sh":["5-pr-47"]}, T3W4L3: {"p":[333]}, T3W5L1: {"sh":["5-pr-49"]}, T3W5L2: {"p":[339]}, T3W5L3: {"p":[340]}, T3W5L4: {"p":[341]}, T3W6L1: {"p":[345]}, T3W6L2: {"p":[347]}, T3W7L1: {"p":[349]}, T3W7L2: {"p":[349]}, T3W8L1: {"p":[350]}, T3W8L2: {"p":[350],"sh":["5-rf-32"]}, T3W9L1: {"sh":["5-pr-55"]}, T3W9L2: {"sh":["5-pr-55","5-pr-56"]}, T3W9L3: {"sh":["5-rf-33"]}, T3W10L1: {"p":[486]}, T3W10L3: {"p":[487],"sh":["5-rf-33"]}, T3W10L4: {"p":[480],"sh":["5-rf-33"]}, IGT1W4L1: {"sh":["ig1-rf-3"]}, IGT2W2L1: {"sh":["ig1-rf-3"]}, IGT2W4L1: {"sh":["ig1-rf-3"]}, IGT2W7L1: {"sh":["ig1-rf-3"]}, IGT3W1L1: {"sh":["ig1-rf-3"]}, IGT3W2L1: {"sh":["ig1-rf-3"]}, IGT3W4L1: {"sh":["ig1-pr-5"]}, IGT3W5L1: {"sh":["ig1-rf-3"]}, IGT3W6L1: {"sh":["ig1-rf-3"]}};
-  function iswOf(Dl, P) { var isw = (Dl === P.D ? Dl.isw : (P.D && P.D.isw)) || {}; return isw[P.L.code] || []; }
-  function firstRespOf(L) { var i = L.cards.map(function (x) { return x.sec; }).indexOf('resp'); return i >= 0 ? i : L.cards.length - 1; }   // a lesson with no "Your work" step: her own work comes on the last step
-  function iswLinks(Dl, P) {
-    var r = ISWREF[P.L.code] || {}, sh = (P.D && P.D.sheets) || Dl.sheets || [], out = [];
-    (r.p || []).forEach(function (n) { out.push('<button class="bl-chip" data-act="bp-sidepg" data-v="s' + n + '">📖 Strayer-Upton p. ' + n + '</button>'); });
-    (r.sh || []).forEach(function (id) { var e = sh.filter(function (x) { return x.id === id; })[0]; if (e) out.push('<button class="bl-chip" data-act="bp-sh" data-v="' + id + '">📄 ' + esc(e.title) + '</button>'); });
-    return out.length ? '<p class="small" style="margin:8px 0 2px"><b>The pages it names</b> (tap one to open it; tap 📝 Your own work to come back)</p><div class="bl-pgs">' + out.join('') + '</div>' : '';
-  }
-  function iswHTML(list, links) {
-    return '<p class="bl-iswh">📝 Your own work</p><p class="small muted" style="margin:0 0 6px">Beauty &amp; Truth\'s own words to you. Tap the page to make it bigger.</p>' + (links || '') + list.map(function (x) { var u = img(x[0]); return u ? '<div class="bl-iswwrap"><img src="' + u + '" alt="Your own work" data-act="zoompic" style="aspect-ratio:' + x[1] + '/' + x[2] + '"></div>' : '<p class="muted">Opening…</p>'; }).join('');
-  }
   function lessonView(Dl) {
     var P = findL(Dl, U.lcode); if (!P) { if (/^IG/.test(U.lcode || '') && !geoData()) return '<p class="muted">Opening…</p>'; U.view = 'home'; return homeView(); }
     var L = P.L, ci = Math.min(U.ci || 0, L.cards.length - 1), c = L.cards[ci], s = cst(L.code, ci), mum = isMum(), pages = P.geo ? 'hs' : (Dl.pages || []);
@@ -770,14 +764,13 @@
       left += (L.mat ? '<p class="small"><b>Get ready:</b> ' + rt(L.mat) + '</p>' : '');
       if (L.obj || L.note || L.prep) left += '<div class="bl-note small">' + (L.obj ? '<p>' + rt(L.obj) + '</p>' : '') + (L.note ? '<p>' + rt(L.note) + '</p>' : '') + (L.prep ? '<p>Before the lesson: ' + rt(L.prep) + '</p>' : '') + '</div>';
     }
-    // 15 Dec 2026 (Mum): Beauty & Truth's own instructions for her own work were a small picture at the bottom of the
-    // step, easy to miss. Now a clear box at the top of the first "Your own work" step, and the page itself opens on the
-    // right in its own 📝 tab (big enough to read; ⤢ Bigger for the whole screen; tap the picture to zoom).
-    if (iswOf(Dl, P).length && !L.practice && ci >= firstRespOf(L)) left += '<div class="bl-iswcall"><p class="bl-iswh">📝 Your own work</p>' + (ci === firstRespOf(L) ? '<p>Beauty &amp; Truth has written out today\'s work for you. <b>Read all of it first</b>, then do every part, in order, on paper.</p>' : '<p>Keep going with your own work. The instructions are still in the 📝 tab.</p>') + '<button class="btn" data-act="bp-iswopen">📝 Read my instructions</button>' + iswLinks(Dl, P) + '</div>';
     if (L.practice) left += dayHTML(Dl, P, L);
     else {
       left += '<p class="small muted" style="margin:6px 0 2px">' + (c.tbl ? 'Problems' : c.sec === 'resp' ? 'Your own work' : c.sec === 'acts' ? 'Review activity' : c.n ? 'Step ' + c.n : '') + '</p>';
       left += stepHTML(c, mum, pages);
+      // every Strayer-Upton page this step names, and the pages those pages send her to, one tap each
+      var spg = GEO ? [] : stepPages(c).filter(function (o) { return !o.hs; });
+      if (spg.length) left += '<div class="bl-supgs"><span class="small"><b>Strayer-Upton pages for this step</b> (they open on the right)</span><div class="bl-pgs">' + spg.map(function (o) { return '<button class="bl-chip" data-act="bp-sidepg" data-v="s' + o.n + '">p. ' + o.n + '</button>'; }).join('') + '</div></div>';
     }
     if (BL.ans.length && !mum) {
       var left0 = BL.ans.filter(function (x, i) { var b = (s.b || {})[i]; return !(b && (b.ok || b.shown)); }).length;
@@ -802,9 +795,7 @@
     // Year 1: a step that uses sticks, beads, counters, coins or the number cards opens the table
     var stepTxt = (c.t + ' ' + c.subs.map(function (x) { return x.t; }).join(' ')).toLowerCase(), handsOn = Y1() && !P.L.practice && /popsicle|stick|bead|counter|penn|nickel|dime|quarter|coin|number card|operation card|dot card|candy|cookie|bundle|ten frame/.test(stepTxt);
     var shTxt = shOwn.filter(function (e) { return e.kind !== 'ca' && !/^(Number Chart|Ten Frame|Two Ten Frames|Dot Chart)$/.test(e.title) || sheetHit(e, stepTxt); });
-    var fresh = !U.side || U.side.key !== key;
-    if (fresh) U.side = { key: key, tab: suTasks(c).some(function (t) { return !t.oral; }) ? 'su' : pg.length ? 'book' : (Y1() && shTxt.length && !handsOn) ? 'sheet' : handsOn ? 'table' : (!Y1() && shOwn.length) ? 'sheet' : 'board', pg: (pg[0] || null), sh: (Y1() ? shTxt : shOwn).length ? (Y1() ? shTxt : shOwn)[0].id : null };
-    if (fresh && !P.L.practice && ci === firstRespOf(P.L) && iswOf(Dl, P).length) U.side.tab = 'isw';   // her own work's instructions open by themselves on the first "Your work" step
+    if (!U.side || U.side.key !== key) U.side = { key: key, tab: suTasks(c).some(function (t) { return !t.oral; }) ? 'su' : pg.length ? 'book' : (Y1() && shTxt.length && !handsOn) ? 'sheet' : handsOn ? 'table' : (!Y1() && shOwn.length) ? 'sheet' : 'board', pg: (pg[0] || null), sh: (Y1() ? shTxt : shOwn).length ? (Y1() ? shTxt : shOwn)[0].id : null };
     var S = U.side, tabs = [];
     var shs = sheetsFor(P, c);
     // a page she opened from its name in the text shows even if this step's list doesn't hold it
@@ -812,15 +803,12 @@
     if (shs.length) tabs.push(['sheet', '📄 ' + (shs.length === 1 ? esc(shs[0].title.length > 22 ? 'Sheet' : shs[0].title) : 'Sheets')]);
     var sut = suTasks(c);
     if (sut.length) tabs.unshift(['su', '✍️ Problems']);
-    var iswl = (!P.L.practice && ci >= firstRespOf(P.L)) ? iswOf(Dl, P) : [];
-    if (iswl.length) tabs.unshift(['isw', '📝 Your own work']);
     if (pg.length || S.pg) tabs.push(['book', '📖 Book']);  // only when this step names a page, or she tapped one
     tabs.push(['board', '✏️ Board'], ['table', '🧮 Table'], ['paper', '📷 Paper']);
     var ansPg = !P.geo && S.pg && !S.pg.hs && (Dl.answers || []).indexOf(S.pg.n) >= 0 ? S.pg.n : null;
     if (ansPg) tabs.push(['ans', '✅ Book answers']);
     var h = '<div class="bl-tabs">' + '<button class="bl-tab bl-big" data-act="bp-big">' + (U.big ? '‹ Back to the step' : '⤢ Bigger') + '</button>' + tabs.map(function (t) { return '<button class="bl-tab' + (S.tab === t[0] ? ' on' : '') + '" data-act="bp-tab" data-v="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    if (S.tab === 'isw' && iswl.length) h += iswHTML(iswl, iswLinks(Dl, P));
-    else if (S.tab === 'su' && sut.length) h += suSide(sut);
+    if (S.tab === 'su' && sut.length) h += suSide(sut);
     else if (S.tab === 'sheet' && shs.length) h += sheetView(P, shs, S);
     else if (S.tab === 'book' && S.pg) {
       var all = pg.length ? pg : [S.pg];
@@ -1003,7 +991,6 @@
       case 'bp-sh': if (U.view === 'wsheet') { U.wsh = v; U.wside = { sh: v }; refresh(); break; } U.side.sh = v; U.side.shp = 0; U.side.keyok = 0; U.side.tab = 'sheet'; refresh(); break;
       case 'bp-shp': if (U.view === 'wsheet') { U.wside.shp = +v; refresh(); break; } U.side.shp = +v; refresh(); break;
       case 'bp-big': U.big = !U.big; refresh(true); break;
-      case 'bp-iswopen': if (U.side) U.side.tab = 'isw'; U.big = 1; refresh(true); break;
       case 'bp-sidepg': var hs = v[0] === 'h', nn = +v.slice(1); if (!hs && SUP.indexOf(nn) < 0 && nn < 300) { var dir = nn > U.side.pg.n ? 1 : -1; while (nn > 0 && nn < 300 && SUP.indexOf(nn) < 0) nn += dir; if (SUP.indexOf(nn) < 0) break; } U.side.pg = { hs: hs ? 1 : 0, n: nn }; U.side.tab = 'book'; refresh(); break;
       case 'bp-bl': var sb = cst(U.lcode, U.ci); BL.s = sb; bst(+v); sb.open = +v; refresh(); break;
       case 'bp-bltry':
