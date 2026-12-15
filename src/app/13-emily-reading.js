@@ -281,6 +281,9 @@
         (s.again ? 'A word to look at again. ' : '') +
         'Mum says the word. Look at it until you would know it again.</p>' +
         rdBig(w) +
+        '<div class="btns" style="justify-content:center">' +
+        sayWordBtn(w) +
+        '</div>' +
         '<div class="btns rd-go"><button class="btn" data-act="rd-ph" data-v="build">I know it by heart — hide it</button><button class="btn ghost small" data-act="rd-knew">I knew this one already</button></div>';
       return h;
     }
@@ -317,6 +320,9 @@
         '<p class="rd-say">' +
         (done ? 'You made it from memory!' : 'Now make the word with the letters.') +
         '</p>' +
+        '<div class="btns" style="justify-content:center">' +
+        sayWordBtn(w) +
+        '</div>' +
         (ui.rdPeek ? rdBig(w, 'peek') : '') +
         '<div class="rd-slots" aria-label="The word so far">' +
         slots +
@@ -377,6 +383,9 @@
       '<p class="rd-say">' +
       (left ? 'Find every “' + esc(w) + '”. There are ' + left + ' more.' : 'All found!') +
       '</p>' +
+      '<div class="btns" style="justify-content:center">' +
+      sayWordBtn(w) +
+      '</div>' +
       '<div class="rd-cards">' +
       s.x.cards
         .map(function (c) {
@@ -484,6 +493,9 @@
       '<details class="rd-mum"><summary>Mum: the line to say</summary><p>' +
       esc(L.raw) +
       '</p></details>' +
+      '<div class="btns" style="justify-content:center">' +
+      sayWordBtn(L.raw, 'Hear the line') +
+      '</div>' +
       '<p class="rd-say">' +
       (done
         ? 'Now read it to Mum.'

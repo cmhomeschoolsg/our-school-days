@@ -126,7 +126,7 @@
   // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
   // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
   var UNDO_QUIET = {
-    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, back: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1,
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, back: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1, 'say-word': 1,
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1, 'bp-fing': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
@@ -3005,10 +3005,9 @@
   // to the end of that card (tapping one Chinese character says just that character).
   // Chinese is read with a Chinese voice, English with an English one; pinyin is never read out.
   // It is the iPad's built-in speech: free, works offline, nothing leaves the iPad. The words on the page are never changed.
-  // Pages that are not hers to listen to: the reading lessons (she reads those herself), pages that
-  // already have their own 🔊 (maths, 识字), and Mum's pages.
+  // Pages that are not hers to listen to: pages that already have their own 🔊 (maths, 识字), and Mum's pages.
+  // In the reading lessons a tapped word is said on its own, and 🔊 Hear it says the word she is learning.
   var SAY_NOT = {
-    rd: 1,
     btp: 1,
     btm: 1,
     zi: 1,
@@ -3353,7 +3352,7 @@
         v = sayVoice(x.p.zh);
       u.lang = v ? v.lang : x.p.zh ? 'zh-CN' : 'en-GB';
       if (v) u.voice = v;
-      u.rate = x.p.zh ? 0.85 : 0.9;
+      u.rate = x.p.slow ? 0.75 : x.p.zh ? 0.85 : 0.9;
       // Safari can drop an utterance halfway if nothing holds on to it
       sayRun.keep = sayRun.keep.concat([u]).slice(-4);
       u.onend = function () {
@@ -3372,6 +3371,11 @@
   // Tapped words: read from there to the end of that card. 🔊: read on to the end of the page,
   // leaving out notes for Mum, lists to pick from and anything folded away.
   function sayFrom(blocks, i, tapped) {
+    // reading lessons: a tapped word (or line) is said on its own, slowly
+    if (tapped && blocks[i].el.closest('.rd-col,.rd-big,.rd-strip,.rd-slots')) {
+      sayWord(blocks[i].t, blocks[i].el);
+      return;
+    }
     var start = blocks[i],
       sec = tapped ? start.el.closest('.card,details,.zh-col') : null,
       inDet = start.el.closest('details'),
@@ -3388,6 +3392,20 @@
       items.push({ el: b.el, parts: sayParts(b.t, poemish) });
     }
     sayQueue(items);
+  }
+
+  // one word or line, said slowly (reading lessons)
+  function sayWord(t, el) {
+    var parts = sayParts(String(t || ''), false);
+    parts.forEach(function (p) {
+      p.slow = true;
+    });
+    sayQueue([{ el: el || null, parts: parts }]);
+  }
+  function sayWordBtn(t, label) {
+    return (
+      '<button class="btn ghost small" data-act="say-word" data-v="' + esc(t) + '">🔊 ' + (label || 'Hear it') + '</button>'
+    );
   }
 
   // 🔊 at the top: read from the first words on the screen to the end of the page.
@@ -13513,6 +13531,9 @@
         (s.again ? 'A word to look at again. ' : '') +
         'Mum says the word. Look at it until you would know it again.</p>' +
         rdBig(w) +
+        '<div class="btns" style="justify-content:center">' +
+        sayWordBtn(w) +
+        '</div>' +
         '<div class="btns rd-go"><button class="btn" data-act="rd-ph" data-v="build">I know it by heart — hide it</button><button class="btn ghost small" data-act="rd-knew">I knew this one already</button></div>';
       return h;
     }
@@ -13549,6 +13570,9 @@
         '<p class="rd-say">' +
         (done ? 'You made it from memory!' : 'Now make the word with the letters.') +
         '</p>' +
+        '<div class="btns" style="justify-content:center">' +
+        sayWordBtn(w) +
+        '</div>' +
         (ui.rdPeek ? rdBig(w, 'peek') : '') +
         '<div class="rd-slots" aria-label="The word so far">' +
         slots +
@@ -13609,6 +13633,9 @@
       '<p class="rd-say">' +
       (left ? 'Find every “' + esc(w) + '”. There are ' + left + ' more.' : 'All found!') +
       '</p>' +
+      '<div class="btns" style="justify-content:center">' +
+      sayWordBtn(w) +
+      '</div>' +
       '<div class="rd-cards">' +
       s.x.cards
         .map(function (c) {
@@ -13716,6 +13743,9 @@
       '<details class="rd-mum"><summary>Mum: the line to say</summary><p>' +
       esc(L.raw) +
       '</p></details>' +
+      '<div class="btns" style="justify-content:center">' +
+      sayWordBtn(L.raw, 'Hear the line') +
+      '</div>' +
       '<p class="rd-say">' +
       (done
         ? 'Now read it to Mum.'
@@ -24408,6 +24438,9 @@
         break;
       case 'say-all':
         sayAll();
+        break;
+      case 'say-word':
+        sayWord(v);
         break;
       case 'say-try':
         sayTry(v === 'zh');

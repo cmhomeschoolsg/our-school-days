@@ -405,6 +405,9 @@
       case 'say-all':
         sayAll();
         break;
+      case 'say-word':
+        sayWord(v);
+        break;
       case 'say-try':
         sayTry(v === 'zh');
         break;
