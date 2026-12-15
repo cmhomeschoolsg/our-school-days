@@ -594,9 +594,8 @@
   var GEO = false, SUP = [];
   // Strayer-Upton pages that send her on to other pages ("Test 1A … on page 17", "See pages 18 and 19"), read off the
   // book's pages (15 Dec 2026, Mum: every page a step leads to must open from that step, not a few pages back).
-  // Only pages the app has are listed. Named in the book but not in the app yet: 38 (from 39), 131 and 136 (from 133
-  // and 153), 194 (from 222), 264-266 (from 258).
-  var SUREF = {16: [17, 18, 19, 20], 33: [18], 51: [18], 59: [37], 119: [118], 153: [133], 222: [180], 255: [256], 314: [313]};
+  // Pages 38, 131, 136, 194 and 264-266 were added from Mum's scan (15 Dec 2026) so that every page named here opens.
+  var SUREF = {16: [17,18,19,20], 33: [18], 39: [38], 51: [18], 59: [37], 119: [118], 133: [131], 136: [131,133], 153: [131,133,136], 194: [180], 222: [180,194], 255: [256], 258: [264,265,266], 314: [313]};
   function stepPages(c) {
     var t = [c.t].concat(c.subs.map(function (x) { return x.t + ' ' + x.subs.map(function (r) { return r.t; }).join(' '); })).join(' '), out = [], seen = {};
     var push = function (o) { var k = (o.hs ? 'h' : 's') + o.n; if (!seen[k]) { seen[k] = 1; out.push(o); } };
