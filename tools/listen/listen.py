@@ -53,8 +53,11 @@ SRC = {
  'ruixing': ['Ruixing Active Chinese Centre', 'Mock papers written by the centre (not real PSLE papers). The video is the sound only: print the paper first. Papers with answers and explanations are free from https://learning.ruixingchinese.com.sg/listening (they ask for an email address).'],
  'maomao': ['Maomao Chinese 猫猫华文', 'Past PSLE listening papers, read again by the channel (not the original exam recording). The questions and choices are on the screen: pause to read them. The channel gives no answers, except a separate answers video for 2024.'],
 }
+# the typed questions locked by lock.py: only how many and where the answers come from
+_lk = os.path.join(os.path.dirname(__file__), 'locked.json')
+QS = json.load(open(_lk, encoding='utf-8')) if os.path.exists(_lk) else {}
 out = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'listen.js')
-open(out, 'w', encoding='utf-8').write('// 听力 practice for Emma. Built by tools/listen/listen.py.\nwindow.LISTEN = ' + json.dumps({'items': L, 'real': [list(r) for r in REAL], 'src': SRC}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+open(out, 'w', encoding='utf-8').write('// 听力 practice for Emma. Built by tools/listen/listen.py.\nwindow.LISTEN = ' + json.dumps({'items': L, 'real': [list(r) for r in REAL], 'src': SRC, 'qs': QS}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 s = open(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'zi.js'), encoding='utf-8').read()
 Z = json.loads(s[s.index('window.ZI = ') + 12:].strip().rstrip(';'))['lists']; v1 = set(''.join(l[2] + l[3] for l in Z['v1']['lessons']))
 for it in L: print(it['t'], len(re.findall(r'[㐀-鿿]', it['x'])), ''.join(sorted(set(c for c in it['x'] + json.dumps(it['q'], ensure_ascii=False) if re.match(r'[㐀-鿿]', c) and c not in v1))))

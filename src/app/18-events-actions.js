@@ -1532,6 +1532,13 @@
           render();
         })();
         break;
+      case 'lqans':
+      case 'lqsub':
+      case 'lqagain':
+      case 'lqlast':
+      case 'lqkey':
+        lqAct(act, v);
+        break;
       case 'litab':
         ui.liTab = v;
         refreshSheet(1);

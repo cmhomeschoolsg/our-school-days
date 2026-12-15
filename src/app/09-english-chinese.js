@@ -1106,7 +1106,9 @@
       '?rel=0" title="' +
       esc(r[1]) +
       '" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>' +
-      '<ul class="small" style="margin:8px 0 0;padding-left:20px"><li>Like the exam: play it through without stopping; each piece is read twice.</li><li>Write the answers (1, 2 or 3) on paper.</li>' +
+      (D.qs && D.qs[r[0]]
+        ? '</div>' + lqHTML(r[0]) + '<div class="card">'
+        : '<ul class="small" style="margin:8px 0 0;padding-left:20px"><li>Like the exam: play it through without stopping; each piece is read twice.</li><li>Write the answers (1, 2 or 3) on paper.</li>' +
       (r[3]
         ? '<li>Answers: <a href="https://www.youtube.com/watch?v=' +
           esc(r[3]) +
@@ -1114,7 +1116,7 @@
         : r[2] === 'ruixing'
           ? '<li>Answers: in the paper you downloaded.</li>'
           : '<li>No answer key comes with this one: go through it with Mum afterwards.</li>') +
-      '</ul>' +
+      '</ul>') +
       '<div class="btns" style="margin-top:8px"><button class="btn' +
       (st.real[r[0]] ? ' ghost' : '') +
       '" data-act="lrdone" data-v="' +

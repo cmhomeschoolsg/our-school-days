@@ -37,6 +37,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | 07-pins-sync | PINs and the link to syncing |
 | 08-whole-books | reading the books in the app, read-aloud |
 | 09-english-chinese | grammar, 作文, oral, listening, comprehension |
+| 09b-listen-q | 听力: the real papers' questions typed under each recording, tap an answer, 交卷 for the mark; locked with the family code (`tools/listen/lock.py`) |
 | 10-my-books | books Mum adds herself |
 | 11-news-scripture | 时事 and Scripture memory |
 | 11b-esv | the ESV for memory verses and the Bible pieces in recitation: fetched on each iPad from Crossway's free ESV API with Mum's own key (Grown-ups › ESV, never in this code), at most 450 verses kept on an iPad, the KJV when offline or with no key |
