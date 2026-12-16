@@ -749,14 +749,14 @@
     return { title: esc(G.label), who: 'together', body: body };
   }
 
-  // A song's own video from the Folks and Hymns YouTube channel (s.yt in data/content.js), shown straight away (16 Dec, Mum: the girls missed a Play button).
+  // A song's own video from the Folks and Hymns YouTube channel (s.yt in data/content.js), shown straight away (16 Dec, Mum: the girls missed a Play button). YouTube's normal player (not -nocookie) so Mum's Premium sign-in can drop the ads.
   function songVid(key, s) {
     if (!s.yt) return '';
     return (
       '<div class="vlink"><div class="vlink-row"><span class="small"><b>Sing along with Folks and Hymns</b></span><span class="btns" style="margin:0"><a class="btn ghost small" style="text-decoration:none" href="https://www.youtube.com/watch?v=' +
       esc(s.yt) +
       '" target="_blank" rel="noopener">Open in YouTube ↗</a></span></div>' +
-      '<div class="vlink-frame"><iframe src="https://www.youtube-nocookie.com/embed/' +
+      '<div class="vlink-frame"><iframe src="https://www.youtube.com/embed/' +
       esc(s.yt) +
       '?playsinline=1&rel=0" title="' +
       esc(s.title) +

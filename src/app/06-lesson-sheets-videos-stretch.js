@@ -614,7 +614,7 @@
         (ui.linkDel === id + '|' + k ? 'Tap again to remove' : 'Remove') +
         '</button></span></div>' +
         (play
-          ? '<div class="vlink-frame"><iframe src="https://www.youtube-nocookie.com/embed/' +
+          ? '<div class="vlink-frame"><iframe src="https://www.youtube.com/embed/' +
             yid +
             '?playsinline=1&rel=0" title="' +
             esc(it.t || 'Video') +

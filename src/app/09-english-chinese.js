@@ -837,7 +837,7 @@
       '<p style="font-family:var(--f-zh);font-size:21px;line-height:1.9;margin:10px 0">' +
       esc(c.p) +
       '</p>' +
-      '<div class="or-vid"><iframe src="https://www.youtube-nocookie.com/embed/' +
+      '<div class="or-vid"><iframe src="https://www.youtube.com/embed/' +
       esc(c.v) +
       '?rel=0" title="' +
       esc(c.t) +
@@ -1101,7 +1101,7 @@
       '<p class="small" style="margin:0 0 8px">' +
       esc(src[1]) +
       '</p>' +
-      '<div class="or-vid"><iframe src="https://www.youtube-nocookie.com/embed/' +
+      '<div class="or-vid"><iframe src="https://www.youtube.com/embed/' +
       esc(r[0]) +
       '?rel=0" title="' +
       esc(r[1]) +
