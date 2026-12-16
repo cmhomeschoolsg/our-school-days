@@ -655,6 +655,7 @@
         break;
       case 'setsong':
         S.songCur[el.getAttribute('data-k')] = v;
+        (S.songCurM = S.songCurM || {})[el.getAttribute('data-k')] = today().slice(0, 7);
         save();
         refreshSheet();
         render();

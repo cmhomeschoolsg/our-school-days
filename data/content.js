@@ -5812,10 +5812,11 @@ window.CONTENT = {
 "songs": {
 "folk": {
 "label": "Folk song",
-"source": "AmblesideOnline folk song rotation 2026-27",
+"source": "AmblesideOnline folk song rotation 2026-27. Each month the app moves on to the song Folks and Hymns sings for that month; a song you pick here stays until the next month.",
 "options": [
 {
 "id": "rising",
+"month": "2026-11",
 "yt": "KpAC2_R3Acc",
 "title": "The Rising of the Moon",
 "when": "AO November 2026",
@@ -5831,6 +5832,7 @@ window.CONTENT = {
 },
 {
 "id": "angels_realms",
+"month": "2026-12",
 "yt": "xM8PWHGD4wo",
 "title": "Angels From the Realms of Glory",
 "when": "AO December (carol)",
@@ -5840,10 +5842,11 @@ window.CONTENT = {
 },
 "hymn": {
 "label": "Hymn",
-"source": "AmblesideOnline hymn rotation 2026-27 (lyrics from AO)",
+"source": "AmblesideOnline hymn rotation 2026-27 (lyrics from AO). Each month the app moves on to the hymn Folks and Hymns sings for that month; a hymn you pick here stays until the next month.",
 "options": [
 {
 "id": "morning",
+"month": "2026-11",
 "yt": "Mwa6QHeFHTo",
 "title": "When Morning Gilds the Skies",
 "when": "AO November 2026",
@@ -5853,6 +5856,7 @@ window.CONTENT = {
 },
 {
 "id": "myfaith",
+"month": "2026-12",
 "yt": "y5mQ1rK-c-A",
 "title": "My Faith Has Found a Resting Place",
 "when": "AO December 2026",

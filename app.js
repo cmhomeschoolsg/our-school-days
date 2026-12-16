@@ -7102,6 +7102,12 @@
   function currentSong(key) {
     var G = C.songs[key];
     var id = S.songCur[key];
+    // The song for this month (s.month, from the Folks and Hymns monthly video) wins, unless Mum picked a song this month.
+    var m = today().slice(0, 7);
+    var mo = G.options.filter(function (o) {
+      return o.month === m;
+    })[0];
+    if (mo && (S.songCurM || {})[key] !== m) return mo;
     return (
       G.options.filter(function (o) {
         return o.id === id;
@@ -24715,6 +24721,7 @@
         break;
       case 'setsong':
         S.songCur[el.getAttribute('data-k')] = v;
+        (S.songCurM = S.songCurM || {})[el.getAttribute('data-k')] = today().slice(0, 7);
         save();
         refreshSheet();
         render();
