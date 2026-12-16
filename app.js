@@ -7170,27 +7170,18 @@
     return { title: esc(G.label), who: 'together', body: body };
   }
 
-  // A song's own video from the Folks and Hymns YouTube channel (s.yt in data/content.js): play it here or open it in YouTube.
+  // A song's own video from the Folks and Hymns YouTube channel (s.yt in data/content.js), shown straight away (16 Dec, Mum: the girls missed a Play button).
   function songVid(key, s) {
     if (!s.yt) return '';
-    var v = 'song_' + key + '_' + s.id + '|fh',
-      play = ui.linkPlay === v;
     return (
-      '<div class="vlink"><div class="vlink-row"><span class="small"><b>Sing along with Folks and Hymns</b> <span class="muted">youtube.com</span></span><span class="btns" style="margin:0"><button class="btn small" data-act="linkplay" data-v="' +
-      esc(v) +
-      '">' +
-      (play ? 'Close' : '▶ Play here') +
-      '</button><a class="btn ghost small" style="text-decoration:none" href="https://www.youtube.com/watch?v=' +
+      '<div class="vlink"><div class="vlink-row"><span class="small"><b>Sing along with Folks and Hymns</b></span><span class="btns" style="margin:0"><a class="btn ghost small" style="text-decoration:none" href="https://www.youtube.com/watch?v=' +
       esc(s.yt) +
       '" target="_blank" rel="noopener">Open in YouTube ↗</a></span></div>' +
-      (play
-        ? '<div class="vlink-frame"><iframe src="https://www.youtube-nocookie.com/embed/' +
-          esc(s.yt) +
-          '?playsinline=1&rel=0" title="' +
-          esc(s.title) +
-          '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'
-        : '') +
-      '</div>'
+      '<div class="vlink-frame"><iframe src="https://www.youtube-nocookie.com/embed/' +
+      esc(s.yt) +
+      '?playsinline=1&rel=0" title="' +
+      esc(s.title) +
+      '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div></div>'
     );
   }
   function myWords(key, s) {
