@@ -701,6 +701,7 @@
       esc(s.title) +
       '</h3>' +
       (s.by ? '<p class="small muted" style="margin:0">' + esc(s.by) + '</p>' : '') +
+      songVid(key, s) +
       videoSlot('song_' + key + '_' + s.id) +
       (s.note ? '<p class="small muted" style="margin:6px 0 0">' + esc(s.note) + '</p>' : '') +
       (s.lyrics
@@ -720,7 +721,9 @@
             (o.id === s.id ? 'cur' : '') +
             '"><span><b>' +
             esc(o.title) +
-            '</b> <span class="small muted">' +
+            '</b>' +
+            (o.yt ? ' <span class="small" title="Has a video">▶</span>' : '') +
+            ' <span class="small muted">' +
             esc(o.when || '') +
             '</span></span>' +
             (o.id === s.id
@@ -740,6 +743,29 @@
     return { title: esc(G.label), who: 'together', body: body };
   }
 
+  // A song's own video from the Folks and Hymns YouTube channel (s.yt in data/content.js): play it here or open it in YouTube.
+  function songVid(key, s) {
+    if (!s.yt) return '';
+    var v = 'song_' + key + '_' + s.id + '|fh',
+      play = ui.linkPlay === v;
+    return (
+      '<div class="vlink"><div class="vlink-row"><span class="small"><b>Sing along with Folks and Hymns</b> <span class="muted">youtube.com</span></span><span class="btns" style="margin:0"><button class="btn small" data-act="linkplay" data-v="' +
+      esc(v) +
+      '">' +
+      (play ? 'Close' : '▶ Play here') +
+      '</button><a class="btn ghost small" style="text-decoration:none" href="https://www.youtube.com/watch?v=' +
+      esc(s.yt) +
+      '" target="_blank" rel="noopener">Open in YouTube ↗</a></span></div>' +
+      (play
+        ? '<div class="vlink-frame"><iframe src="https://www.youtube-nocookie.com/embed/' +
+          esc(s.yt) +
+          '?playsinline=1&rel=0" title="' +
+          esc(s.title) +
+          '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'
+        : '') +
+      '</div>'
+    );
+  }
   function myWords(key, s) {
     var k = key + '_' + s.id;
     var mine = (S.lyrics || {})[k] || '';

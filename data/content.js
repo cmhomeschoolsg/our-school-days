@@ -5816,6 +5816,7 @@ window.CONTENT = {
 "options": [
 {
 "id": "rising",
+"yt": "KpAC2_R3Acc",
 "title": "The Rising of the Moon",
 "when": "AO November 2026",
 "by": "Irish ballad by John Keegan Casey",
@@ -5830,6 +5831,7 @@ window.CONTENT = {
 },
 {
 "id": "angels_realms",
+"yt": "xM8PWHGD4wo",
 "title": "Angels From the Realms of Glory",
 "when": "AO December (carol)",
 "lyrics": "Angels from the realms of glory,\nWing your flight o'er all the earth;\nYe, who sang creation's story,\nNow proclaim Messiah's birth;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King.\n\nShepherds, in the field abiding,\nWatching o'er your flocks by night,\nGod with man is now residing;\nYonder shines the Infant Light;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King.\n\nSages, leave your contemplations,\nBrighter visions beam afar;\nSeek the great Desire of nations;\nYe have seen His natal star;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King.\n\nSaints, before the altar bending,\nWatching long in hope and fear,\nSuddenly the Lord, descending,\nIn His temple shall appear;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King."
@@ -5842,6 +5844,7 @@ window.CONTENT = {
 "options": [
 {
 "id": "morning",
+"yt": "Mwa6QHeFHTo",
 "title": "When Morning Gilds the Skies",
 "when": "AO November 2026",
 "by": "Translated by Edward Caswall (1854) and Robert Bridges (1899); tune \"Laudes Domini\", Joseph Barnby",
@@ -5850,6 +5853,7 @@ window.CONTENT = {
 },
 {
 "id": "myfaith",
+"yt": "y5mQ1rK-c-A",
 "title": "My Faith Has Found a Resting Place",
 "when": "AO December 2026",
 "by": "Lidie H. Edmunds, 1891; tune \"Landas\"",
@@ -5857,6 +5861,7 @@ window.CONTENT = {
 },
 {
 "id": "gladsome",
+"yt": "S1NH-Co0qyQ",
 "title": "Let Us With a Gladsome Mind",
 "when": "Recitation hymn",
 "by": "John Milton, 1623",
