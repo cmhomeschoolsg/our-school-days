@@ -670,7 +670,7 @@
           '</ul>'
         : '<p class="empty">Nothing yet.</p>';
     }
-    if (tickId) body += '<div class="btns">' + tickButton(tickId, 'Copywork done', 'I did my copywork') + '</div>';
+    if (tickId) body += '<div class="btns">' + (zh ? tickButton(tickId, '抄写 done', '我抄写完了 · I did my 抄写') : tickButton(tickId, 'Copywork done', 'I did my copywork')) + '</div>';
     body += '<p class="small muted">“Slow and beautiful work.” Charlotte Mason, Home Education, p. 238.</p>';
     return { title: (zh ? '中文抄写 · ' : 'Copywork · ') + name, who: who0, body: body };
   }

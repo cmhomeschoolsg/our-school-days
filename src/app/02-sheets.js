@@ -251,6 +251,7 @@
     ui.sheet = null;
     ui.sheetArg = null;
     ui.bmPlace = null;
+    ui.cwOpen = null;
     var s = document.querySelector('.scrim');
     if (s) s.remove();
     render();
@@ -392,6 +393,13 @@
       case 'narr':
         return narrSheet(name.slice(5), arg && arg.label);
       case 'copy':
+        // A row opens its own language (copy:emily:zh is Emily's 中文抄写 row); the English / 中文 switch on the page still works.
+        if (ui.cwOpen !== name) {
+          ui.cwOpen = name;
+          ui.cwLang = parts[2] === 'zh' ? 'zh' : 'en';
+          ui.cwDraft = null;
+          ui.cwZi = null;
+        }
         return copySheet(parts[1], tickId);
       case 'links':
         return linksSheet(parts[1]);

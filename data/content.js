@@ -11305,7 +11305,8 @@ window.CONTENT = {
 "id": "m_ccopy",
 "label": "Chinese Copywork",
 "icon": "字",
-"mins": 15
+"mins": 15,
+"open": "copy:emily:zh"
 },
 {
 "id": "m_zi",

@@ -2688,6 +2688,7 @@
     ui.sheet = null;
     ui.sheetArg = null;
     ui.bmPlace = null;
+    ui.cwOpen = null;
     var s = document.querySelector('.scrim');
     if (s) s.remove();
     render();
@@ -2829,6 +2830,13 @@
       case 'narr':
         return narrSheet(name.slice(5), arg && arg.label);
       case 'copy':
+        // A row opens its own language (copy:emily:zh is Emily's 中文抄写 row); the English / 中文 switch on the page still works.
+        if (ui.cwOpen !== name) {
+          ui.cwOpen = name;
+          ui.cwLang = parts[2] === 'zh' ? 'zh' : 'en';
+          ui.cwDraft = null;
+          ui.cwZi = null;
+        }
         return copySheet(parts[1], tickId);
       case 'links':
         return linksSheet(parts[1]);
@@ -5703,7 +5711,7 @@
           '</ul>'
         : '<p class="empty">Nothing yet.</p>';
     }
-    if (tickId) body += '<div class="btns">' + tickButton(tickId, 'Copywork done', 'I did my copywork') + '</div>';
+    if (tickId) body += '<div class="btns">' + (zh ? tickButton(tickId, '抄写 done', '我抄写完了 · I did my 抄写') : tickButton(tickId, 'Copywork done', 'I did my copywork')) + '</div>';
     body += '<p class="small muted">“Slow and beautiful work.” Charlotte Mason, Home Education, p. 238.</p>';
     return { title: (zh ? '中文抄写 · ' : 'Copywork · ') + name, who: who0, body: body };
   }
