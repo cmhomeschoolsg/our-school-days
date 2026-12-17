@@ -121,12 +121,19 @@
     if (window.SDsync) window.SDsync.changed();
   }
 
+  // a save that no tap asked for (the solfa video's place): no Undo bar for it
+  function quietSave() {
+    var b = undo.busy;
+    undo.busy = true;
+    try { save(); } finally { undo.busy = b; }
+  }
+
   // ---------- Undo: any tap that changes the saved progress can be taken back ----------
   // A tap (or a typed answer) that changes the progress shows "↶ Undo" at the bottom for 10 seconds. Undo puts back
   // only what that tap changed, so a tick that came from another iPad in the meantime stays. Taps that only move
   // about (open a page, turn to the next step) don't show it. The placement check has its own way to change answers.
   var UNDO_QUIET = {
-    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, back: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1, 'say-word': 1,
+    tab: 1, sheet: 1, settings: 1, scrim: 1, close: 1, back: 1, txgo: 1, togglezhen: 1, 'say-all': 1, 'say-try': 1, 'say-word': 1, 'solfa-vid': 1, 'solfa-restart': 1,
     // placement check (btp.js): its own undo and "change a mark"
     'bp-go': 1, 'bp-start': 1, 'bp-mum': 1, 'bp-lock': 1, 'bp-mark': 1, 'bp-new': 1, 'bp-board': 1, 'bp-pen': 1, 'bp-fing': 1,
     'bp-undo': 1, 'bp-clear': 1, 'bp-chk': 1, 'bp-ready': 1, 'bp-m': 1, 'bp-save': 1, 'bp-redo': 1, 'bp-lmove': 1,
@@ -2643,6 +2650,7 @@
     ui.bmkJump = fresh && name === 'bible';
     fillRefs(body);
     esvFill(body);
+    solfaHook(body);
     bmApply(body, fresh || ui.bmJumpNext);
     ui.bmJumpNext = false;
     if (navTo) navScroll(navTo.top);
@@ -2662,6 +2670,7 @@
       }, 0);
     } else ui.nav = [];
     sayStop();
+    solfaStop();
     ui.lrView = null;
     ui.ubCh = null;
     ui.ubScroll = null;
@@ -7267,38 +7276,128 @@
           .join('')
     };
   }
+  // Solfa (17 Dec, Mum): the lesson video plays here on the page, and the app keeps where she stopped it (S.vpos, by
+  // YouTube id, in seconds), so the next lesson starts from there. A note from Mum can go on each lesson.
+  function vposRec() { S.vpos = S.vpos || {}; return S.vpos; }
+  function mmss(t) { t = Math.floor(t || 0); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
   function solfaSheet() {
     var F = C.solfa;
     var i = Math.min(S.ptr.solfa ? S.ptr.solfa.i : 0, F.lessons.length);
-    var yt = function (k) {
-      return 'https://www.youtube.com/watch?v=' + F.videos[k];
-    };
+    // the video shown: the current lesson, unless Mum tapped ▶ on another one in the list (only until the lesson moves on)
+    var k = ui.solfaVid && ui.solfaVid.from === i ? ui.solfaVid.k : Math.min(i, F.lessons.length - 1);
+    var id = F.videos[k];
+    var at = Math.floor(vposRec()[id] || 0);
     var body =
       '<div class="card"><div class="kicker">Solfa Sofa · ' +
       esc(F.unit) +
       '</div><h3>' +
       (i < F.lessons.length ? esc(F.lessons[i]) : 'Unit 3 finished') +
       '</h3>' +
-      (i < F.lessons.length
-        ? '<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none;margin:4px 0 10px" href="' +
-          yt(i) +
-          '" target="_blank" rel="noopener">▶ Play ' +
-          esc(F.lessons[i]) +
-          '</a>'
-        : '') +
+      (k !== i ? '<p class="small" style="margin:0 0 6px">Playing: <b>' + esc(F.lessons[k]) + '</b> <button class="btn ghost small" data-act="solfa-vid" data-v="' + Math.min(i, F.lessons.length - 1) + '">Back to ' + esc(F.lessons[Math.min(i, F.lessons.length - 1)]) + '</button></p>' : '') +
+      '<div class="vlink" style="margin-top:4px"><div class="vlink-frame"><iframe id="solfa-yt" data-yt="' +
+      esc(id) +
+      '" src="https://www.youtube.com/embed/' +
+      esc(id) +
+      '?playsinline=1&rel=0&enablejsapi=1' +
+      (at ? '&start=' + at : '') +
+      '" title="' +
+      esc(F.lessons[k]) +
+      '" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' +
+      '<div class="vlink-row" style="margin-top:6px"><span class="small" id="solfa-pos">' +
+      (at ? '⏸ You stopped at <b>' + mmss(at) + '</b>. It carries on from there.' : 'Starts from the beginning.') +
+      '</span><span class="btns" style="margin:0">' +
+      (at ? '<button class="btn ghost small" data-act="solfa-restart" data-v="' + esc(id) + '">⏮ From the beginning</button>' : '') +
+      '<a class="btn ghost small" style="text-decoration:none" href="https://www.youtube.com/watch?v=' +
+      esc(id) +
+      (at ? '&t=' + at + 's' : '') +
+      '" target="_blank" rel="noopener">Open in YouTube ↗</a></span></div></div>' +
+      mnoteHTML('solfa|' + k, true) +
       '<div class="btns"><button class="btn ghost" data-act="ptr" data-k="solfa" data-d="1">Lesson done · next ›</button><button class="btn ghost small" data-act="ptr" data-k="solfa" data-d="-1">‹ Back</button></div>' +
-      '<p class="small muted" style="margin:10px 0 0">Opens the lesson video on YouTube, so it needs internet. <a href="' +
+      '<p class="small muted" style="margin:10px 0 0">The video needs internet. <a href="' +
       esc(F.resources) +
       '" target="_blank" rel="noopener">Unit 3 printables ↗</a></p></div>' +
       seqListHTML('solfa', F.lessons, {
         cur: i,
         before: i,
-        extra: function (k) {
-          return '<a class="btn ghost small" style="text-decoration:none" href="' + yt(k) + '" target="_blank" rel="noopener">▶ Play</a>';
+        extra: function (q) {
+          var p = Math.floor(vposRec()[F.videos[q]] || 0);
+          return (p ? '<span class="small muted">⏸ ' + mmss(p) + '</span> ' : '') + (mnRec()['solfa|' + q] ? '<span class="small" title="Note from Mum">📝</span> ' : '') +
+            '<button class="btn ghost small" data-act="solfa-vid" data-v="' + q + '">▶ Play</button>';
         }
       });
     return { title: 'Solfa', who: 'together', body: body };
   }
+  // Watching the solfa player through YouTube's own player API (loaded only when the solfa page opens). Every 2 seconds
+  // while it plays, the place is noted; it is saved every 10 seconds, when paused, and when the page closes. The end of
+  // the video clears it, so it starts from the beginning next time.
+  var solfaV = { p: null, h: null, id: null, savedAt: 0, dirty: false };
+  function solfaKeep(force) {
+    if (!solfaV.dirty) return;
+    if (!force && Date.now() - solfaV.savedAt < 10000) return;
+    solfaV.dirty = false;
+    solfaV.savedAt = Date.now();
+    quietSave();
+  }
+  function solfaStop() {
+    clearInterval(solfaV.h);
+    solfaV.h = null;
+    solfaKeep(true);
+    if (solfaV.p && solfaV.p.destroy) try { solfaV.p.destroy(); } catch (e) {}
+    solfaV.p = null;
+  }
+  function solfaNote(t) {
+    var el = document.getElementById('solfa-pos');
+    if (el && t >= 1) el.innerHTML = '⏸ Up to <b>' + mmss(t) + '</b>. The app keeps this place.';
+  }
+  function solfaRead() {
+    if (!solfaV.p || !solfaV.p.getCurrentTime) return;
+    var t = 0;
+    try { t = solfaV.p.getCurrentTime() || 0; } catch (e) { return; }
+    if (Math.abs((vposRec()[solfaV.id] || 0) - t) < 1) return;
+    vposRec()[solfaV.id] = Math.floor(t);
+    solfaV.dirty = true;
+    solfaNote(t);
+  }
+  function solfaHook(body) {
+    solfaStop();
+    var f = body && body.querySelector('#solfa-yt');
+    if (!f) return;
+    solfaV.id = f.getAttribute('data-yt');
+    var go = function () {
+      if (!document.body.contains(f)) return;
+      solfaV.p = new YT.Player(f, {
+        events: {
+          onStateChange: function (e) {
+            if (e.data === 1) { // playing
+              clearInterval(solfaV.h);
+              solfaV.h = setInterval(function () { solfaRead(); solfaKeep(false); }, 2000);
+            } else if (e.data === 0) { // finished: next time from the beginning
+              clearInterval(solfaV.h);
+              delete vposRec()[solfaV.id];
+              solfaV.dirty = true;
+              solfaKeep(true);
+              var el = document.getElementById('solfa-pos');
+              if (el) el.textContent = 'Finished. Next time it starts from the beginning.';
+            } else if (e.data === 2) { // paused
+              clearInterval(solfaV.h);
+              solfaRead();
+              solfaKeep(true);
+            }
+          }
+        }
+      });
+    };
+    if (window.YT && window.YT.Player) return go();
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () { if (prev) prev(); go(); };
+    if (!document.getElementById('yt-api')) {
+      var s = document.createElement('script');
+      s.id = 'yt-api';
+      s.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(s);
+    }
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { solfaRead(); solfaKeep(true); } });
   function pictureSheet() {
     var P = C.pictures;
     var i = (S.ptr.picture ? S.ptr.picture.i : 0) % P.list.length;
@@ -24338,6 +24437,8 @@
         break;
       case 'mn-del': mnRec()[v] = ''; ui.mnEdit = null; save(); refreshSheet(); toast('Note removed'); break;
       case 'mn-cancel': ui.mnEdit = null; refreshSheet(); break;
+      case 'solfa-vid': ui.solfaVid = { from: Math.min(S.ptr.solfa ? S.ptr.solfa.i : 0, C.solfa.lessons.length), k: +v }; refreshSheet(true); break;
+      case 'solfa-restart': solfaRead(); delete vposRec()[v]; solfaV.dirty = false; save(); refreshSheet(); break;
       case 'setprofile':
         (function () {
           var go = function () {

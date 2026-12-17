@@ -276,6 +276,8 @@
         break;
       case 'mn-del': mnRec()[v] = ''; ui.mnEdit = null; save(); refreshSheet(); toast('Note removed'); break;
       case 'mn-cancel': ui.mnEdit = null; refreshSheet(); break;
+      case 'solfa-vid': ui.solfaVid = { from: Math.min(S.ptr.solfa ? S.ptr.solfa.i : 0, C.solfa.lessons.length), k: +v }; refreshSheet(true); break;
+      case 'solfa-restart': solfaRead(); delete vposRec()[v]; solfaV.dirty = false; save(); refreshSheet(); break;
       case 'setprofile':
         (function () {
           var go = function () {

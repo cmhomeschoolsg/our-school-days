@@ -213,6 +213,7 @@
     ui.bmkJump = fresh && name === 'bible';
     fillRefs(body);
     esvFill(body);
+    solfaHook(body);
     bmApply(body, fresh || ui.bmJumpNext);
     ui.bmJumpNext = false;
     if (navTo) navScroll(navTo.top);
@@ -232,6 +233,7 @@
       }, 0);
     } else ui.nav = [];
     sayStop();
+    solfaStop();
     ui.lrView = null;
     ui.ubCh = null;
     ui.ubScroll = null;
