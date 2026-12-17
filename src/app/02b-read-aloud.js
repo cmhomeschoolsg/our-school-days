@@ -5,9 +5,12 @@
   // Chinese is read with a Chinese voice, English with an English one; pinyin is never read out.
   // It is the iPad's built-in speech: free, works offline, nothing leaves the iPad. The words on the page are never changed.
   // Pages that are not hers to listen to: pages that already have their own 🔊 (maths, 识字), and Mum's pages.
+  // The Bible page is left out too (Mum's ask, 17 Dec 2026): a stray tap there started the voice and moved
+  // her away from her 📍 place; there the taps are for marking where you stopped.
   // In the reading lessons a tapped word is said on its own, and 🔊 Hear it says the word she is learning.
   var SAY_NOT = {
     btp: 1,
+    bible: 1,
     btm: 1,
     zi: 1,
     ms: 1,
