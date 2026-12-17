@@ -587,14 +587,16 @@
     keys.forEach(function (k) {
       var it = L[k],
         yid = ytId(it.u),
-        play = ui.linkPlay === id + '|' + k;
+        // On a song page a YouTube link shows its video straight away (17 Dec, Mum), with no Play button to find.
+        show = /^song_/.test(id),
+        play = show || ui.linkPlay === id + '|' + k;
       h +=
         '<div class="vlink-row"><span class="small"><b>' +
         esc(it.t || (yid ? 'YouTube video' : linkHost(it.u))) +
         '</b> <span class="muted">' +
         esc(linkHost(it.u)) +
         '</span></span><span class="btns" style="margin:0">' +
-        (yid
+        (yid && !show
           ? '<button class="btn small" data-act="linkplay" data-v="' +
             esc(id + '|' + k) +
             '">' +
@@ -613,7 +615,7 @@
         '">' +
         (ui.linkDel === id + '|' + k ? 'Tap again to remove' : 'Remove') +
         '</button></span></div>' +
-        (play
+        (play && yid
           ? '<div class="vlink-frame"><iframe src="https://www.youtube.com/embed/' +
             yid +
             '?playsinline=1&rel=0" title="' +
