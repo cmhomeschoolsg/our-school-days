@@ -1177,7 +1177,7 @@
     }
     var id = 'su-' + b.k.replace(/[^\w]/g, '_');
     return '<div class="su-in">' + lab + '<input id="' + id + '" data-suk="' + esc(b.k) + '" value="' + esc((U.sudraft || {})[b.k] || '') + '" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="Answer"><button class="btn small" data-act="su-chk" data-v="' + esc(b.k) + '">' + (b.P.mum || b.a == null ? 'Keep' : 'Check') + '</button>' +
-      (E && E.back ? ' <span class="small muted">Type it again. Mum will look at this one.</span>' : '') + (mum ? ' <span class="small muted">Book: ' + (b.a == null ? '(none)' : fr(b.a)) + '</span>' : '') + '</div>';
+      (E && E.back ? ' <span class="small muted">Type it again. Mum will look at this one.</span>' : '') + (mum ? ' <span class="small muted">' + (E && E.back && E.was ? 'She first typed “' + esc(E.was) + '”' + (E.wm === 'x' ? ' (✗)' : E.wm === 'r' ? ' (✓)' : '') + ' · ' : '') + 'Book: ' + (b.a == null ? '(none)' : fr(b.a)) + '</span>' : '') + '</div>';
   }
   function suFind(k) {
     var Sd = suData(); if (!Sd) return null; var x = k.split('|'), Pg = Sd.pages[x[0]]; if (!Pg) return null;
@@ -1188,6 +1188,8 @@
   function suPageHTML(task, mum) {
     var Sd = suData(), Pg = Sd && Sd.pages[task.p]; if (!Pg) return '';
     var E = suRec(), h = '<div class="su-page" data-noundo><p class="small muted" style="margin:0 0 4px">Strayer-Upton, Book 2, p. ' + task.p + ' · <b>' + esc(Pg.title) + '</b></p>';
+    // Mum checking on Emma's page: the book's answers stay hidden from her, so Mum opens them here with her PIN
+    if (!mum) h += '<p style="margin:0 0 6px"><button class="bt-inkb" data-act="su-mum">For Mum: show the book’s answers</button></p>';
     if (task.oral) h += '<p class="bp-wait">The guide says to do these out loud. Say each answer to Mum (or to yourself), then go on.</p>';
     if (task.note) h += '<p class="small">' + esc(task.note) + '</p>';
     var only = task.nums && task.nums.length ? task.nums : null;
@@ -1239,6 +1241,7 @@
       Em.m = mk; Em.mum = 1; Em.h = Em.h || []; Em.h.push([suNow(), Em.v, 'Mum: ' + (mk === 'r' ? '✓' : '✗')]);
       A().save(); refresh(); return true;
     }
+    if (a === 'su-mum') { mumThen(function () {}); return true; }
     if (a === 'su-rev') { U.supr = +v; U.view = 'supr'; refresh(true); return true; }
     if (a === 'su-revclose') { U.supr = null; U.view = 'lweek'; refresh(true); return true; }
     return false;
