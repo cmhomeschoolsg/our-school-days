@@ -284,8 +284,16 @@
     if (d.rdoc) h += pbtn('📖 Lesson pages', { doc: 'rl', list: d.rdoc, title: 'Rounding Lessons packet (2026 edition).' });
     (d.print || []).forEach(function (p) { h += pbtn('🖨 ' + esc(p.title), { doc: p.doc || 'print', list: p.pages, title: p.title + '. Write on it here with the pens.' }); h += '<button class="btn ghost small" data-act="bt-pin" data-v="' + esc(p.pages.join(',')) + '">' + (pinOf(d) === p.pages.join(',') ? '📌 Take it away from the lesson' : '📌 Keep it under the lesson') + '</button>'; if (p.key && p.key.length) h += pbtn('🔑 Answer key', { doc: p.kdoc || 'key', list: p.key, title: 'Answer key (for Mum): ' + p.title }); });
     if (d.links) h += pbtn('🔗 Links', { links: d.links, title: 'Links in this lesson (videos and readings).' });
+    // a lesson that says "Read <a library reading> before..." gets a button straight to that reading
+    h += libBtns(JSON.stringify(d));
     return h ? '<div class="btns bt-extras">' + h + '</div>' : '';
   }
+  function libBtns(txt) {
+    var dtx = libNorm(txt), h = '';
+    (G.library || []).forEach(function (L) { if (L[0] === 'print' || L[0] === 'key') return; var tn = libNorm(L[1]).replace(/^the /, ''); if (tn.length > 8 && dtx.indexOf(tn) >= 0) { var list = []; for (var i = 1; i <= L[2]; i++) list.push(i); h += pbtn('📖 ' + esc(L[1]), { doc: L[0], list: list, title: L[1] }); } });
+    return h;
+  }
+  function libNorm(x) { return String(x).toLowerCase().replace(/\\u0026|&amp;|&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim(); }
   // the day's printable sits under the lesson unless Mum takes it away
   function pinOf(d) { return U.pin != null ? U.pin : (d.print && d.print[0] ? d.print[0].pages.join(',') : ''); }
   function stepAt(cards, i) { for (var j = i; j >= 0; j--) if (cards[j].step) return cards[j].step; return 0; }
@@ -333,7 +341,7 @@
     BTNQ = [];
     var W = curWeek(), R = rec();
     var h = '<div class="btns"><button class="btn ghost small" data-act="bt-home">‹ All weeks</button>' + guideBtn(W.pdf) + '</div><h3 style="margin:8px 0 4px">Term ' + W.term + ', Week ' + W.week + '</h3>';
-    h += '<details class="bt-mumbox" open><summary><b>For Mum: this week</b></summary><p>' + esc(W.overview || '') + '</p>' + list('Needed before beginning:', W.big) + list('Special materials:', W.materials) + (W.prep ? '<p><b>Teacher prep:</b> ' + esc(W.prep) + '</p>' : '') + list('Mental maths ideas:', W.mental) + reviewList(W) + '</details>';
+    h += '<details class="bt-mumbox" open><summary><b>For Mum: this week</b></summary><p>' + esc(W.overview || '') + '</p>' + list('Needed before beginning:', W.big) + list('Special materials:', W.materials) + (W.prep ? '<p><b>Teacher prep:</b> ' + esc(W.prep) + '</p>' : '') + list('Mental maths ideas:', W.mental) + reviewList(W) + (function (b) { return b ? '<div class="bt-revlist">' + b + '</div>' : ''; })(libBtns(JSON.stringify([W.overview, W.big, W.materials, W.prep]))) + '</details>';
     W.days.forEach(function (d, i) {
       var k = dayKey(U.t, U.w, i), dn = R.done[k], lg = R.log[k], sc = lg ? bScore(lg) : '';
       h += '<button class="bt-day' + (dn ? ' done' : '') + '" data-act="bt-day" data-v="' + i + '"><span class="bt-tick">' + (dn ? '✓' : i + 1) + '</span><span><b>Day ' + (i + 1) + ': ' + esc(d.title) + '</b><small>' + esc(d.aim || '') + (dn ? ' · done ' + esc(dn) + (sc ? ' · ' + sc : '') : '') + '</small></span></button>' + (dn ? '<div class="bt-undone"><button class="btn ghost small" data-act="bt-undone" data-v="' + i + '">Not done yet? Untick</button></div>' : '');
