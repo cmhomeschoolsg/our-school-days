@@ -240,6 +240,10 @@
       if (window.SDBTM) window.SDBTM.act(act, v, el);
       return;
     }
+    if (act.indexOf('ld-') === 0) {
+      ldAct(act, v);
+      return;
+    }
     if (act.indexOf('gap-') === 0) {
       gapAct(act, v);
       return;

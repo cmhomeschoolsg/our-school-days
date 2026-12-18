@@ -386,6 +386,8 @@
         return nmSheet(tickId, parts[1]);
       case 'gap':
         return gapSheet(parts[1] || 'gap_emma');
+      case 'ldiv':
+        return ldSheet(parts[1], parts[2], tickId);
       case 'numq':
         return nqSheet(tickId, parts[1]);
       case 'zi':

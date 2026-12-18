@@ -10641,6 +10641,17 @@ window.CONTENT = {
 }
 ]
 },
+"L_eldiv": {
+"name": "Long division · four short lessons, one a day",
+"note": "On your own. Working in your book, answers in the app.",
+"items": [
+{ "id": "eld_1", "label": "Long division 1 · dividing by a two-digit number", "icon": "➗", "mins": 10, "open": "ldiv:emma:1", "once": true },
+{ "id": "eld_2", "label": "Long division 2 · when the guess is wrong", "icon": "➗", "mins": 10, "open": "ldiv:emma:2", "once": true },
+{ "id": "eld_3", "label": "Long division 3 · on your own", "icon": "➗", "mins": 10, "open": "ldiv:emma:3", "once": true },
+{ "id": "eld_4", "label": "Long division 4 · dividing by a three-digit number", "icon": "➗", "mins": 10, "open": "ldiv:emma:4", "once": true },
+{ "id": "eld_rev", "label": "Long division · three review sums", "icon": "➗", "mins": 10, "open": "ldiv:emma:r", "after": "eld_4", "every": 4 }
+]
+},
 "L_eextra": {
 "name": "Malay, object lesson, physical geography, maths topic · one a day",
 "items": [
@@ -11116,6 +11127,14 @@ window.CONTENT = {
 "open": "btp:emma"
 },
 {
+"id": "e_p_ldiv",
+"pick": "L_eldiv",
+"n": 1,
+"label": "Long division",
+"icon": "➗",
+"mins": 10
+},
+{
 "id": "e_p_eng",
 "pick": "L_eeng",
 "n": 1,
@@ -11228,7 +11247,8 @@ window.CONTENT = {
 "L_ezhstory",
 "L_ecreative",
 "L_eextra",
-"L_epsle"
+"L_epsle",
+"L_eldiv"
 ]
 },
 "emily": {

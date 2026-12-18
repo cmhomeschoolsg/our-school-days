@@ -46,6 +46,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | 14-shizi | 识字: characters, strokes, flash cards |
 | 15-number | Emily's number lessons; the weekly "Maths topic" (MOE topics Beauty & Truth leaves out or teaches late) |
 | 16-maths-trainer | facts, daily practice, PSLE heuristics |
+| 16b-long-division | Emma's four long-division lessons (dividing by two- and three-digit numbers) she does on her own: a worked example a step at a time, sums worked on paper with only the answer typed, one hint each, answers for Mum behind her PIN; a review of three sums every 4th week after |
 | 17-btm-book | the maths book: weeks, lessons, record and report |
 | 17b-work-exams | Their work (Mum looks over, notes, ⭐), the report with its appendix, end-of-term exams |
 | 18-events-actions | what every button does |

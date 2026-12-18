@@ -337,6 +337,7 @@
   }
   function slipFlag(id, w, isLoop) {
     if (!cur() || w !== cur().w) return 0;
+    if (isLoop && loopOnceId(id)) return 0; // one-time lessons and their reviews never show as missed
     var k = missedWeeks(id, w, isLoop);
     if (!k) return 0;
     if (isLoop && k === 1 && schoolDaysIn(w - 1) < 4) return 0;
@@ -802,6 +803,23 @@
   // Mum can set how many of a rot group come each week (S.rotN, e.g. PSLE practice: 4 or 1).
   // A weekly list can hold more than a week's worth: items with rot:'x' share Lp.rotN.x places a week,
   // and the ones suggested move along each week so every item gets its turn. Returns what still needs doing, in order.
+  // A loop item marked once (e.g. the long-division lessons) goes away once it was done in an earlier week.
+  // One marked after:'<id>' comes only once that item was done in an earlier week.
+  function doneBefore(id, w) {
+    for (var v in S.weeks) if (+v !== w && S.weeks[v] && S.weeks[v][id]) return true;
+    return false;
+  }
+  function loopGone(li, wd, w) {
+    if (wd[li.id]) return false;
+    return (li.once && doneBefore(li.id, w)) || (li.after && !doneBefore(li.after, w));
+  }
+  function loopOnceId(id) {
+    return Object.keys(C.loops).some(function (lk) {
+      return C.loops[lk].items.some(function (li) {
+        return li.id === id && (li.once || li.after);
+      });
+    });
+  }
   function loopPlan(Lp, wd, w) {
     var seen = {},
       next = [],
@@ -810,6 +828,7 @@
     Lp.items.forEach(function (li) {
       if (li.every && (w || 1) % li.every && !wd[li.id]) return; // only on every 2nd week (unless already done)
       if (li.from && !wd[li.id] && wkFirstDate(w) < li.from) return; // not started yet in that week
+      if (loopGone(li, wd, w)) return; // a one-time lesson done before, or not due yet
       var g = li.rot;
       if (!g) {
         total++;
@@ -1682,7 +1701,10 @@
         '</small></h2>' +
         (hint.length ? '<p class="small muted" style="margin:-4px 0 8px">' + esc(hint.join(' · ')) + '</p>' : '') +
         '<div class="rows">';
-      var order = Lp.items.slice();
+      var order = Lp.items.filter(function (li) {
+        return !loopGone(li, wd, w);
+      });
+      if (!order.length) return '';
       if (!readonly)
         order.sort(function (a, b) {
           var fa = !wd[a.id] && slipFlag(a.id, w, true) ? 1 : 0,
