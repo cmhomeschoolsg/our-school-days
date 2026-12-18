@@ -201,7 +201,7 @@
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
     } catch (e) {}
-    var same = lt && lt.id === id && (lt.li || '') === (liId || '') && !lt.up;
+    var same = lt && lt.id === id && (lt.li || '') === (liId || '') && !lt.up && (!lt.day || lt.day === ltDay());
     if (same && !fromBtn) return; // opening the same job again: carry on where it was
     if (same && fromBtn) {
       // ⏱ on the running job: pause or carry on
@@ -216,7 +216,8 @@
       mins: n,
       end: Date.now() + n * 60000,
       left: 0,
-      up: 0
+      up: 0,
+      day: ltDay()
     };
     ltStore();
     ltShow();
@@ -238,7 +239,28 @@
     ltStore();
     ltShow();
   }
-  // the job is ticked (on the list or inside its page): the timer goes
+  // Maths (Beauty & Truth) is time, not one lesson (18 Dec, Mum): if she finishes a lesson before the time is up,
+  // the timer keeps going so she can carry on with the next lesson. It goes when the time is up (and she taps OK) or ✕.
+  function ltKeeps() {
+    var f = lt && !lt.li && ltFind(lt.id);
+    return !!(f && /^btp:/.test(f.it.open || ''));
+  }
+  function ltDay() {
+    var d = cur();
+    return d ? d.w + '-' + d.n : '';
+  }
+  // the job is ticked (on the list or inside its page): the timer goes, unless it is maths with time still left
+  function ltGone() {
+    if (!ltIsDone()) return false;
+    if (lt.kept) return false;
+    if (ltKeeps() && !lt.up) {
+      lt.kept = 1;
+      ltStore();
+      ltShow();
+      return false;
+    }
+    return true;
+  }
   function ltIsDone() {
     if (!lt) return false;
     var d = cur();
@@ -248,7 +270,7 @@
   }
   function ltTick() {
     if (!lt) return;
-    if (ltIsDone()) {
+    if (ltGone()) {
       ltStop();
       return;
     }
@@ -298,7 +320,9 @@
     ltBox.classList.toggle('paused', !lt.up && !lt.end);
     if (lt.up) {
       ltBox.innerHTML =
-        '<span class="lt-msg">⏰ <b>Time’s up.</b> Finish your sentence, then tick it.</span>' +
+        '<span class="lt-msg">⏰ <b>Time’s up.</b> ' +
+        (lt.kept ? 'Finish the one you are on, then stop. Well done.' : 'Finish your sentence, then tick it.') +
+        '</span>' +
         '<button class="lt-b" data-lt-act="stop" aria-label="Close">OK</button>';
       return;
     }
@@ -311,6 +335,7 @@
       (lt.end ? 'left' : 'paused') +
       ' · ' +
       esc(lt.lab) +
+      (lt.kept ? ' · carry on with the next lesson' : '') +
       '</span></span>' +
       '<button class="lt-b" data-lt-act="pause" aria-label="' +
       (lt.end ? 'Pause' : 'Carry on') +
@@ -352,7 +377,7 @@
   // after each redraw of the list: mark the running ⏱, and put away a timer whose job was ticked
   function ltAfterRender() {
     if (!lt) return;
-    if (ltIsDone()) ltStop();
+    if (ltGone()) ltStop();
     else ltShow();
   }
 
