@@ -10646,7 +10646,7 @@ window.CONTENT = {
 "note": "On your own. Working in your book, answers in the app.",
 "items": [
 { "id": "eld_1", "label": "Long division 1 · dividing by a two-digit number", "icon": "➗", "mins": 10, "open": "ldiv:emma:1", "once": true },
-{ "id": "eld_2", "label": "Long division 2 · when the guess is wrong", "icon": "➗", "mins": 10, "open": "ldiv:emma:2", "once": true },
+{ "id": "eld_2", "label": "Long division 2 · noughts, and checking each step", "icon": "➗", "mins": 10, "open": "ldiv:emma:2", "once": true },
 { "id": "eld_3", "label": "Long division 3 · on your own", "icon": "➗", "mins": 10, "open": "ldiv:emma:3", "once": true },
 { "id": "eld_4", "label": "Long division 4 · dividing by a three-digit number", "icon": "➗", "mins": 10, "open": "ldiv:emma:4", "once": true },
 { "id": "eld_rev", "label": "Long division · three review sums", "icon": "➗", "mins": 10, "open": "ldiv:emma:r", "after": "eld_4", "every": 4 }
