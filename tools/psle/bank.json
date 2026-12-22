@@ -3293,6 +3293,525 @@
 ]
 },
 {
+"id": "sci-henry-park-2025-p6",
+"subj": "sci",
+"sc": "henry-park",
+"y": 2025,
+"x": "prelim",
+"lvl": "p6",
+"secs": [
+{
+"id": "a",
+"label": "Booklet A: multiple choice"
+},
+{
+"id": "b",
+"label": "Booklet B: open-ended"
+}
+],
+"items": [
+{
+"id": "sci-henry-park-2025-p6-a-1",
+"sec": "a",
+"n": 1,
+"t": "living",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_1",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-2",
+"sec": "a",
+"n": 2,
+"t": "living",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_2",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-3",
+"sec": "a",
+"n": 3,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_3",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-4",
+"sec": "a",
+"n": 4,
+"t": "lifecycle",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_4",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-5",
+"sec": "a",
+"n": 5,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_5",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-6",
+"sec": "a",
+"n": 6,
+"t": "plantrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_6",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-7",
+"sec": "a",
+"n": 7,
+"t": "photo",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_7",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-8",
+"sec": "a",
+"n": 8,
+"t": "cells",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_8",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-9",
+"sec": "a",
+"n": 9,
+"t": "digest",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_9",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-10",
+"sec": "a",
+"n": 10,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_10",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-11",
+"sec": "a",
+"n": 11,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_11",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-12",
+"sec": "a",
+"n": 12,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_12",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-13",
+"sec": "a",
+"n": 13,
+"t": "photo",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_13",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-14",
+"sec": "a",
+"n": 14,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_14",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-15",
+"sec": "a",
+"n": 15,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_15",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-16",
+"sec": "a",
+"n": 16,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_16",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-17",
+"sec": "a",
+"n": 17,
+"t": "materials",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_17",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-18",
+"sec": "a",
+"n": 18,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_18",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-19",
+"sec": "a",
+"n": 19,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_19",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-20",
+"sec": "a",
+"n": 20,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_20",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-21",
+"sec": "a",
+"n": 21,
+"t": "heat",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_21",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-22",
+"sec": "a",
+"n": 22,
+"t": "light",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_22",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-23",
+"sec": "a",
+"n": 23,
+"t": "energy",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_23",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-24",
+"sec": "a",
+"n": 24,
+"t": "energy",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_24",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-25",
+"sec": "a",
+"n": 25,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_25",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-26",
+"sec": "a",
+"n": 26,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_26",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-27",
+"sec": "a",
+"n": 27,
+"t": "magnets",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_27",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-a-28",
+"sec": "a",
+"n": 28,
+"t": "forces",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_henry-park_2025_p6_prelim_a_28",
+"g": "mcq"
+},
+{
+"id": "sci-henry-park-2025-p6-b-29",
+"sec": "b",
+"n": 29,
+"t": "plantrep",
+"k": "open",
+"m": 5,
+"np": 5,
+"img": "science_henry-park_2025_p6_prelim_b_29",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d)",
+"(e)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-30",
+"sec": "b",
+"n": 30,
+"t": "breath",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_henry-park_2025_p6_prelim_b_30",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-31",
+"sec": "b",
+"n": 31,
+"t": "breath",
+"k": "open",
+"m": 3,
+"np": 3,
+"img": "science_henry-park_2025_p6_prelim_b_31",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-32",
+"sec": "b",
+"n": 32,
+"t": "photo",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_henry-park_2025_p6_prelim_b_32",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-33",
+"sec": "b",
+"n": 33,
+"t": "environ",
+"k": "open",
+"m": 2,
+"np": 2,
+"img": "science_henry-park_2025_p6_prelim_b_33",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-34",
+"sec": "b",
+"n": 34,
+"t": "environ",
+"k": "open",
+"m": 4,
+"np": 2,
+"img": "science_henry-park_2025_p6_prelim_b_34",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-35",
+"sec": "b",
+"n": 35,
+"t": "water",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_henry-park_2025_p6_prelim_b_35",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-36",
+"sec": "b",
+"n": 36,
+"t": "heat",
+"k": "open",
+"m": 4,
+"np": 4,
+"img": "science_henry-park_2025_p6_prelim_b_36",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-37",
+"sec": "b",
+"n": 37,
+"t": "forces",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_henry-park_2025_p6_prelim_b_37",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-38",
+"sec": "b",
+"n": 38,
+"t": "energy",
+"k": "open",
+"m": 4,
+"np": 4,
+"img": "science_henry-park_2025_p6_prelim_b_38",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-39",
+"sec": "b",
+"n": 39,
+"t": "circuit",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_henry-park_2025_p6_prelim_b_39",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-henry-park-2025-p6-b-40",
+"sec": "b",
+"n": 40,
+"t": "magnets",
+"k": "open",
+"m": 5,
+"np": 3,
+"img": "science_henry-park_2025_p6_prelim_b_40",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+}
+]
+},
+{
 "id": "sci-nanyang-2025-p5",
 "subj": "sci",
 "sc": "nanyang",
@@ -4318,6 +4837,525 @@
 "(a) (i)-(iv)",
 "(b)",
 "(c) drawing"
+]
+}
+]
+},
+{
+"id": "sci-rosyth-2025-p6",
+"subj": "sci",
+"sc": "rosyth",
+"y": 2025,
+"x": "prelim",
+"lvl": "p6",
+"secs": [
+{
+"id": "a",
+"label": "Booklet A: multiple choice"
+},
+{
+"id": "b",
+"label": "Booklet B: open-ended"
+}
+],
+"items": [
+{
+"id": "sci-rosyth-2025-p6-a-1",
+"sec": "a",
+"n": 1,
+"t": "living",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_1",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-2",
+"sec": "a",
+"n": 2,
+"t": "cells",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_2",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-3",
+"sec": "a",
+"n": 3,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_3",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-4",
+"sec": "a",
+"n": 4,
+"t": "digest",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_4",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-5",
+"sec": "a",
+"n": 5,
+"t": "plantparts",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_5",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-6",
+"sec": "a",
+"n": 6,
+"t": "breath",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_6",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-7",
+"sec": "a",
+"n": 7,
+"t": "lifecycle",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_7",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-8",
+"sec": "a",
+"n": 8,
+"t": "plantrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_8",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-9",
+"sec": "a",
+"n": 9,
+"t": "humanrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_9",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-10",
+"sec": "a",
+"n": 10,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_10",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-11",
+"sec": "a",
+"n": 11,
+"t": "plantrep",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_11",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-12",
+"sec": "a",
+"n": 12,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_12",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-13",
+"sec": "a",
+"n": 13,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_13",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-14",
+"sec": "a",
+"n": 14,
+"t": "environ",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_14",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-15",
+"sec": "a",
+"n": 15,
+"t": "circuit",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_15",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-16",
+"sec": "a",
+"n": 16,
+"t": "heat",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_16",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-17",
+"sec": "a",
+"n": 17,
+"t": "water",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_17",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-18",
+"sec": "a",
+"n": 18,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_18",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-19",
+"sec": "a",
+"n": 19,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_19",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-20",
+"sec": "a",
+"n": 20,
+"t": "matter",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_20",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-21",
+"sec": "a",
+"n": 21,
+"t": "heat",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_21",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-22",
+"sec": "a",
+"n": 22,
+"t": "light",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_22",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-23",
+"sec": "a",
+"n": 23,
+"t": "light",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_23",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-24",
+"sec": "a",
+"n": 24,
+"t": "magnets",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_24",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-25",
+"sec": "a",
+"n": 25,
+"t": "magnets",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_25",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-26",
+"sec": "a",
+"n": 26,
+"t": "forces",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_26",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-27",
+"sec": "a",
+"n": 27,
+"t": "forces",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_27",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-a-28",
+"sec": "a",
+"n": 28,
+"t": "energy",
+"k": "mcq",
+"m": 2,
+"np": 1,
+"img": "science_rosyth_2025_p6_prelim_a_28",
+"g": "mcq"
+},
+{
+"id": "sci-rosyth-2025-p6-b-29",
+"sec": "b",
+"n": 29,
+"t": "environ",
+"k": "open",
+"m": 2,
+"np": 2,
+"img": "science_rosyth_2025_p6_prelim_b_29",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-30",
+"sec": "b",
+"n": 30,
+"t": "environ",
+"k": "open",
+"m": 3,
+"np": 3,
+"img": "science_rosyth_2025_p6_prelim_b_30",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-31",
+"sec": "b",
+"n": 31,
+"t": "environ",
+"k": "open",
+"m": 3,
+"np": 3,
+"img": "science_rosyth_2025_p6_prelim_b_31",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-32",
+"sec": "b",
+"n": 32,
+"t": "breath",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p6_prelim_b_32",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-33",
+"sec": "b",
+"n": 33,
+"t": "plantrep",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p6_prelim_b_33",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-34",
+"sec": "b",
+"n": 34,
+"t": "photo",
+"k": "open",
+"m": 5,
+"np": 4,
+"img": "science_rosyth_2025_p6_prelim_b_34",
+"g": "oeq",
+"pl": [
+"(a)(i)",
+"(a)(ii)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-35",
+"sec": "b",
+"n": 35,
+"t": "materials",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_rosyth_2025_p6_prelim_b_35",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-36",
+"sec": "b",
+"n": 36,
+"t": "water",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_rosyth_2025_p6_prelim_b_36",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-37",
+"sec": "b",
+"n": 37,
+"t": "magnets",
+"k": "open",
+"m": 3,
+"np": 2,
+"img": "science_rosyth_2025_p6_prelim_b_37",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-38",
+"sec": "b",
+"n": 38,
+"t": "circuit",
+"k": "open",
+"m": 4,
+"np": 3,
+"img": "science_rosyth_2025_p6_prelim_b_38",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-39",
+"sec": "b",
+"n": 39,
+"t": "energy",
+"k": "open",
+"m": 5,
+"np": 4,
+"img": "science_rosyth_2025_p6_prelim_b_39",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d)"
+]
+},
+{
+"id": "sci-rosyth-2025-p6-b-40",
+"sec": "b",
+"n": 40,
+"t": "forces",
+"k": "open",
+"m": 5,
+"np": 4,
+"img": "science_rosyth_2025_p6_prelim_b_40",
+"g": "oeq",
+"pl": [
+"(a)",
+"(b)",
+"(c)",
+"(d)"
 ]
 }
 ]
