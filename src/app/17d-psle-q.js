@@ -929,7 +929,7 @@
       '</div></div>';
     if (by === 'paper')
       P.forEach(function (p) {
-        body += '<div class="card"><h3 style="margin:0 0 4px">' + esc((PS.names[p.sc] || p.sc) + ' · ' + p.lvl.toUpperCase() + ' end-of-year ' + p.y) + '</h3>';
+        body += '<div class="card"><h3 style="margin:0 0 4px">' + esc((PS.names[p.sc] || p.sc) + ' · ' + p.lvl.toUpperCase() + (p.x === 'prelim' ? ' prelim ' : ' end-of-year ') + p.y) + '</h3>';
         p.secs.forEach(function (sec) {
           var its = p.items.filter(function (it) {
             return it.sec === sec.id;
