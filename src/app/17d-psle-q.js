@@ -4,9 +4,12 @@
   // is only each question's topic, kind and marks, so the tracking works without the code.
   // Kinds: mcq (tap 1-4), short (type each part), tfn (True / False / Not possible to tell for each statement),
   // long (type the final answers; working on paper, a photo; Mum gives the marks), draw and open (on paper or typed; Mum marks).
-  // First try wrong: "Look again". Second try wrong: one hint step for that kind of question. Third try wrong: kept for Mum.
+  // Help: each question has its own help steps (locked with the answers, hs[id]), opened one at a time by her, part by part for
+  // questions with several parts, so she stops as soon as she can do it. They lead her on with questions and never give the answer.
+  // First try wrong: "Look again". Second try wrong: her next help step opens (or one tip for that kind of question if the
+  // question has no steps). Third try wrong: kept for Mum.
   // The answer is never shown to her. Marks count the first try only.
-  // S.psle.q[id] = { a: [typed], tr: tries, ok: true|false, fm: first-try marks, d, ts, ph: {t}, mm: Mum's marks, mn: Mum's note, hi: hint seen }
+  // S.psle.q[id] = { a: [typed], tr: tries, ok: true|false, fm: first-try marks, d, ts, ph: {t}, mm: Mum's marks, mn: Mum's note, hi: hint seen, hp: {part: help steps opened} }
   // S.psle.go[sk] = { list: [ids], i: index, d: date started, set: 'paper'|'focus' }   S.psle.focus[sk] = { by: 't'|'k', v: id }
   var PSB = (window.PSLE && window.PSLE.bank) || { papers: [] };
   var PSG = (window.PSLE && window.PSLE.guides) || { src: {} };
@@ -195,6 +198,48 @@
       });
     }
     return h;
+  }
+  function psqHelp(pid, id) {
+    var P = PSQ.papers[pid],
+      h = P && P.hs ? P.hs[id] : null;
+    if (!h || !h.length) return null;
+    return typeof h[0] === 'string' ? [['', h]] : h;
+  }
+  function psqHelpN(rec) {
+    var n = 0;
+    if (rec && rec.hp)
+      Object.keys(rec.hp).forEach(function (k) {
+        n += rec.hp[k] || 0;
+      });
+    return n;
+  }
+  function psqHelpHTML(pid, id, rec) {
+    var H = psqHelp(pid, id);
+    if (!H) return '';
+    var sel = ui.psqPart && ui.psqPart.id === id ? ui.psqPart.pi : H.length === 1 ? 0 : -1;
+    var out = '<div class="card" style="background:#fffbea;border-color:#f0d98c"><div style="font-weight:800">💡 Help, one step at a time</div>';
+    if (H.length > 1) {
+      out += '<p class="small muted" style="margin:4px 0 6px">Which part do you want help with? Open one step, try again, and open the next only if you need it.</p><div class="btns">';
+      H.forEach(function (p, i) {
+        var n = rec && rec.hp ? rec.hp[i] || 0 : 0;
+        out += '<button class="btn small' + (i === sel ? '' : ' ghost') + '" data-act="psq-hpart" data-v="' + i + '">' + esc(p[0]) + (n ? ' · ' + n + '/' + p[1].length : '') + '</button>';
+      });
+      out += '</div>';
+    } else out += '<p class="small muted" style="margin:4px 0 6px">Open one step, try again, and open the next only if you need it.</p>';
+    if (sel >= 0 && H[sel]) {
+      var steps = H[sel][1],
+        n = rec && rec.hp ? Math.min(rec.hp[sel] || 0, steps.length) : 0;
+      if (n) {
+        out += '<ol style="margin:6px 0 0;padding-left:22px">';
+        for (var i = 0; i < n; i++) out += '<li style="margin:4px 0">' + esc(steps[i]) + '</li>';
+        out += '</ol>';
+      }
+      out +=
+        n < steps.length
+          ? '<div class="btns" style="margin-top:6px"><button class="btn ghost small" data-act="psq-help" data-v="' + sel + '">' + (n ? '💡 Next step (' + (n + 1) + ' of ' + steps.length + ')' : '💡 Show the first step' + (H.length > 1 ? ' for ' + esc(H[sel][0]) : '')) + '</button></div>'
+          : '<p class="small muted" style="margin:6px 0 0">That is all the help for this' + (H.length > 1 ? ' part' : ' question') + '. Have a go, or ask Mum.</p>';
+    }
+    return out + '</div>';
   }
   function psqInputs(it, key, rec, locked) {
     var dis = locked ? ' disabled' : '';
@@ -406,19 +451,18 @@
     else if (rec && rec.ok === true) body += '<p style="margin:10px 0 0;font-weight:700;color:#1a7f37">✓ Right.</p>';
     else if (rec && done) body += '<p style="margin:10px 0 0" class="small">Kept for Mum to look at with you.</p>';
     if (psqExOk(rec)) body += psqExHTML(F.p.id, id);
+    var helpHTML = done ? '' : psqHelpHTML(F.p.id, id, rec);
     var canAuto = key ? psqAuto(it, key) : it.k === 'mcq' || it.k === 'mcqn' || it.k === 'short' || it.k === 'tfn' || it.k === 'syn';
     body += '<div class="btns" style="margin-top:10px">';
     if (!done) body += canAuto ? '<button class="btn" data-act="psq-check">Check</button>' : '<button class="btn" data-act="psq-send">Done: Mum will mark it</button>';
     body +=
       (done || (rec && rec.tr >= 1) ? '<button class="btn' + (done ? '' : ' ghost') + '" data-act="psq-next">' + (g.i + 1 < g.list.length ? 'Next question' : 'Finish') + '</button>' : '') +
-      '<button class="btn ghost small" data-act="sheet" data-v="psg:' +
-      sk +
-      ':' +
-      esc(it.g || it.k) +
-      '">📘 How to answer this kind</button></div></div>';
+      (helpHTML || done ? '' : '<button class="btn ghost small" data-act="sheet" data-v="psg:' + sk + ':' + esc(it.g || it.k) + '">📘 How to answer this kind</button>') +
+      '</div></div>' +
+      helpHTML;
     if (g.i === 0 && !rec)
       body +=
-        '<details class="card"><summary style="cursor:pointer;font-weight:800">How this works</summary><p class="small" style="margin:8px 0 0">Answer each question here. If it is wrong, look again and try once more; after that you get one hint, and one more try. You will not be shown the answer: Mum goes over the hard ones with you. Long questions: do the working on paper, type the final answers, and take a photo of your working. If a question is on something you have not learnt yet, say so to Mum and go on.</p></details>';
+        '<details class="card"><summary style="cursor:pointer;font-weight:800">How this works</summary><p class="small" style="margin:8px 0 0">Answer each question here. Stuck? Tap 💡 Help: it opens one step at a time, so open only as many as you need. If your answer is wrong, look again and try once more; after that the next help step opens, and you get one more try. You will not be shown the answer: Mum goes over the hard ones with you. Long questions: do the working on paper, type the final answers, and take a photo of your working. If a question is on something you have not learnt yet, say so to Mum and go on.</p></details>';
     body += '<div class="btns" style="margin-top:6px"><button class="btn ghost small" data-act="sheet" data-v="psqlist:' + sk + '">📋 Contents: every question</button><button class="btn ghost small" data-act="sheet" data-v="psg:' + sk + '">📘 All the ' + esc(S1.name) + ' guides</button></div>';
     return { title: title, who: 'emma', body: body };
   }
@@ -518,6 +562,21 @@
     var it = C.it,
       id = it.id,
       rec = st.q[id] || (st.q[id] = { a: [], tr: 0, d: today(), ts: Date.now() });
+    if (act === 'psq-hpart') {
+      ui.psqPart = { id: id, pi: +v };
+      refreshSheet();
+      return;
+    }
+    if (act === 'psq-help') {
+      var HH = psqHelp(C.p.id, id);
+      if (!HH || !HH[+v]) return;
+      if (!rec.hp) rec.hp = {};
+      rec.hp[+v] = Math.min((rec.hp[+v] || 0) + 1, HH[+v][1].length);
+      ui.psqPart = { id: id, pi: +v };
+      save();
+      refreshSheet();
+      return;
+    }
     if (act === 'psq-pick') {
       rec.a = [v];
       ui.psqFb = null;
@@ -578,7 +637,27 @@
         ui.psqFb = { id: id, good: false, msg: res.length > 1 ? 'Look again: ' + (res.length - nOk) + ' of these ' + (res.length - nOk === 1 ? 'is' : 'are') + ' not right yet.' : 'Look again.' };
       } else if (rec.tr === 2) {
         rec.hi = 1;
-        ui.psqFb = { id: id, good: false, msg: 'Not yet. Here is one step that helps:', hint: psqHint(it, sk) };
+        var H2 = psqHelp(C.p.id, id);
+        if (H2) {
+          // open her next help step: the part she was on, else the first part that still has a step
+          var pi = ui.psqPart && ui.psqPart.id === id ? ui.psqPart.pi : -1;
+          if (!rec.hp) rec.hp = {};
+          if (H2.length === res.length) {
+            // help parts match the answer parts: go to the first part that is still wrong and has a step left
+            for (var wi = 0; wi < res.length; wi++)
+              if (res[wi] === false && (rec.hp[wi] || 0) < H2[wi][1].length) {
+                pi = wi;
+                break;
+              }
+          }
+          if (pi < 0 || (rec.hp[pi] || 0) >= H2[pi][1].length)
+            for (pi = 0; pi < H2.length && (rec.hp[pi] || 0) >= H2[pi][1].length; pi++);
+          if (pi < H2.length) {
+            rec.hp[pi] = (rec.hp[pi] || 0) + 1;
+            ui.psqPart = { id: id, pi: pi };
+            ui.psqFb = { id: id, good: false, msg: 'Not yet. A help step has opened below' + (H2.length > 1 ? ' (' + H2[pi][0] + ')' : '') + ': read it, then try once more.' };
+          } else ui.psqFb = { id: id, good: false, msg: 'Not yet. Read your help steps below again, then try once more.' };
+        } else ui.psqFb = { id: id, good: false, msg: 'Not yet. Here is one step that helps:', hint: psqHint(it, sk) };
       } else {
         rec.ok = false;
         ui.psqFb = { id: id, good: false, msg: 'Kept for Mum to look at with you. Go on to the next one.' };
@@ -777,6 +856,12 @@
   }
   // ----- contents: every question of every paper, by paper or by topic, with how it went -----
   function psqStatus(it, r) {
+    var s = psqStatus0(it, r),
+      n = psqHelpN(r);
+    if (n) s[1] += ' · ' + n + ' help step' + (n === 1 ? '' : 's');
+    return s;
+  }
+  function psqStatus0(it, r) {
     if (!r || (!r.tr && !r.sent && r.mm === undefined)) return ['○', 'not tried', '#888'];
     if (r.mm !== undefined) return ['✎', 'Mum marked: ' + r.mm + '/' + it.m, r.mm === it.m ? '#1a7f37' : '#a15c00'];
     if (r.ok === true && r.tr === 1) return ['✓', 'right first time', '#1a7f37'];
