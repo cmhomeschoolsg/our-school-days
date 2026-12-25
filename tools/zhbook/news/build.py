@@ -14,7 +14,8 @@ HZ = re.compile(r'[㐀-鿿]')
 # Words whose reading pypinyin gets wrong here: (word, [pinyin per char])
 FIX = [('还一个','huán yí gè'), ('还瓶子','huán píng zi'), ('还得','hái děi'), ('停放处','tíng fàng chù'), ('只差','zhǐ chà'),
        ('冰棒棍','bīng bàng gùn'), ('空瓶子','kōng píng zi'), ('空罐子','kōng guàn zi'), ('得通过','děi tōng guò'),
-       ('负责任地','fù zé rèn de'), ('看得出','kàn de chū'), ('合作得好','hé zuò de hǎo'), ('想得快','xiǎng de kuài'), ('最长','zuì cháng'), ('天长了','tiān cháng le'), ('长和最','cháng hé zuì'), ('一千','yì qiān'), ('一天晚上','yì tiān wǎn shang'), ('东西','dōng xi')]
+       ('负责任地','fù zé rèn de'), ('看得出','kàn de chū'), ('合作得好','hé zuò de hǎo'), ('想得快','xiǎng de kuài'), ('最长','zuì cháng'), ('天长了','tiān cháng le'), ('长和最','cháng hé zuì'), ('一千','yì qiān'), ('一天晚上','yì tiān wǎn shang'), ('东西','dōng xi'),
+       ('着了火','zháo le huǒ'), ('医生发现','yī shēng fā xiàn'), ('一万','yí wàn'), ('一只','yì zhī'), ('一个6岁','yí gè')]
 POLY = set('还得只处差重长行发种着了地为更调分空数便量少都要好教')
 
 def load(path):
