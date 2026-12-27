@@ -1,5 +1,5 @@
   // ---------- PINs (kept in the synced state) and the hook the sync module uses ----------
-  var PIN_WHO = { emma: 'Emma', emily: 'Emily', mum: 'Mum' };
+  var PIN_WHO = { emma: NM.emma, emily: NM.emily, mum: 'Mum' };
   function pinFor(profile) {
     return { emma: 'emma', emily: 'emily', together: 'mum', all: 'mum' }[profile] || 'mum';
   }
@@ -235,7 +235,7 @@
       })
       .join('');
     return (
-      '<div class="card"><h3>PINs</h3><p class="small muted" style="margin:0 0 8px">Emma and Emily type their PIN to open their own list. Mum’s PIN guards this Grown-ups page and the Together and Everything lists. PINs are shared by all your synced devices.</p><ul class="list">' +
+      '<div class="card"><h3>PINs</h3><p class="small muted" style="margin:0 0 8px">' + NM.emma + ' and ' + NM.emily + ' type their PIN to open their own list. Mum’s PIN guards this Grown-ups page and the Together and Everything lists. PINs are shared by all your synced devices.</p><ul class="list">' +
       rows +
       '</ul></div>'
     );

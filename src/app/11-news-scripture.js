@@ -59,7 +59,7 @@
       '</div></div>';
     body +=
       '<div class="card"><div class="kicker">' +
-      (self ? '先自己读一遍' : '读给Emily听，她也可以指着拼音读') +
+      (self ? '先自己读一遍' : '读给' + NM.emily + '听，她也可以指着拼音读') +
       '</div>' +
       '<div class="btns" style="margin:4px 0 8px">' +
       pyBtn('story') +
@@ -204,7 +204,7 @@
       '"' +
       (i < W.length - 1 ? '' : ' disabled') +
       '>下一篇 ›</button></div>';
-    return { title: '时事 · ' + (self ? 'Emma' : 'Emily'), who: who, body: body };
+    return { title: '时事 · ' + NM[self ? 'emma' : 'emily'], who: who, body: body };
   }
   function bookSheet(key) {
     if (key === 'fables') key = 'aesop';

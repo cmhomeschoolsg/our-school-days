@@ -1,4 +1,4 @@
-# 神话故事 (Emily) · specs (see make3.py). From 山海经, 淮南子 and 韩非子 on Wikisource.
+# 神话故事 (the younger girl) · specs (see make3.py). From 山海经, 淮南子 and 韩非子 on Wikisource.
 OV2 = {
 '有巢氏和燧人氏': [('木为巢','mù wéi cháo'), ('不胜', 'bú shèng'), ('有圣人作', 'yǒu shèng rén zuò'), ('搆', 'gòu'), ('王天下', 'wàng tiān xià'), ('有巢氏', 'yǒu cháo shì'), ('果蓏', 'guǒ luǒ'), ('蜯蛤', 'bàng gé'), ('腥臊', 'xīng sāo'), ('恶臭', 'è chòu'), ('钻燧', 'zuān suì'), ('燧人氏', 'suì rén shì'), ('民说之', 'mín yuè zhī'), ('号曰', 'hào yuē'), ('号之', 'hào zhī')],
 '神农尝百草': [('民茹草', 'mín rú cǎo'), ('蠃', 'luǒ'), ('蠬', 'lóng'), ('相土地', 'xiàng tǔ dì'), ('墝', 'qiāo'), ('辟就', 'bì jiù'), ('令民', 'lìng mín'), ('五谷', 'wǔ gǔ'), ('播种', 'bō zhǒng')],

@@ -1,4 +1,4 @@
-# 听力 practice for Emma: short pieces written by Claude in the shapes the PSLE listening paper uses
+# 听力 practice for the older girl: short pieces written by Claude in the shapes the PSLE listening paper uses
 # (announcements, conversations, messages, broadcasts), each read aloud by the iPad's Chinese voice, with 3-option questions.
 import json, os, re
 L = []
@@ -57,7 +57,7 @@ SRC = {
 _lk = os.path.join(os.path.dirname(__file__), 'locked.json')
 QS = json.load(open(_lk, encoding='utf-8')) if os.path.exists(_lk) else {}
 out = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'listen.js')
-open(out, 'w', encoding='utf-8').write('// 听力 practice for Emma. Built by tools/listen/listen.py.\nwindow.LISTEN = ' + json.dumps({'items': L, 'real': [list(r) for r in REAL], 'src': SRC, 'qs': QS}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+open(out, 'w', encoding='utf-8').write('// 听力 practice for the older girl. Built by tools/listen/listen.py.\nwindow.LISTEN = ' + json.dumps({'items': L, 'real': [list(r) for r in REAL], 'src': SRC, 'qs': QS}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 s = open(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'zi.js'), encoding='utf-8').read()
 Z = json.loads(s[s.index('window.ZI = ') + 12:].strip().rstrip(';'))['lists']; v1 = set(''.join(l[2] + l[3] for l in Z['v1']['lessons']))
 for it in L: print(it['t'], len(re.findall(r'[㐀-鿿]', it['x'])), ''.join(sorted(set(c for c in it['x'] + json.dumps(it['q'], ensure_ascii=False) if re.match(r'[㐀-鿿]', c) and c not in v1))))

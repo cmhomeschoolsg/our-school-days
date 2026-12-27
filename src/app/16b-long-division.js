@@ -1,4 +1,4 @@
-  // ---------- Long division: four short lessons Emma does on her own (Dec 2026) ----------
+  // ---------- Long division: four short lessons the older girl does on her own (Dec 2026) ----------
   // Dividing by a two- and three-digit number. She missed Beauty & Truth's own long-division lessons (AR Y3 T3 W4-W5,
   // AR Y4 T3 W1-W2) when she came from another maths course. The words are ours; the method is B&T's (checked against
   // her guides 18 Dec 2026): estimate the answer first, write the table of the divisor (1x to 9x) at the side, then

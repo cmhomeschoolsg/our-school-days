@@ -384,7 +384,7 @@
   // Grown-ups › Lesson timer: each girl's minutes, and the chime
   function ltCardHTML() {
     return (
-      '<div class="card"><h3>Lesson timer</h3><p class="small muted" style="margin:0 0 8px">When a girl opens a job on her Today list, a small countdown shows how long is left, with a soft chime at the end. Change the minutes for each job here.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="ltmins:emma">Emma’s minutes</button><button class="btn ghost small" data-act="sheet" data-v="ltmins:emily">Emily’s minutes</button></div></div>'
+      '<div class="card"><h3>Lesson timer</h3><p class="small muted" style="margin:0 0 8px">When a girl opens a job on her Today list, a small countdown shows how long is left, with a soft chime at the end. Change the minutes for each job here.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="ltmins:emma">' + NM.emma + '’s minutes</button><button class="btn ghost small" data-act="sheet" data-v="ltmins:emily">' + NM.emily + '’s minutes</button></div></div>'
     );
   }
   // Grown-ups › Lesson timer: today's and this week's work added up

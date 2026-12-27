@@ -614,7 +614,7 @@
     });
     body += '<div class="btns">' + tickButton(tickId, 'Recitation done', 'Recitation done for today') + '</div>';
     return {
-      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + (who === 'emma' ? 'Emma' : 'Emily'),
+      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + NM[who === 'emma' ? 'emma' : 'emily'],
       who: who,
       body: body
     };
@@ -672,7 +672,7 @@
         '</button></div>';
     }
     return {
-      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + (who === 'emma' ? 'Emma' : 'Emily'),
+      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + NM[who === 'emma' ? 'emma' : 'emily'],
       who: who,
       body: body
     };
@@ -1237,7 +1237,7 @@
           who: view.who,
           body:
             '<div class="card pic"><div class="kicker">' +
-            (view.who === 'emma' ? 'Emma' : 'Emily') +
+            NM[view.who === 'emma' ? 'emma' : 'emily'] +
             ' · day ' +
             vx.n +
             '</div><h3>' +
@@ -1259,7 +1259,7 @@
         '<div class="card" style="--who:var(--' +
         add.who +
         ')"><div class="kicker">New drawing · ' +
-        (add.who === 'emma' ? 'Emma' : 'Emily') +
+        NM[add.who === 'emma' ? 'emma' : 'emily'] +
         '</div>' +
         '<label class="small" for="draw-goal">What kind of drawing?</label><select id="draw-goal" style="margin:4px 0 10px">' +
         AG.goals
@@ -1291,7 +1291,7 @@
             '<div class="card" style="--who:var(--' +
             who +
             ')"><div class="nav"><div class="kicker">' +
-            (who === 'emma' ? 'Emma' : 'Emily') +
+            NM[who === 'emma' ? 'emma' : 'emily'] +
             ' · ' +
             esc(G.form) +
             '</div><button class="btn small" data-act="drawadd" data-who="' +

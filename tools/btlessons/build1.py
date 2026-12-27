@@ -66,7 +66,7 @@ for T in D['terms']:
             if j is not None: L['day'] = out[j]['day']; out[j] = L
             else: out.append(L)
         W['lessons'] = out
-# Emily's ticks from the earlier Year 1 screen: its day keys (t1w1d1…) to this guide's codes, matched by title within the week
+# The younger girl's ticks from the earlier Year 1 screen: its day keys (t1w1d1…) to this guide's codes, matched by title within the week
 D['old'] = {}
 neww = {(T['term'], W['week']): W for T in D['terms'] for W in T['weeks']}
 for t, T0 in enumerate(OLD['terms']):

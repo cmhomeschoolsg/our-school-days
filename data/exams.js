@@ -1,5 +1,5 @@
 // End-of-term exams, in Charlotte Mason's way: a few questions on each book read this term, answered by telling
-// (Emily: aloud, Mum writes it down or records it) or in writing (Emma). Every question below is copied word for word
+// (the younger girl: aloud, Mum writes it down or records it) or in writing (the older girl). Every question below is copied word for word
 // from a real PNEU examination paper (Parents' Union School, 1905–1923), as transcribed by AmblesideOnline.
 // Only spelling slips in the transcription are mended (e.g. "Bebistan" → "Behistun"). A question is used only for the
 // chapter or Bible lesson it was set on. For a chapter no PNEU paper asked about, the app uses one of CM's own question
@@ -37,7 +37,7 @@ window.EXAMS = {
   },
   tales: { q: 'Tell a short fairy story, or, one of Aesop’s Fables.', src: '92I' },
   // Questions set on the same chapter (book key → chapter index from 0) or Bible lesson (track → lesson index from 0).
-  // f: 1 = Form I (Emily, and Emma too), 2 = Form II (Emma only).
+  // f: 1 = Form I (the younger girl, and the older girl too), 2 = Form II (the older girl only).
   books: {
     island: [
       [1, 1, 'Tell how the Romans came to Britain.', '92I'],

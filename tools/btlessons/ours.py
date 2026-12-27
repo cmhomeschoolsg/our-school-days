@@ -119,12 +119,12 @@ items = [(q, '%s ÷ %s = %s' % (fs(a), fs(b), fs(F(a) / F(b)))) for q, a, b in d
 sheet('ours-divfrac', 'Dividing Fractions Word Problems', 'Draw a picture for each one first, then write the division and the answer.', items, 80, 'Education.com, which needs a login', ['dividing fractions word problems', 'fraction division word problems'])
 
 # 7. Multi-step word problems (in place of Super Teacher Worksheets' "Multiple Step, Advanced #1")
-ms = [('A shop sells pencils at 35 cents each. Emma buys 6 pencils and pays with a $5 note. How much change does she get?', '$5.00 − 6 × $0.35 = $5.00 − $2.10 = $2.90'),
+ms = [('A shop sells pencils at 35 cents each. Mei buys 6 pencils and pays with a $5 note. How much change does she get?', '$5.00 − 6 × $0.35 = $5.00 − $2.10 = $2.90'),
       ('There are 4 shelves with 28 books each. 17 books are lent out. How many books are left on the shelves?', '4 × 28 − 17 = 112 − 17 = 95 books'),
       ('A family drives 186 km in the morning and 3 times as far in the afternoon. How far do they drive altogether?', '186 + 3 × 186 = 186 + 558 = 744 km'),
       ('Tickets cost $12 for adults and $7 for children. How much do 2 adults and 3 children pay?', '2 × $12 + 3 × $7 = $24 + $21 = $45'),
       ('A baker makes 240 buns. She packs them in bags of 8 and sells each bag for $3. How much money does she make?', '240 ÷ 8 = 30 bags; 30 × $3 = $90'),
-      ('Emily saves $4 a week for 9 weeks, then spends $15. How much does she have left?', '9 × $4 − $15 = $36 − $15 = $21')]
+      ('Siti saves $4 a week for 9 weeks, then spends $15. How much does she have left?', '9 × $4 − $15 = $36 − $15 = $21')]
 for q, a in ms: pass
 sheet('ours-multistep', 'Multi-Step Word Problems', 'Each problem needs more than one step. Write each step, then the answer with its unit.', ms, 110, 'Super Teacher Worksheets, which needs a paid login', ['multiple step, advanced #1'])
 json.dump(S, open(os.path.join(OUT, 'ours.json'), 'w'), ensure_ascii=False, indent=0)

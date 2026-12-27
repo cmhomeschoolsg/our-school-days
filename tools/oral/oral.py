@@ -122,7 +122,7 @@ GUIDES = [
 data = {'clips': C, 'guides': [list(g) for g in GUIDES],
         'more': ['psleoral.sg: 102 free topics, each with a reading passage of about 120 characters, three questions and model answers', 'https://psleoral.sg/chinese/']}
 out = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'oral.js')
-open(out, 'w', encoding='utf-8').write('// PSLE Chinese oral practice for Emma. Built by tools/oral/oral.py.\nwindow.ORAL = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
+open(out, 'w', encoding='utf-8').write('// PSLE Chinese oral practice for the older girl. Built by tools/oral/oral.py.\nwindow.ORAL = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
 # check passages: length and characters not on the 2015 P1-P6 list
 s = open(os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'zi.js'), encoding='utf-8').read()
 Z = json.loads(s[s.index('window.ZI = ') + 12:].strip().rstrip(';'))['lists']

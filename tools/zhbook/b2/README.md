@@ -18,6 +18,6 @@ title, py, src, ctx, orig, bai, notes, norm, fix, page, revid, en.
 
 ## Wiring in the app
 
-- `app.js`: `cy`, `jr`, `ssj` get an Emma copy (`cyE`, `jrE`, `ssjE`) and are marked as Chinese books.
-- `data/content.js`: Emily hears them in her Weekly with Mom loop (`lw_cy`, `lw_jr`, `lw_ssj`).
-  Emma has one daily row, `e_zhstory`, that picks one story a day from the new loop `L_ezhstory`.
+- `app.js`: `cy`, `jr`, `ssj` get a copy for the older girl (`cyE`, `jrE`, `ssjE`) and are marked as Chinese books.
+- `data/content.js`: The younger girl hears them in her Weekly with Mom loop (`lw_cy`, `lw_jr`, `lw_ssj`).
+  The older girl has one daily row, `e_zhstory`, that picks one story a day from the new loop `L_ezhstory`.

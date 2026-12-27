@@ -1,6 +1,6 @@
 # How to answer, shown on every news page.
 GUIDE = {
- # For Emma: the four steps for a "what do you think" question (PSLE 会话 style).
+ # For the older girl: the four steps for a "what do you think" question (PSLE 会话 style).
  'emma': [
   ['想', '先想五秒，不急着开口。'],
   ['说看法', '第一句就回答问题：我认为…… / 我同意…… / 如果是我，我会……'],

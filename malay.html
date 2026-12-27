@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8">
+<!-- asks search engines and AI crawlers not to list this family page -->
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jom Cakap Melayu</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
@@ -365,10 +368,10 @@ function load(){
   try{ const B = bridge(); const r = B ? B.get() : localStorage.getItem(KEY); if(r) S = JSON.parse(r); }catch(e){}
   if(!S.kids) S.kids = {};
   const fill = x=>{ ["series","pantun","stories","songs","missions"].forEach(f=>{ if(!x[f]) x[f]={}; }); if(!x.grammar) x.grammar={right:0,total:0}; if(!x.days) x.days=[]; return x; };
-  // We learn Malay together now: one shared record. The first time, it is made from Emma's and Emily's
+  // We learn Malay together now: one shared record. The first time, it is made from the older girl's and the younger girl's
   // separate records put together (theirs are kept as they were, untouched).
   if(!S.kids[WE]){
-    const parts = ["Emma","Emily"].map(n=>S.kids[n]).filter(Boolean).map(x=>fill(JSON.parse(JSON.stringify(x))));
+    const parts = ["emma","emily"].map(n=>S.kids[n[0].toUpperCase()+n.slice(1)]).filter(Boolean).map(x=>fill(JSON.parse(JSON.stringify(x))));
     S.kids[WE] = parts.reduce(joinRec, blank()); S.active = WE; setTimeout(save, 0);
   }
   fill(S.kids[WE]);

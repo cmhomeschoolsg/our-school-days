@@ -1,4 +1,4 @@
-  // ---------- PSLE practice (Emma): one part of a real school paper at a time; the Science topic map for Mum ----------
+  // ---------- PSLE practice (the older girl): one part of a real school paper at a time; the Science topic map for Mum ----------
   // Papers are school year-end (P5) and prelim (P6) papers from sgexampapers.com (data/psle.js). Nothing is written by us:
   // she works on paper, marks it with the paper's own answers (or Mum does), corrects what she got wrong, and keeps a photo.
   // S.psle = { at: { 'eng:p5': { p: paper, s: part } }, log: { key: entry }, top: { topicId: date taught }, lvl: 'p5'|'p6' }
@@ -330,9 +330,9 @@
       return x.e.not;
     });
     return (
-      '<div class="card"><h3>Emma’s PSLE (' +
+      '<div class="card"><h3>' + NM.emma + '’s PSLE (' +
       (PS.psleYear || 2028) +
-      ')</h3><p class="small muted" style="margin:0 0 8px">PSLE practice uses real school papers, one part at a time, on paper. From 4 Jan 2027 it is on Emma’s list.</p>' +
+      ')</h3><p class="small muted" style="margin:0 0 8px">PSLE practice uses real school papers, one part at a time, on paper. From 4 Jan 2027 it is on ' + NM.emma + '’s list.</p>' +
       '<div class="kicker">How often</div><div class="seg" role="group" style="margin:4px 0 8px">' +
       '<button data-act="ps-freq" data-v="4" aria-pressed="' +
       (n === 4) +
@@ -369,7 +369,7 @@
   function psleSciSheet() {
     var top = psState().top;
     var body =
-      '<p class="small muted" style="margin:0 0 8px">Every topic in MOE’s 2023 Primary Science syllabus (P3 to P6), where Emma meets it in the app, and the Charlotte Mason and Sabbath Mood books that teach it. Tick a topic when she has learnt it. Books marked archive.org can be read or borrowed there with your account.</p>';
+      '<p class="small muted" style="margin:0 0 8px">Every topic in MOE’s 2023 Primary Science syllabus (P3 to P6), where ' + NM.emma + ' meets it in the app, and the Charlotte Mason and Sabbath Mood books that teach it. Tick a topic when she has learnt it. Books marked archive.org can be read or borrowed there with your account.</p>';
     var flagged = psEntries('sci')
       .filter(function (x) {
         return x.e.not;

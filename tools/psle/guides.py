@@ -1,4 +1,4 @@
-# PSLE guides for Emma: for every question type and topic, what it asks, the steps, the traps, and the hint the app
+# PSLE guides for the older girl: for every question type and topic, what it asks, the steps, the traps, and the hint the app
 # gives after a second wrong try.  All in our own words.  Every line names where it comes from (SRC below):
 #   kind 'moe' = SEAB, an MOE syllabus, or an MOE school's own PSLE briefing for parents (shown with ✅)
 #   kind 'tip' = an exam-prep or tuition site (shown with 💡, a suggestion)

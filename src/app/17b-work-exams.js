@@ -1,7 +1,7 @@
   // ---------- their work: Mum's review, the past-work report, and end-of-term exams ----------
   // Every piece of work the girls keep (written narrations, recordings, photos of pages, drawings, crafts, exam answers)
   // is gathered from where each part of the app keeps it. Mum's marks live in S.rv[id] = { s: seen time, n: note, k: kept ⭐ }.
-  var KIDS = { emma: 'Emma', emily: 'Emily' };
+  var KIDS = { emma: NM.emma, emily: NM.emily };
   var SUBJ = [
     ['bible', 'Bible'],
     ['lit', 'Literature and tales'],
@@ -65,7 +65,7 @@
     });
     return JOBS;
   }
-  // Whose a book is: Emma's books end in E or say so; otherwise whichever list opens it.
+  // Whose a book is: The older girl's books end in E or say so; otherwise whichever list opens it.
   function bookWho(key) {
     var B = BK[key];
     if (B && KIDS[B.who]) return B.who;
@@ -158,7 +158,7 @@
         });
       });
     });
-    // dictation (Emma: English and 听写)
+    // dictation (the older girl: English and 听写)
     Object.keys(S.dc || {}).forEach(function (nm) {
       var z = S.dc[nm] || {},
         zh = /Z$/.test(nm);
@@ -170,7 +170,7 @@
         out.push({ id: 'dc:' + nm + ':' + k, who: nm.replace(/Z$/, ''), d: e.d || isoOfT(k), t: +k, subj: zh ? 'zh' : 'eng', kind: zh ? '听写 · Chinese dictation' : 'Dictation', title: P.s || '', text: (P.t || '') + miss });
       });
     });
-    // 作文 and 周记 (Emma), photos of her pages
+    // 作文 and 周记 (the older girl), photos of her pages
     var zw = (S.zw || {}).emma;
     if (zw)
       Object.keys(zw.log || {}).forEach(function (k) {
@@ -360,7 +360,7 @@
     };
     var body =
       '<p class="small muted" style="margin:0 0 8px">Narrations, recordings, photos of pages, drawings and exam answers, newest first. Mark each one as seen, add a short note if you like, and ⭐ the pieces worth keeping: the report can show only those.</p>' +
-      seg('wk-who', f, [['all', 'Both'], ['emma', 'Emma'], ['emily', 'Emily']]) +
+      seg('wk-who', f, [['all', 'Both'], ['emma', NM.emma], ['emily', NM.emily]]) +
       seg('wk-tab', tab, [['new', 'New · ' + newer.length], ['kept', '⭐ Kept'], ['all', 'Everything']]) +
       '<div class="btns" style="margin:0 0 8px"><button class="btn small" data-act="sheet" data-v="report">📄 Make a report</button>' +
       (tab === 'new' && newer.length ? '<button class="btn ghost small" data-act="wk-allseen">' + (ui.wkAllSeen ? 'Tap again: mark all ' + newer.length + ' as seen' : 'Mark all as seen') + '</button>' : '') +
@@ -382,8 +382,8 @@
       '<div class="card"><h3>Their work</h3><p class="small muted" style="margin:0 0 8px">Look over what the girls have done, add notes, and make a report for a term, a year or any dates, with the pieces of work at the back.</p><div class="btns">' +
       '<button class="btn small" data-act="sheet" data-v="work">Look at their work' + (n ? ' · ' + n + ' new' : '') + '</button>' +
       '<button class="btn ghost small" data-act="sheet" data-v="report">📄 Report</button>' +
-      '<button class="btn ghost small" data-act="sheet" data-v="exam:emma">📝 Emma’s exams</button>' +
-      '<button class="btn ghost small" data-act="sheet" data-v="exam:emily">📝 Emily’s exams</button>' +
+      '<button class="btn ghost small" data-act="sheet" data-v="exam:emma">📝 ' + NM.emma + '’s exams</button>' +
+      '<button class="btn ghost small" data-act="sheet" data-v="exam:emily">📝 ' + NM.emily + '’s exams</button>' +
       '</div></div>'
     );
   }
@@ -894,7 +894,7 @@
         qs.push(q);
       });
     });
-    // Emily's nature reading (Bass)
+    // The younger girl's nature reading (Bass)
     if (who === 'emily' && C.readings && C.readings.nature) {
       var R = C.readings.nature,
         p = (S.ptr['reading_nature'] || {}).i;
@@ -960,7 +960,7 @@
       '<p style="margin:0 0 6px">' +
       (written
         ? 'One question on each book you read this term. Answer in writing, telling all you know, as you would narrate. Take one or two a day, not all at once.'
-        : 'Emily tells each answer aloud, the way she narrates. Mum writes down what she says, or records it. One or two a day is plenty.') +
+        : NM.emily + ' tells each answer aloud, the way she narrates. Mum writes down what she says, or records it. One or two a day is plenty.') +
       '</p><p class="small muted" style="margin:0 0 8px">' +
       done +
       ' of ' +

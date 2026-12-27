@@ -288,7 +288,7 @@
           '<div class="pic">' +
           artImg(px.t, '') +
           '</div><p class="small muted" style="margin:6px 0">' +
-          (px.who === 'emma' ? 'Emma' : 'Emily') +
+          NM[px.who === 'emma' ? 'emma' : 'emily'] +
           (px.n ? ' · day ' + px.n : '') +
           '</p><div class="btns"><button class="btn ghost small" data-act="picview" data-k="' +
           pk +
@@ -310,7 +310,7 @@
           '<div style="margin:6px 0"><div class="nav"><b style="color:var(--' +
           w +
           ')">' +
-          (w === 'emma' ? 'Emma' : 'Emily') +
+          NM[w === 'emma' ? 'emma' : 'emily'] +
           '</b><button class="btn ghost small" data-act="picadd" data-k="' +
           pk +
           '" data-who="' +
@@ -386,8 +386,8 @@
       real = 'needle_' + nw;
       top = seg(
         [
-          ['emily', 'Emily'],
-          ['emma', 'Emma']
+          ['emily', NM.emily],
+          ['emma', NM.emma]
         ],
         nw,
         'needlewho'

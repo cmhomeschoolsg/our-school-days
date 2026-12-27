@@ -6197,7 +6197,7 @@ window.CONTENT = {
 ],
 "quote": "“Children learn, not merely to see a picture but to look at it, taking in every detail. Then the picture is turned over and the children tell what they have seen.” Charlotte Mason, Towards a Philosophy of Education, p. 214.",
 "memory": {
-"who": "Emma (Form 2)",
+"who": "{emma} (Form 2)",
 "steps": [
 "After telling, take a pencil and paper.",
 "In five minutes, draw the chief lines of the picture from memory: the big shapes and where things are, not the details.",
@@ -11032,7 +11032,7 @@ window.CONTENT = {
 },
 "lists": {
 "emma": {
-"name": "Emma",
+"name": "{emma}",
 "who": "emma",
 "sections": [
 {
@@ -11252,7 +11252,7 @@ window.CONTENT = {
 ]
 },
 "emily": {
-"name": "Emily",
+"name": "{emily}",
 "who": "emily",
 "sections": [
 {
@@ -13955,12 +13955,12 @@ window.CONTENT = {
 "source": "M. L. Hermione Unwin, A Manual of Clay-Modelling for Teachers and Scholars (Longmans, 1895), archive.org manualofclaymode00unwi. Videos: Happy Handicrafts."
 },
 "needle_emily": {
-"title": "Needlework: Emily",
+"title": "Needlework: {emily}",
 "who": "emily",
 "lessons": [
 {
 "title": "Needle and thimble drill",
-"forWho": "Emily · step 1",
+"forWho": "{emily} · step 1",
 "need": "A needle with a big eye, thread, and a thimble that fits your middle finger",
 "steps": [
 "Take up the cotton between thumb and finger of the right hand, leaving a little piece showing. Sharpen the end with the left forefinger and thumb.",
@@ -13983,7 +13983,7 @@ window.CONTENT = {
 }
 ],
 "title": "Hemming: a practice strip (black cotton)",
-"forWho": "Emily · step 2",
+"forWho": "{emily} · step 2",
 "need": "A strip of soft cotton fabric about 18 × 5 cm (the Code used 18 × 2 inches), coloured thread",
 "steps": [
 "Turn a narrow first fold, then fold again to make the hem. Ask Mum to tack it if it will not stay.",
@@ -13999,7 +13999,7 @@ window.CONTENT = {
 },
 {
 "title": "Hemming: red, then blue",
-"forWho": "Emily · step 3",
+"forWho": "{emily} · step 3",
 "steps": [
 "Work a second strip in red cotton, the same way.",
 "Then a third in blue.",
@@ -14024,7 +14024,7 @@ window.CONTENT = {
 }
 ],
 "title": "Seaming (top-sewing)",
-"forWho": "Emily · step 4",
+"forWho": "{emily} · step 4",
 "need": "Two strips of fabric with the raw edges turned in and tacked together",
 "steps": [
 "Sewing is worked from right to left, on the right side.",
@@ -14056,7 +14056,7 @@ window.CONTENT = {
 }
 ],
 "title": "Seam and fell",
-"forWho": "Emily · step 5",
+"forWho": "{emily} · step 5",
 "steps": [
 "Turn down a narrow fold on the wrong side of one piece, and a fold of the same depth on the right side of the other piece; fold this second one over again so the raw edge is hidden.",
 "Place the two wrong sides together and tack.",
@@ -14067,7 +14067,7 @@ window.CONTENT = {
 },
 {
 "title": "Make something useful: a shoe bag",
-"forWho": "Emily · step 6",
+"forWho": "{emily} · step 6",
 "need": "A strip of fabric about 20 × 61 cm, thread, cord or ribbon",
 "steps": [
 "Fold the strip in half so it is about 20 × 30 cm.",
@@ -14082,7 +14082,7 @@ window.CONTENT = {
 },
 {
 "title": "Cross-stitch, then a Christmas present",
-"forWho": "Emily · step 7",
+"forWho": "{emily} · step 7",
 "need": "Penelope canvas, embroidery thread, crewel needle",
 "steps": [
 "Practise cross-stitch on a small square of canvas first, following the picture in Klickmann (page 26).",
@@ -14098,10 +14098,10 @@ window.CONTENT = {
 "intro": "A step at a time, following the order the schools of Charlotte Mason’s day used (needle drill, hemming, seaming, felling, then something useful), with the PNEU’s set book, The Little Girl’s Sewing Book.",
 "source": "Schedule III (Needlework) of the Education Code, printed in the appendix of Amy K. Smith, Needlework for Student Teachers (1897).",
 "other": "needle_emma",
-"otherLabel": "Emma"
+"otherLabel": "{emma}"
 },
 "needle_emma": {
-"title": "Needlework: Emma",
+"title": "Needlework: {emma}",
 "who": "emma",
 "lessons": [
 {
@@ -14113,7 +14113,7 @@ window.CONTENT = {
 }
 ],
 "title": "Quick review: hem, seam and fell",
-"forWho": "Emma · step 1",
+"forWho": "{emma} · step 1",
 "steps": [
 "Work 10 cm of hemming, 10 cm of seaming and a fell on one practice piece, in coloured cotton.",
 "Look at it with Mum: even size, even slant, no puckers."
@@ -14132,7 +14132,7 @@ window.CONTENT = {
 }
 ],
 "title": "Stitching (back-stitch) on a band",
-"forWho": "Emma · step 2",
+"forWho": "{emma} · step 2",
 "steps": [
 "Cut a band with its length along the selvedge (straight) way of the fabric. Fold it in half.",
 "To keep the line straight, draw out one thread where the stitching will go (or use a crease or a line of tacking).",
@@ -14158,7 +14158,7 @@ window.CONTENT = {
 }
 ],
 "title": "Herring-bone on canvas, then on flannel",
-"forWho": "Emma · step 3",
+"forWho": "{emma} · step 3",
 "need": "Single-thread canvas, then a piece of flannel or felt",
 "steps": [
 "Begin at the left; the stitch is worked from left to right, four threads deep.",
@@ -14181,7 +14181,7 @@ window.CONTENT = {
 }
 ],
 "title": "Darning: first on canvas",
-"forWho": "Emma · step 4",
+"forWho": "{emma} · step 4",
 "steps": [
 "Start at the top left with the needle pointing away from you, taking up one thread and missing one.",
 "Next row, to the right and close to it: the needle now points towards you and takes up the threads that were missed in the row before.",
@@ -14217,7 +14217,7 @@ window.CONTENT = {
 }
 ],
 "title": "Gathering and setting into a band",
-"forWho": "Emma · step 5",
+"forWho": "{emma} · step 5",
 "steps": [
 "Gathering is worked the weft way (across the fabric, selvedge to selvedge), on the right side, a little way from the edge.",
 "Mark the halves and quarters of the piece to be gathered, and of the band, with a stitch of coloured cotton.",
@@ -14243,7 +14243,7 @@ window.CONTENT = {
 }
 ],
 "title": "Buttonholes and buttons",
-"forWho": "Emma · step 6",
+"forWho": "{emma} · step 6",
 "steps": [
 "First the stitch on canvas, with no slit: bring the needle through, put the cotton up and to the left, insert the needle into the next space to the right taking up four threads.",
 "While the needle is in, put the double cotton round the point from left to right and draw upwards, so a little knot forms on the edge.",
@@ -14258,7 +14258,7 @@ window.CONTENT = {
 },
 {
 "title": "The sewing machine",
-"forWho": "Emma · when it arrives",
+"forWho": "{emma} · when it arrives",
 "steps": [
 "Learn to thread it and wind the bobbin with Mum, from the machine’s own manual.",
 "Use the machine for the long straight seams of your garment.",
@@ -14272,7 +14272,7 @@ window.CONTENT = {
 },
 {
 "title": "Make a garment",
-"forWho": "Emma · this term or next",
+"forWho": "{emma} · this term or next",
 "steps": [
 "Choose something simple: Klickmann’s Easy-to-make Pinafore (“just a straight piece of muslin, hemmed and tucked and pleated into a band”), an apron, or a doll’s frock.",
 "Cut it out with Mum, the straight way of the fabric.",
@@ -14288,7 +14288,7 @@ window.CONTENT = {
 "intro": "Stitching, herring-bone, darning, gathering and buttonholes, then a garment. The sewing machine takes the long seams when it comes; finishing stays by hand.",
 "source": "Schedule III (Needlework) of the Education Code, printed in the appendix of Amy K. Smith, Needlework for Student Teachers (1897).",
 "other": "needle_emily",
-"otherLabel": "Emily"
+"otherLabel": "{emily}"
 },
 "brush": {
 "title": "Brushwork: Happy Handicrafts videos",
@@ -15062,7 +15062,7 @@ window.CONTENT = {
 },
 {
 "title": "A flower from life",
-"forWho": "Emily: simple flowers · Emma: with light and shade",
+"forWho": "{emily}: simple flowers · {emma}: with light and shade",
 "steps": [
 "Stand the flower against white paper so you can see its true colour.",
 "No pencil outline. Fill the brush with the lightest colour you see and paint the whole flower in one mass.",

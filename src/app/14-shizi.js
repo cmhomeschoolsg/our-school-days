@@ -1,5 +1,5 @@
   // ---------- 识字: MOE 识读字 and 识写字, a few new characters a day, with spaced review ----------
-  // Emma follows the 《欢乐伙伴》 list (P1–P6), Emily the 《欢乐伙伴2.0》 list. Lists are in data/zi.js.
+  // The older girl follows the 《欢乐伙伴》 list (P1–P6), the younger girl the 《欢乐伙伴2.0》 list. Lists are in data/zi.js.
   // Reading: see the character, say it, check with the pinyin and words (and the voice), say whether you knew it.
   // Writing: copy new 识写字 three times looking, then on later days write them from memory and check.
   // Review gaps grow 1, 2, 4, 8 … school days, so breaks for travel do not pile up reviews.

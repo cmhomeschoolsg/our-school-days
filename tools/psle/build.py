@@ -1,4 +1,4 @@
-# Builds data/psle.js: Emma's PSLE practice (sections of real school papers from sgexampapers.com),
+# Builds data/psle.js: The older girl's PSLE practice (sections of real school papers from sgexampapers.com),
 # the MOE Science topic map with the CM / Sabbath Mood books for each topic, and Holden's The Sciences
 # (PNEU Form II) as a weekly object-lesson reading.  Run:  python3 tools/psle/build.py
 # Sources (checked 8 Dec 2026): SEAB PSLE formats examined in 2026 (0001, 0005, 0008, 0009);
@@ -85,7 +85,7 @@ for k, s in SUBJ.items():
     else:
         s['papers']['p6'] = [{'sc': '', 'y': 0, 'x': 'prelim', 'u': SGX + 'primary-6-%s/?exam=prelim' % site, 'pick': 1}]
 
-# The MOE 2023 Science topics (P3-P6) and where Emma meets each one.
+# The MOE 2023 Science topics (P3-P6) and where the older girl meets each one.
 SMH = 'https://sabbathmoodhomeschool.com/downloads/'
 IA = 'https://archive.org/details/'
 def bk(t, by, note='', ia=None, smh=None):
@@ -207,12 +207,12 @@ _g = importlib.util.spec_from_file_location('guides', os.path.join(os.path.dirna
 guides = importlib.util.module_from_spec(_g); _g.loader.exec_module(guides)
 _bank = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bank.json')
 BANK = json.load(open(_bank)) if os.path.exists(_bank) else {'papers': []}
-out = {'note': 'Emma’s PSLE practice and Science topic map. Built by tools/psle/build.py.',
+out = {'note': 'the older girl’s PSLE practice and Science topic map. Built by tools/psle/build.py.',
        'psleYear': 2028, 'names': NAMES, 'subjects': SUBJ, 'order': ['eng', 'math', 'sci', 'zh'], 'topics': TOPICS,
        'guides': guides.guides(), 'bank': BANK}
 root = os.path.join(os.path.dirname(__file__), '..', '..')
 with open(os.path.join(root, 'data', 'psle.js'), 'w', encoding='utf-8') as f:
-    f.write('// Emma’s PSLE practice (sections of real school papers from sgexampapers.com), the MOE Science topic map, and Holden’s The Sciences.\n')
+    f.write('// The older girl’s PSLE practice (sections of real school papers from sgexampapers.com), the MOE Science topic map, and Holden’s The Sciences.\n')
     f.write('// Built by tools/psle/build.py.\n')
     f.write('window.PSLE = ' + json.dumps(out, ensure_ascii=False, indent=0) + ';\n')
     f.write('window.BOOKS = window.BOOKS || {};\nwindow.BOOKS.holdenE = ' + json.dumps(holden, ensure_ascii=False) + ';\n')

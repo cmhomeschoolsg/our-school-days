@@ -4,11 +4,11 @@ function find(list, id) { var r; C.lists[list].sections.forEach(function (s) { s
 function drop(list, ids) { C.lists[list].sections.forEach(function (s) { s.items = s.items.filter(function (it) { return ids.indexOf(it.id) < 0; }); }); }
 function insertAfter(list, afterId, items) { C.lists[list].sections.forEach(function (s) { var i = s.items.findIndex(function (it) { return it.id === afterId; }); if (i >= 0) s.items.splice.apply(s.items, [i + 1, 0].concat(items)); }); }
 
-// ---- Emma ----
+// ---- The older girl ----
 var E = C.lists.emma;
 // one list: the "with Mom" rows join her own
 var own = E.sections[0], mom = E.sections[1];
-own.name = 'Emma Daily'; own.items = own.items.concat(mom.items); E.sections = [own];
+own.name = '{emma} Daily'; own.items = own.items.concat(mom.items); E.sections = [own];
 // handwriting: two perfect lines a day
 Object.assign(find('emma', 'e_copy'), { icon: '✒️', label: 'Handwriting · two perfect lines', mins: 5 });
 // reading lessons: optional, for fun
@@ -57,7 +57,7 @@ var order = ['e_poetry', 'e_p_recite', 'e_p_crecite', 'e_copy', 'e_zi', 'e_zhsto
 own.items.sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); });
 if (own.items.some(function (it) { return order.indexOf(it.id) < 0; })) throw new Error('unordered item');
 
-// ---- Emily: recitation on one row ----
+// ---- The younger girl: recitation on one row ----
 find('emily', 'm_p_recite').row = 'recite'; find('emily', 'm_p_crecite').row = 'recite';
 
 fs.writeFileSync('data/content.js', 'window.CONTENT = ' + JSON.stringify(C, null, 1).replace(/^ +/gm, '') + ';\n');

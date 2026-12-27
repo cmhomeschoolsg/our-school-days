@@ -1,4 +1,4 @@
-// 作文 · a graduated plan for Emma, Jan to Nov 2027 (36 lessons, one a week), then PSLE revision in 2028.
+// 作文 · a graduated plan for the older girl, Jan to Nov 2027 (36 lessons, one a week), then PSLE revision in 2028.
 // Written by Claude for this family, on Charlotte Mason lines: tell it before you write it (oral narration first),
 // learn from good writing she has read (her 中文故事 and a 摘抄本, CM's commonplace book), one new skill at a time,
 // short lessons, and Mum points out only one or two things to mend.
@@ -53,7 +53,7 @@ window.ZUOWEN = {
     ['自己改', 'Checking your own work', '检查：错别字、标点、分段、时间顺序、结尾的感受。', 'Check for wrong characters, punctuation, paragraphs, the order of events, and the feeling at the end.', '用这个清单改上两篇作文，用红笔改。拿不准的字，查词典（考试时可以用词典）。', 'Check your last two compositions against this list, in red pen. Look up any character you are unsure of in the dictionary (a dictionary is allowed in the exam).', '修改'],
     ['计时 · 看图作文', 'Timed · picture composition', '50分钟：想5分钟，写40分钟，检查5分钟。', '50 minutes: plan for 5, write for 40, check for 5.', '计时写一篇看图作文。', 'Write a 看图作文 against the clock.', '250字'],
     ['计时 · 命题作文', 'Timed · composition on a title', '50分钟：想5分钟，写40分钟，检查5分钟。', '50 minutes: plan for 5, write for 40, check for 5.', '计时写一篇命题作文。', 'Write a 命题作文 against the clock.', '250字'],
-    ['中心', 'The heart of it', '每篇作文都要说一件事情背后的心意或道理，结尾要回到题目。', 'Every composition shows one feeling or lesson behind the event; the ending comes back to the title.', '重读三篇作文，各写一句它的中心，再把一个结尾改得更贴题。然后和妈妈（或者Emily）交换看一篇：各说一个写得好的地方、一个可以改的地方。', 'Reread three compositions, write one line saying what each is really about, and rewrite one ending to fit the title better. Then swap one with Mum (or Emily): each says one thing done well and one thing to mend.', '修改'],
+    ['中心', 'The heart of it', '每篇作文都要说一件事情背后的心意或道理，结尾要回到题目。', 'Every composition shows one feeling or lesson behind the event; the ending comes back to the title.', '重读三篇作文，各写一句它的中心，再把一个结尾改得更贴题。然后和妈妈（或者妹妹）交换看一篇：各说一个写得好的地方、一个可以改的地方。', 'Reread three compositions, write one line saying what each is really about, and rewrite one ending to fit the title better. Then swap one with Mum (or your sister): each says one thing done well and one thing to mend.', '修改'],
     ['计时 · 自己选', 'Timed · your choice', '像考试一样：两题选一题，选你最有把握的。', 'Just like the exam: two questions, choose the one you are surest of.', '用一份考卷的试卷一，计时50分钟。', 'Do Paper 1 of an exam paper in 50 minutes.', '250字以上'],
     ['回顾这一年', 'Looking back on the year', '看看这一年的照片，你进步了多少！', 'Look through this year’s photos and see how far you have come!', '选出你最好的两篇，和妈妈一起定下2028年要练的两个地方。', 'Choose your two best pieces, and with Mum choose two things to work on in 2028.', '回顾']
   ]

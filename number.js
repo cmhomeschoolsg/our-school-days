@@ -1,4 +1,4 @@
-/* Number for Our School Days: Emily's Charlotte Mason arithmetic.
+/* Number for Our School Days: The younger girl's Charlotte Mason arithmetic.
    The order of steps and the way each is taught follow Irene Stephens, "The Teaching of Mathematics to Young
    Children" (1911), written under Charlotte Mason's supervision: numbers 1 to 9 with things, ten bundles, money,
    numbers to 100 in tens, then the four rules and the tables. Lessons are short and mostly spoken.
@@ -33,7 +33,7 @@
   function subStory(a, b) {
     var t = pick(THINGS), e = pick(EATS);
     return pick([
-      ['You have ' + nn(a, t) + ' and give ' + b + ' to Emma. How many have you left?', a - b],
+      ['You have ' + nn(a, t) + ' and give ' + b + ' to your sister. How many have you left?', a - b],
       ['There are ' + nn(a, e) + ' on the plate and you eat ' + b + '. How many are left?', a - b],
       [a + ' ducks are on the pond and ' + (b === 1 ? '1 swims' : b + ' swim') + ' away. How many ducks are still on the pond?', a - b]
     ]);
@@ -47,7 +47,7 @@
   }
   function pure(q, a) { return [q, a]; }
 
-  // ---------- quick facts (Emily answers on her own iPad) ----------
+  // ---------- quick facts (the younger girl answers on her own iPad) ----------
   function fAdd(max) { var a = ri(1, max - 1), b = ri(1, max - a); return [a + ' + ' + b, a + b]; }
   function fSub(max) { var a = ri(2, max), b = ri(1, a - 1); return [a + ' − ' + b, a - b]; }
   function fBond(n) { var a = ri(1, n - 1); return [a + ' + ? = ' + n, n - a]; }
@@ -928,7 +928,7 @@
     sums: function () { var n = ri(3, 6), xs = []; for (var i = 0; i < n; i++) xs.push(ri(20, 90)); var s = xs.reduce(function (a, b) { return a + b; }, 0); var r = s % n; if (r) { xs[0] += n - r; s += n - r; } return [pure('Average of ' + xs.join(', ') + '?', s / n), pure('The average of 4 numbers is ' + (s / n) + '. What is their total?', 4 * s / n)]; },
     facts: null });
 
-  // Exercises from the scans Shu Ping sent: Ray's New Practical (1877), Ray's New Intellectual, Hall & Knight. Every answer checked by calculation and, where printed, against the books' keys.
+  // Exercises from the scans Mum sent: Ray's New Practical (1877), Ray's New Intellectual, Hall & Knight. Every answer checked by calculation and, where printed, against the books' keys.
   (function () {
     var RAYNP = "Ray's New Practical Arithmetic (1877)", RAYI = "Ray's New Intellectual Arithmetic";
     function patch(id, o) { var s = STEPS.filter(function (x) { return x.id === id; })[0]; if (!s) throw new Error('no step ' + id); for (var k in o) { if (o[k] === null) delete s[k]; else s[k] = o[k]; } }

@@ -395,7 +395,7 @@
       case 'narr':
         return narrSheet(name.slice(5), arg && arg.label);
       case 'copy':
-        // A row opens its own language (copy:emily:zh is Emily's 中文抄写 row); the English / 中文 switch on the page still works.
+        // A row opens its own language (copy:emily:zh is the younger girl's 中文抄写 row); the English / 中文 switch on the page still works.
         if (ui.cwOpen !== name) {
           ui.cwOpen = name;
           ui.cwLang = parts[2] === 'zh' ? 'zh' : 'en';
@@ -470,9 +470,9 @@
         who: 'together',
         body:
           '<p class="small muted" style="margin:0">One poem from each girl\'s poet. These are the same poems as on their own lists: a poem read here counts there too, and the other way round.</p>' +
-          poemCard('emma', 'poem_emma', 'For Emma · ' + C.poets.emma.poet) +
+          poemCard('emma', 'poem_emma', 'For ' + NM.emma + ' · ' + C.poets.emma.poet) +
           poemListHTML('emma', 'poem_emma') +
-          poemCard('emily', 'poem_emily', 'For Emily · ' + C.poets.emily.poet) +
+          poemCard('emily', 'poem_emily', 'For ' + NM.emily + ' · ' + C.poets.emily.poet) +
           poemListHTML('emily', 'poem_emily') +
           '<div class="btns">' +
           tickButton(tickId, 'Poetry done', 'We read our poems') +

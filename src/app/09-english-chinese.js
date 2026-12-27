@@ -175,7 +175,7 @@
         .join('') +
       '</ul></details>';
     b +=
-      '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">These are Charlotte Mason’s own grammar lessons, one a week. Her “To be learnt” lines are kept as she wrote them; the explanations are in plainer words with her examples, and her long exercises (often 10 to 60 sentences) are cut to a few. Older children may go faster: if Emma already knows a lesson well, open “All lessons” and mark it done. Her Form II programme also asked every week for subjects, verbs and objects to be pointed out in the children’s own books; that is the last step of each lesson.</p><p class="small muted" style="margin:8px 0 0">' +
+      '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">These are Charlotte Mason’s own grammar lessons, one a week. Her “To be learnt” lines are kept as she wrote them; the explanations are in plainer words with her examples, and her long exercises (often 10 to 60 sentences) are cut to a few. Older children may go faster: if ' + NM.emma + ' already knows a lesson well, open “All lessons” and mark it done. Her Form II programme also asked every week for subjects, verbs and objects to be pointed out in the children’s own books; that is the last step of each lesson.</p><p class="small muted" style="margin:8px 0 0">' +
       esc(G.src) +
       '</p></details>';
     return { title: 'Grammar', who: 'emma', body: b };
@@ -523,7 +523,7 @@
         '<div class="card">' +
         zhCard(
           '打开一个中文故事、圣经或者诗，点“✒️ 选句子”，把句子加到听写里。',
-          'Open a Chinese story, the Chinese Bible or a poem, tap ✒️ 选句子, and add the phrases to Emma’s 听写.'
+          'Open a Chinese story, the Chinese Bible or a poem, tap ✒️ 选句子, and add the phrases to ' + NM.emma + '’s 听写.'
         ) +
         '</div>'
       );
@@ -905,7 +905,7 @@
       '<p style="margin:8px 0 0"><b>What the clip shows:</b> ' +
       esc(c.what) +
       '</p>' +
-      '<p style="margin:8px 0 0">The passage was written by Claude on the same theme, about the length of a PSLE passage (the real 2017 one was 141 characters), with a little dialogue, using characters from Emma’s 《欢乐伙伴》 list' +
+      '<p style="margin:8px 0 0">The passage was written by Claude on the same theme, about the length of a PSLE passage (the real 2017 one was 141 characters), with a little dialogue, using characters from ' + NM.emma + '’s 《欢乐伙伴》 list' +
       (c.ownq ? '. The first two questions are the ones given in the clip’s own description' : '') +
       '. Hints are held back, as with the news: one at a time, only after she has had another try.</p>' +
       '<p style="margin:8px 0 0"><b>Guides worth watching once together:</b></p><ul style="margin:4px 0 0;padding-left:20px">' +

@@ -1,5 +1,5 @@
-  // ---------- read aloud (Emily) ----------
-  // Emily can't read on her own yet, so on her pages the tablet's own voice reads the words to her:
+  // ---------- read aloud (the younger girl) ----------
+  // The younger girl can't read on her own yet, so on her pages the tablet's own voice reads the words to her:
   // 🔊 at the top reads the page from what is on the screen, and tapping any words reads from there
   // to the end of that card (tapping one Chinese character says just that character).
   // Chinese is read with a Chinese voice, English with an English one; pinyin is never read out.
@@ -256,7 +256,7 @@
       });
     };
     return (
-      '<div class="card"><h3>🔊 Read-aloud voices (this iPad)</h3><p class="small muted" style="margin:0 0 8px">The voices that read Emily\'s pages to her. They are the iPad\'s own voices: free, and they work without internet.</p>' +
+      '<div class="card"><h3>🔊 Read-aloud voices (this iPad)</h3><p class="small muted" style="margin:0 0 8px">The voices that read ' + NM.emily + '\'s pages to her. They are the iPad\'s own voices: free, and they work without internet.</p>' +
       '<p style="margin:0 0 4px"><b>English</b></p><div class="btns" style="margin:0 0 10px">' + sel(false) +
       '<button class="btn ghost small" data-act="say-try" data-v="en">▶ Try</button></div>' +
       '<p style="margin:0 0 4px"><b>中文 · Chinese</b></p><div class="btns" style="margin:0 0 10px">' + sel(true) +
@@ -435,7 +435,7 @@
     sayFrom(blocks, i, false);
   }
 
-  // Tapping words on Emily's page reads them.
+  // Tapping words on the younger girl's page reads them.
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;

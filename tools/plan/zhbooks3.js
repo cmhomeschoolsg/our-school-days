@@ -1,4 +1,4 @@
-// Adds the new Chinese books (史记故事, 世说新语, 千家诗 for Emma; 古诗, 神话故事 for Emily) to the weekly lists.
+// Adds the new Chinese books (史记故事, 世说新语, 千家诗 for the older girl; 古诗, 神话故事 for the younger girl) to the weekly lists.
 // The Chinese stories now take turns: 5 of them a week (rot:'zh', rotN.zh = 5), moving along each week.
 const fs = require('fs'); global.window = {}; require('../../data/content.js'); const C = window.CONTENT;
 const E = C.loops.L_ezhstory, M = C.loops.L_emweekly;

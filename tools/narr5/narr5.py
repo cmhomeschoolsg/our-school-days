@@ -1,4 +1,4 @@
-"""Build Emma's Year 5 Term 3 narration books for the app (data/books.js entries).
+"""Build the older girl's Year 5 Term 3 narration books for the app (data/books.js entries).
 Full, unabridged public-domain texts from Project Gutenberg (via the GITenberg mirrors).
 Books under copyright, or not available here as text, get chapter lists only (read from her own copy)."""
 import json, re, sys

@@ -1,4 +1,4 @@
-# 古诗 (Emily) · poem specs (see make3.py). Each poem from its own Wikisource page.
+# 古诗 (the younger girl) · poem specs (see make3.py). Each poem from its own Wikisource page.
 OV2 = {
 '咏鹅': [('曲项', 'qū xiàng'), ('红掌', 'hóng zhǎng')],
 '静夜思': [('地上霜', 'dì shàng shuāng')],

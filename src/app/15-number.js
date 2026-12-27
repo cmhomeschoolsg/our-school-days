@@ -1,6 +1,6 @@
-  // ---------- Number (Emily): Charlotte Mason arithmetic, Stephens' order with MOE add-ins (steps come from number.js) ----------
+  // ---------- Number (the younger girl): Charlotte Mason arithmetic, Stephens' order with MOE add-ins (steps come from number.js) ----------
   // Mum's lesson card (Math with Mom) shows the step she is on, how to teach it, and sums to say aloud.
-  // Emily's quick sums (Math practice) are short rounds of facts from the steps she has done: no hints, and a
+  // The younger girl's quick sums (Math practice) are short rounds of facts from the steps she has done: no hints, and a
   // wrong answer is not corrected and accepted; she simply gets a fresh question, and the missed fact comes back later.
   var NX = window.SDNumber || {
     steps: [],
@@ -647,7 +647,7 @@
     );
   }
 
-  // ---------- Emily's quick sums ----------
+  // ---------- The younger girl's quick sums ----------
   function nqSheet(tickId, who) {
     who = who || 'emily';
     ui.nq = ui.nq || {};
@@ -920,8 +920,8 @@
     { y: 6, id: 'p5interest', why: 'MOE P5. GST is Singapore\'s own; Beauty & Truth has interest but not GST or discounts.' },
     { y: 7, id: 'p6circle', why: 'MOE P6. Beauty & Truth names the circumference but no lesson finds it or a circle\'s area.' }
   ];
-  var GAP_FIRST = { emma: 4, emily: 2 }; // Emma is past the P1 and P2 ones
-  var GAP_BASE = { emma: 2021, emily: 2025 }; // B&T year by calendar year: Emma Year 5 in 2026, Emily Year 2 in 2027
+  var GAP_FIRST = { emma: 4, emily: 2 }; // The older girl is past the P1 and P2 ones
+  var GAP_BASE = { emma: 2021, emily: 2025 }; // B&T year by calendar year: The older girl Year 5 in 2026, the younger girl Year 2 in 2027
   function gapState(who) {
     var g = S.gap || (S.gap = {});
     var r = g[who] || (g[who] = {});

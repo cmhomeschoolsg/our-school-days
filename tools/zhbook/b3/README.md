@@ -1,4 +1,4 @@
-# 史记故事 · 世说新语 · 千家诗 (Emma) · 古诗 · 神话故事 (Emily)
+# 史记故事 · 世说新语 · 千家诗 (the older girl) · 古诗 · 神话故事 (the younger girl)
 
 Five more Chinese books, built like `../b2` (same item shape).
 
@@ -17,6 +17,6 @@ Five more Chinese books, built like `../b2` (same item shape).
 
 ## In the app
 
-- Emma: `L_ezhstory` now has 8 books and takes 5 a week (`rot:'zh'`, `rotN.zh = 5`); the five suggested move on each week.
-- Emily: `L_emweekly` gets 古诗 and 神话故事; its 7 Chinese books also take 5 a week the same way.
+- The older girl: `L_ezhstory` now has 8 books and takes 5 a week (`rot:'zh'`, `rotN.zh = 5`); the five suggested move on each week.
+- The younger girl: `L_emweekly` gets 古诗 and 神话故事; its 7 Chinese books also take 5 a week the same way.
 - `tools/plan/zhbooks3.js` made those list changes.

@@ -1,11 +1,11 @@
-  // ---------- Emily's reading lessons (Charlotte Mason: reading at sight, then by sound, then the whole poem) ----------
+  // ---------- The younger girl's reading lessons (Charlotte Mason: reading at sight, then by sound, then the whole poem) ----------
   var RD = window.READING || { poems: [], proper: [], method: { steps: [], notes: [] } };
   var RD_PROPER = {};
   (RD.proper || []).forEach(function (w) {
     RD_PROPER[w] = 1;
   });
   var RD_TICK = 'm_reading';
-  // Whose lessons are open: Emily learns every word of each poem; Emma, who reads fluently, builds only the longer, less common words.
+  // Whose lessons are open: The younger girl learns every word of each poem; the older girl, who reads fluently, builds only the longer, less common words.
   var RDW = 'emily';
   var RD_EMMA = (function () {
     var E = RD.emma || { list: [], poems: [] };

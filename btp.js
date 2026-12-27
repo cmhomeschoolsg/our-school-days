@@ -59,7 +59,7 @@
   function firstFor(who) { var f = FIRST[who]; return f && term(f) ? f : f === 'y4' && term('y4t3') ? 'y4t3' : D.terms[0].id; }
   function startOpts(sel) { return D.years.concat(D.terms).map(function (T) { return '<option value="' + T.id + '"' + (T.id === sel ? ' selected' : '') + '>' + name(T.id) + (T.year ? ' (whole year)' : '') + '</option>'; }).join(''); }
   function rec() { var S = A().S(); S.btp = S.btp || {}; S.btp[U.who] = S.btp[U.who] || { runs: [], ink: {}, ph: {} }; var R = S.btp[U.who]; R.ink = R.ink || {}; R.ph = R.ph || {};
-    // 8 Dec 2026: Emma's check moved from Year 5 Term 1 to Year 4 Term 3 (end of Year 4). Once: an old saved start and a first
+    // 8 Dec 2026: The older girl's check moved from Year 5 Term 1 to Year 4 Term 3 (end of Year 4). Once: an old saved start and a first
     // check that has nothing answered yet move with it. A check she has answered in is left exactly as it is.
     if (U.who === 'emma' && !R.y4t3) {
       R.y4t3 = 1; if (R.first === 'y5t1') R.first = 'y4t3';
@@ -470,7 +470,7 @@
     });
     return h;
   }
-  // ======================= Emma's lessons: Beauty & Truth, Arithmetic Year 5 =======================
+  // ======================= the older girl's lessons: Beauty & Truth, Arithmetic Year 5 =======================
   // One numbered step of the guide per screen, whole. The guide's answers stay hidden until she has shown her
   // working (on the board or in a photo) and taps Check. Mum's view (PIN) shows the teacher notes and answers.
   var LES = { who: { emma: 'ar5', emily: 'ar1' }, geo: { emma: 'ig1' } }, LD = {}, LDL = {}, IMG = {};
@@ -481,7 +481,7 @@
   function lkey() { return LES.who[U.who] || null; }
   function lname(L, geo) { return geo || /^IG/.test(L.code) ? 'Geometry' : L.day ? 'Day ' + L.day : L.l === 'E' ? 'Exam week' : 'Lesson ' + L.l; }
   function Y1() { return U.who === 'emily'; }
-  // Emily's ticks from the earlier Year 1 screen (one card at a time) carry over: each day she finished there is ticked here.
+  // The younger girl's ticks from the earlier Year 1 screen (one card at a time) carry over: each day she finished there is ticked here.
   // The old record is left as it was.
   function migrate(Dl) {
     var S = A().S(), old = S.btm && S.btm.emily, R = lrec();
@@ -832,7 +832,7 @@
     if (Y1()) return sheetsFor1(P, c);
     return sheetsMatched(P, c);
   }
-  // Emily's Year 1 keeps the way it has always matched (its practice days list the review games)
+  // The younger girl's Year 1 keeps the way it has always matched (its practice days list the review games)
   function sheetsFor1(P, c) {
     var list = (P.D && P.D.sheets) || [], code = P.L.code, txt = [P.L.mat, P.L.res, P.L.prep, (P.W.ref || []).join(' '), (P.W.materials || []).join(' '), c.t].concat(c.subs.map(function (x) { return x.t; })).join(' ').toLowerCase();
     var links = c.links || [];
@@ -1188,7 +1188,7 @@
   function suPageHTML(task, mum) {
     var Sd = suData(), Pg = Sd && Sd.pages[task.p]; if (!Pg) return '';
     var E = suRec(), h = '<div class="su-page" data-noundo><p class="small muted" style="margin:0 0 4px">Strayer-Upton, Book 2, p. ' + task.p + ' · <b>' + esc(Pg.title) + '</b></p>';
-    // Mum checking on Emma's page: the book's answers stay hidden from her, so Mum opens them here with her PIN
+    // Mum checking on the older girl's page: the book's answers stay hidden from her, so Mum opens them here with her PIN
     if (!mum) h += '<p style="margin:0 0 6px"><button class="bt-inkb" data-act="su-mum">For Mum: show the book’s answers</button></p>';
     if (task.oral) h += '<p class="bp-wait">The guide says to do these out loud. Say each answer to Mum (or to yourself), then go on.</p>';
     if (task.note) h += '<p class="small">' + esc(task.note) + '</p>';

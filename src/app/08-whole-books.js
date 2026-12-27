@@ -1,6 +1,6 @@
   // ---------- whole books: Aesop, 中国寓言, Blue Fairy Book, Our Island Story, Elementary Geography ----------
   var BK = window.BOOKS || {};
-  // Emma reads the same Chinese books herself, with her own place in each book.
+  // The older girl reads the same Chinese books herself, with her own place in each book.
   ['zh', 'xgw', 'cy', 'jr', 'ssj', 'sj', 'ss', 'qjs', 'gs', 'sh'].forEach(function (k) {
     if (BK[k] && !BK[k + 'E'])
       BK[k + 'E'] = {
@@ -11,7 +11,7 @@
         items: BK[k].items
       };
   });
-  // Emma reads Our Island Story too, with her own place in it.
+  // The older girl reads Our Island Story too, with her own place in it.
   if (BK.island && !BK.islandE)
     BK.islandE = {
       label: BK.island.label,
@@ -66,7 +66,7 @@
     return r.m;
   }
   // A book that moved to a new key keeps her place and her ticks, once.
-  // Emily's Hillyer was a chapter list from Mum's copy (AO chapters 47, 49-53); now the whole 1924 text, where they are Stories 45, 47-51.
+  // The younger girl's Hillyer was a chapter list from Mum's copy (AO chapters 47, 49-53); now the whole 1924 text, where they are Stories 45, 47-51.
   var BOOK_MOVES = [{ from: 'hillyerHM', to: 'hillyer24M', map: [45, 47, 48, 49, 50, 51], start: 45 }];
   function bookMoves() {
     var changed = false;

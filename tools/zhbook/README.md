@@ -1,6 +1,6 @@
 # How the 小古文 book was built (reuse for later Chinese books)
 
-1. On Shu Ping's Mac (Claude desktop app open), fetch Wikisource pages' wikitext with the
+1. On Mum's Mac (Claude desktop app open), fetch Wikisource pages' wikitext with the
    MediaWiki API from a zh.wikisource.org tab, save as one JSON blob in ~/Downloads, stage it.
    Format: {page title: {title, revid, text}}.
 2. `ex.py` cleans wikitext (templates 另/ProperNoun/*, etc.). Story specs live in `s1.py`–`s5.py`:

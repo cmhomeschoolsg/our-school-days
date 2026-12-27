@@ -1,7 +1,7 @@
-// Emma’s PSLE practice (sections of real school papers from sgexampapers.com), the MOE Science topic map, and Holden’s The Sciences.
+// The older girl’s PSLE practice (sections of real school papers from sgexampapers.com), the MOE Science topic map, and Holden’s The Sciences.
 // Built by tools/psle/build.py.
 window.PSLE = {
-"note": "Emma’s PSLE practice and Science topic map. Built by tools/psle/build.py.",
+"note": "the older girl’s PSLE practice and Science topic map. Built by tools/psle/build.py.",
 "psleYear": 2028,
 "names": {
 "acs-junior": "ACS Junior",

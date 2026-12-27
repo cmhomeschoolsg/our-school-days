@@ -1,6 +1,6 @@
 # Build data/news.js from bank.py, guide.py and every month file m*.py.
 # Run from this folder:  python3 build.py
-# Prints: characters in Emma's text that are not on the 2015 《欢乐伙伴》 P1-P6 list (each must be glossed in 'words'),
+# Prints: characters in the older girl's text that are not on the 2015 《欢乐伙伴》 P1-P6 list (each must be glossed in 'words'),
 # and the pinyin of every word with a character that has more than one reading, to check by eye.
 import sys, os, re, json, glob, importlib.util
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -73,7 +73,7 @@ def main():
             weeks.append(out)
         log[M.MONTH] = cats
     data = {'bank': BANK, 'log': log, 'guide': GUIDE, 'weeks': weeks}
-    js = ('// Monthly news for Emma (self-reading, about 250-350 characters) and Emily (read to her, with pinyin).\n'
+    js = ('// Monthly news for the older girl (self-reading, about 250-350 characters) and the younger girl (read to her, with pinyin).\n'
           '// Written by Claude from the reports listed with each week. Built by tools/zhbook/news/build.py; edit the m*.py files, not this one.\n'
           'window.NEWS = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n')
     open(os.path.join(ROOT, 'data', 'news.js'), 'w', encoding='utf-8').write(js)

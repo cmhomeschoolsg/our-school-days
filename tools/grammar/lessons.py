@@ -466,7 +466,7 @@ for i, p in enumerate(PRAC):
 
 import json, os
 out = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'grammar.js')
-js = ('// Charlotte Mason, First Grammar Lessons (PNEU, 1928; public domain), in plain words for Emma. Built by tools/grammar/lessons.py.\n'
+js = ('// Charlotte Mason, First Grammar Lessons (PNEU, 1928; public domain), in plain words for the older girl. Built by tools/grammar/lessons.py.\n'
       'window.GRAMMAR = ' + json.dumps({'src': 'Charlotte Mason, First Grammar Lessons (House of Education, Ambleside; published 1928). Text read from charlottemasonpoetry.org.', 'lessons': L}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 open(out, 'w', encoding='utf-8').write(js)
 # checks

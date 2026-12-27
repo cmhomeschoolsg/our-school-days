@@ -1,4 +1,4 @@
-/* Emily's reading lessons, on Charlotte Mason's plan (Home Education, Part V, §§ IV–VI).
+/* The younger girl's reading lessons, on Charlotte Mason's plan (Home Education, Part V, §§ IV–VI).
    Each poem is learnt word by word "at sight", then by sound (word families), and only then shown and read whole.
    Poem texts are checked against the editions named in "src". Word families ("fam") are the sound lessons:
    "from" is a word in the poem, "rime" is what is left when the first letter or letters are taken away,

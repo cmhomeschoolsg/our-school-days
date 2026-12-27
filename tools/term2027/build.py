@@ -47,7 +47,7 @@ def split_parts(title, blocks, most=1200):
 
 def log(*a): print(*a, file=sys.stderr)
 
-# ---------- Emma: Asgard to Athens Year Six, Term 1 (Bulfinch chapters XXII–XXVI) ----------
+# ---------- The older girl: Asgard to Athens Year Six, Term 1 (Bulfinch chapters XXII–XXVI) ----------
 A2A6 = [  # (AO week title, the sub-heading the reading starts at)
     ('The Rural Deities and Erisichthon', None),
     ('Gods of Water and Winds', 'The Water Deities'),
@@ -88,7 +88,7 @@ def a2a6():
         lessons.append({'title': 'Year 6 · %d: %s' % (n + 1, title), 'blocks': ([{'sub': ch[0]}] if ch else []) + bl})
     total = sum(len(c['blocks']) for c in chs)
     assert sum(len([b for b in l['blocks'] if not (b.get('sub') or '').startswith('Chapter ')]) for l in lessons) == total
-    # Before Year 6: chapters XV–XXI, which Year 5 (chapters I–XIV) and Year 6 (from XXII) both skip. Shu Ping asked for them first.
+    # Before Year 6: chapters XV–XXI, which Year 5 (chapters I–XIV) and Year 6 (from XXII) both skip. Mum asked for them first.
     before = []
     for it in F['items']:
         m = re.match(r'Chapter (XV|XVI|XVII|XVIII|XIX|XX|XXI):', it['title'])
@@ -105,7 +105,7 @@ def a2a6():
             'source': 'Bulfinch’s own words, complete and unabridged (The Age of Fable, 1855, Project Gutenberg eBook #4925): first chapters XV–XXI (between AmblesideOnline’s Year 5 and Year 6 readings, in readings of about 1,500 words), then chapters XXII–XXVI in the twelve readings of AmblesideOnline’s Year 6 Term 1 schedule. One reading a week, carried on through the year. Nothing is left out here, and AmblesideOnline’s own introductions and questions are not included.',
             'items': lessons}
 
-# ---------- Emily: AO Year 2 books ----------
+# ---------- The younger girl: AO Year 2 books ----------
 def chapters(fname, enc, head_re, start_after=0, titled_next=False):
     L = open(SRC + fname, encoding=enc).read().split('\n')
     end = next(i for i, l in enumerate(L) if re.search(r'\*\*\*\s*END OF TH', l))
@@ -193,4 +193,4 @@ for k, b in books.items():
     for it in b['items'][:3] + b['items'][-2:]:
         log('   ', it['title'], words(it['blocks']))
 out = os.path.join(HERE, '..', '..', 'data', 'books-2027.js')
-open(out, 'w', encoding='utf-8').write('// January 2027 term books: Emma’s Asgard to Athens Year 6 Term 1; Emily’s AO Year 2 books (built by tools/term2027/build.py)\nwindow.BOOKS = window.BOOKS || {};\nObject.assign(window.BOOKS, ' + json.dumps(books, ensure_ascii=False) + ');\n')
+open(out, 'w', encoding='utf-8').write('// January 2027 term books: The older girl’s Asgard to Athens Year 6 Term 1; the younger girl’s AO Year 2 books (built by tools/term2027/build.py)\nwindow.BOOKS = window.BOOKS || {};\nObject.assign(window.BOOKS, ' + json.dumps(books, ensure_ascii=False) + ');\n')

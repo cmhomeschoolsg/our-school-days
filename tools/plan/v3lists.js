@@ -27,7 +27,7 @@ const afternoon = p => [
 ];
 const evening = (l, a, b) => { const x = get(l, a), y = get(l, b); return Object.assign(x, { label: 'Evening reading', note: [x.note, y.note].filter(Boolean).join(' · ').replace(/ · no narration(?= · )/, '') }); };
 
-// ----- Emma -----
+// ----- The older girl -----
 const ezh = C.loops.L_ezh, emom = C.loops.L_emom;
 ['le_oral', 'le_listen'].forEach(id => { const i = emom.items.find(x => x.id === id); if (i && !ezh.items.some(x => x.id === id)) ezh.items.push(i); });
 ezh.name = '华文 · two a day';
@@ -41,7 +41,7 @@ E.sections = [
 delete C.loops.L_emom;
 E.loops = ['L_erhythm', 'L_esing', 'L_erecite', 'L_ecrecite', 'L_emath', 'L_eeng', 'L_ezh', 'L_enarr', 'L_ezhstory', 'L_ecreative', 'L_eextra'];
 
-// ----- Emily -----
+// ----- The younger girl -----
 const W = C.loops.L_emweekly;
 const zhIds = ['lw_zhfables', 'lw_xgw', 'lw_cy', 'lw_jr', 'lw_ssj', 'lw_gs', 'lw_sh'];
 C.loops.L_mzhstory = { name: '中文故事 · one a day', items: zhIds.map(id => W.items.find(i => i.id === id)).concat([W.items.find(i => i.id === 'lw_news')]), rotN: { zh: 4 } };

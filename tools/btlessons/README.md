@@ -1,10 +1,10 @@
 
-## Year 1 (Emily)
+## Year 1 (the younger girl)
 
 Year 1 is laid out differently: the guide's pace gives five days a week, review days are worksheets, and most lessons end
 with two columns of problems (an equation over a word problem). `parse.py` reads these when the year is 1, and
 `build1.py` puts the days in the order of the pace, adds a day page for each practice, shopping, review or catch-up day,
-and maps Emily's ticks from the earlier Year 1 screen (btm.js) to the new lesson codes.
+and maps the younger girl's ticks from the earlier Year 1 screen (btm.js) to the new lesson codes.
 
 ```
 python3 extract.py AR.Y1.Bundle-Guide-2026.pdf y1_guide.json gd1y png

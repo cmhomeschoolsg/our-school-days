@@ -283,8 +283,8 @@
       (text
         ? '<div class="btns">' +
           (S0.zh
-            ? '<button class="btn small" data-act="cwadd" data-v="copy:emmaZ">Emma 的抄写</button><button class="btn small" data-act="cwadd" data-v="copy:emilyZ">Emily 的抄写</button><button class="btn small" data-act="cwadd" data-v="dict:emmaZ">Emma 的听写</button>'
-            : '<button class="btn small" data-act="cwadd" data-v="copy:emma">Add to Emma’s copywork</button><button class="btn small" data-act="cwadd" data-v="copy:emily">Add to Emily’s copywork</button><button class="btn small" data-act="cwadd" data-v="dict:emma">Add to Emma’s dictation</button>') +
+            ? '<button class="btn small" data-act="cwadd" data-v="copy:emmaZ">' + NM.emma + ' 的抄写</button><button class="btn small" data-act="cwadd" data-v="copy:emilyZ">' + NM.emily + ' 的抄写</button><button class="btn small" data-act="cwadd" data-v="dict:emmaZ">' + NM.emma + ' 的听写</button>'
+            : '<button class="btn small" data-act="cwadd" data-v="copy:emma">Add to ' + NM.emma + '’s copywork</button><button class="btn small" data-act="cwadd" data-v="copy:emily">Add to ' + NM.emily + '’s copywork</button><button class="btn small" data-act="cwadd" data-v="dict:emma">Add to ' + NM.emma + '’s dictation</button>') +
           '<button class="btn ghost small" data-act="cwclear">Clear</button></div>'
         : '') +
       '<p class="small muted" style="margin:6px 0 0">A copywork passage can be a sentence or two, or a verse. For dictation, a paragraph is about right.</p></div>';
@@ -335,11 +335,11 @@
     toast(
       d[0] === 'dict'
         ? zh
-          ? '加到 Emma 的听写了'
-          : 'Added to Emma’s dictation'
+          ? '加到 ' + NM.emma + ' 的听写了'
+          : 'Added to ' + NM.emma + '’s dictation'
         : zh
-          ? '加到 ' + (/^emma/.test(d[1]) ? 'Emma' : 'Emily') + ' 的抄写了'
-          : 'Added to ' + (d[1] === 'emma' ? 'Emma' : 'Emily') + '’s copywork'
+          ? '加到 ' + NM[/^emma/.test(d[1]) ? 'emma' : 'emily'] + ' 的抄写了'
+          : 'Added to ' + NM[d[1] === 'emma' ? 'emma' : 'emily'] + '’s copywork'
     );
     refreshSheet();
   }
@@ -430,7 +430,7 @@
     var z = cwState(who),
       L = bankList(z.b),
       tab = ui.cwTab || 'today',
-      name = who0 === 'emma' ? 'Emma' : 'Emily';
+      name = NM[who0 === 'emma' ? 'emma' : 'emily'];
     var body =
       '<div class="seg" role="group" style="margin-bottom:8px">' +
       [
@@ -754,7 +754,7 @@
     } else after();
   }
 
-  // ---------- prepared dictation (Emma) ----------
+  // ---------- prepared dictation (the older girl) ----------
   // Home Education, Part V: the child studies the passage until she can see the words she is unsure of with her eyes shut;
   // then it is given clause by clause; a word written wrongly is studied and written again correctly.
   function dcClauses(text) {
@@ -832,7 +832,7 @@
         .join('') +
       '</div>';
     var noP =
-      '<div class="card"><h3>No passage yet</h3><p style="margin:0">Open a reading and tap <b>✒️ Keep a passage</b> under it. Choose a paragraph and add it to Emma’s dictation.</p></div>';
+      '<div class="card"><h3>No passage yet</h3><p style="margin:0">Open a reading and tap <b>✒️ Keep a passage</b> under it. Choose a paragraph and add it to ' + NM.emma + '’s dictation.</p></div>';
     if (tab === 'prep') {
       if (!P) body += noP;
       else {
@@ -889,13 +889,13 @@
             '">The iPad reads</button></div>' +
             '<p class="small" style="margin:8px 0 0">' +
             (by === 'mum'
-              ? 'Mum holds the iPad so only she can see it, and reads each part when Emma is ready. Say the words; don’t say the commas and stops: Emma puts those in herself.'
+              ? 'Mum holds the iPad so only she can see it, and reads each part when ' + NM.emma + ' is ready. Say the words; don’t say the commas and stops: ' + NM.emma + ' puts those in herself.'
               : 'The words stay hidden. The iPad says one part at a time; tap <b>Ready</b> when you have written it.') +
             '</p>' +
             '<p class="small muted" style="margin:6px 0 0">' +
             cl.length +
             ' parts.' +
-            (st.ready ? '' : ' Emma hasn’t marked the passage as prepared yet.') +
+            (st.ready ? '' : ' ' + NM.emma + ' hasn’t marked the passage as prepared yet.') +
             '</p>' +
             '<div class="btns" style="margin-top:8px"><button class="btn" data-act="dcstart" data-v="' +
             by +
@@ -929,7 +929,7 @@
             '<div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="dcstop">Stop</button></div></div>';
         }
         body +=
-          '<details class="card"><summary style="cursor:pointer;font-weight:700">For Mum: saying it again</summary><p class="small" style="margin:6px 0">Mason gave each part “repeated once”, instead of the usual three or four times with questions, so that the child listens with full attention the first time. Choose what suits Emma; the app notes how often each part was asked for again.</p><div class="seg">' +
+          '<details class="card"><summary style="cursor:pointer;font-weight:700">For Mum: saying it again</summary><p class="small" style="margin:6px 0">Mason gave each part “repeated once”, instead of the usual three or four times with questions, so that the child listens with full attention the first time. Choose what suits ' + NM.emma + '; the app notes how often each part was asked for again.</p><div class="seg">' +
           [
             ['any', 'As often as needed'],
             ['once', 'Once'],
@@ -1055,7 +1055,7 @@
     }
     if (tickId) body += '<div class="btns">' + tickButton(tickId, 'Done', 'I did it') + '</div>';
     body += '<p class="small muted">Charlotte Mason, Home Education, Part V, “Spelling and Dictation”.</p>';
-    return { title: 'Dictation · Emma', who: 'emma', body: body };
+    return { title: 'Dictation · ' + NM.emma, who: 'emma', body: body };
   }
   function dcStudyHTML(w) {
     var hid = ui.dcHide;

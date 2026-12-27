@@ -182,9 +182,9 @@
     body += calCardHTML() + pyCard() + sayVoiceCard();
     body += ubCardHTML();
     body +=
-      '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';
+      '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">' + NM.emma + '\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">' + NM.emily + '\'s book</button></div></div>';
     body +=
-      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guides. Emily: Arithmetic Year 1, day by day as the guide’s pace sets it, the step on the left and her table, sheets and board on the right; 🔊 Listen reads it to her. Emma: her placement check and Year 5 lessons.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btp:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btp:emma">Emma</button></div>' +
+      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guides. ' + NM.emily + ': Arithmetic Year 1, day by day as the guide’s pace sets it, the step on the left and her table, sheets and board on the right; 🔊 Listen reads it to her. ' + NM.emma + ': her placement check and Year 5 lessons.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btp:emily">' + NM.emily + '</button><button class="btn ghost small" data-act="sheet" data-v="btp:emma">' + NM.emma + '</button></div>' +
       btCodeHTML() +
       '</div>';
     body +=
@@ -235,7 +235,7 @@
     var h = '';
     if (S.profile !== 'emily') {
       h += row(
-        "Emma's poem",
+        NM.emma + "'s poem",
         'poem_emma',
         C.poets.emma.poems.map(function (p) {
           return p.title;
@@ -262,7 +262,7 @@
       h += row('Music', 'music', C.music.list);
     } else {
       h += row(
-        "Emily's poem",
+        NM.emily + "'s poem",
         'poem_emily',
         C.poets.emily.poems.map(function (p) {
           return p.title;

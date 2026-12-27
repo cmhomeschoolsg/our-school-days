@@ -32,7 +32,7 @@ async def run():
     problems = []; opened = 0; pressed = 0
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=CHROME, args=['--no-sandbox', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required'])
-        for who, label in [('emma', "Emma's list"), ('emily', "Emily's list"), ('all', 'Everything')]:
+        for who, label in [(w, w.title() + "'s list") for w in ('emma', 'emily')] + [('all', 'Everything')]:
             ctx = await b.new_context(viewport={'width': 820, 'height': 1180})
             pg = await ctx.new_page()
             errs = []

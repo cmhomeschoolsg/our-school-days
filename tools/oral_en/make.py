@@ -1,4 +1,4 @@
-# English oral practice for Emma (PSLE 2025 format). Scripts and questions written by Claude.
+# English oral practice for the older girl (PSLE 2025 format). Scripts and questions written by Claude.
 # Photos: Wikimedia Commons, chosen and looked at one by one; the credit and licence for each are kept with it.
 import json
 P = json.load(open('photos.json'))
@@ -38,7 +38,7 @@ s('The lantern walk',
 
 s('Join our beach clean-up',
   'You are speaking to the residents of your estate at a meeting. You want them to join a beach clean-up next Saturday.',
-  "Good evening, neighbours. My name is Emma, and I live in Block 32.\n"
+  "Good evening, neighbours. My name is Mei, and I live in Block 32.\n"
   "Last month, my family went to the beach. I wanted to build a sandcastle, but I kept finding plastic in the sand: bottle caps, straws, and even an old slipper. One seagull was pecking at a plastic bag. I felt so sad.\n"
   "That is why I am here tonight. Next Saturday morning, at eight o'clock, a group of volunteers will clean up the beach at East Coast Park. We need as many helpers as possible.\n"
   "You do not need to bring anything. We will give you gloves, bags and a cold drink. Children are welcome, as long as they come with an adult.\n"

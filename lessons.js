@@ -6255,7 +6255,7 @@ window.SDLessons = {
 "p6fdiv": [
 {
 "title": "Dividing fractions, part 1",
-"overview": "This week Emma learns where fractions come from and how to divide them by whole numbers, the way Ray builds it: first by dividing the numerator, then by multiplying the denominator when the numerator will not divide, then how many times a fraction is contained in a whole number. The thread through the week is Ahmes, the Egyptian scribe who shared loaves among ten men.",
+"overview": "This week she learns where fractions come from and how to divide them by whole numbers, the way Ray builds it: first by dividing the numerator, then by multiplying the denominator when the numerator will not divide, then how many times a fraction is contained in a whole number. The thread through the week is Ahmes, the Egyptian scribe who shared loaves among ten men.",
 "needs": [
 "Mixed numbers and improper fractions; fraction of a set; unlike fractions",
 "Equivalent fractions; simplest form; related fractions",

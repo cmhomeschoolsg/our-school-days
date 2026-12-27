@@ -56,7 +56,7 @@
   function ubJobName(itemId) {
     var n = '';
     eachJob(function (it, who) {
-      if (it.id === itemId) n = (who === 'emma' ? 'Emma' : 'Emily') + ' · ' + it.label;
+      if (it.id === itemId) n = NM[who === 'emma' ? 'emma' : 'emily'] + ' · ' + it.label;
     });
     return n;
   }
@@ -475,7 +475,7 @@
         (!it.pick &&
           /read|literature|evening|history|geograph|science|plutarch|shakespeare|故事|阅读|晚读/i.test(it.label))
       )
-        jobs.push([it.id, (who === 'emma' ? 'Emma' : 'Emily') + ' · ' + it.label]);
+        jobs.push([it.id, NM[who === 'emma' ? 'emma' : 'emily'] + ' · ' + it.label]);
     });
     return (
       '<div class="card"><h3>Books to read in the app</h3><p class="small muted" style="margin:0 0 8px">Add a book as a text file, an EPUB (without copy protection) or a PDF with real text. It is split into chapters; the girls read it here, mark where they stop, keep sentences for copywork, and narrate at the end of each chapter. Books stay on your iPads and your family’s cloud copy only.</p>' +

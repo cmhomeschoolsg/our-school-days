@@ -1,7 +1,19 @@
-/* Our School Days — offline checklist for Emma and Emily. Notes From Another Mother. */
+/* Our School Days — offline checklist for both girls. Notes From Another Mother. */
 (function () {
   'use strict';
   var C = window.CONTENT;
+  // The girls' names are not written out in this code, because the code is public. On screen each name is made from
+  // her id with a capital letter. The ids themselves stay as they are: all her saved ticks are stored under them.
+  // In data/content.js, {emma} and {emily} stand for the names and are filled in here.
+  var NM = {};
+  ['emma', 'emily'].forEach(function (id) { NM[id] = id.charAt(0).toUpperCase() + id.slice(1); });
+  (function fill(o) {
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (typeof v === 'string') { if (v.indexOf('{em') > -1) o[k] = v.replace(/\{(emma|emily)\}/g, function (m, id) { return NM[id]; }); }
+      else if (v && typeof v === 'object') fill(v);
+    });
+  })(C);
   var KEY = 'nfam-schooldays-v1';
   var app = document.getElementById('app');
 
@@ -975,8 +987,8 @@
   }
   function profileButtons() {
     return [
-      ['emma', 'Emma', "Emma's list"],
-      ['emily', 'Emily', "Emily's list"],
+      ['emma', NM.emma, NM.emma + "'s list"],
+      ['emily', NM.emily, NM.emily + "'s list"],
       ['all', 'Everything', "Both lists, for Mum's phone or iPad"]
     ]
       .map(function (o) {
@@ -1238,7 +1250,7 @@
     var ci = calInfo(n);
     return fmtDate(n) + (ci.term && ci.term.name ? ' (' + ci.term.name + ')' : '');
   }
-  // Emma's Sunday reading: Trial and Triumph (Hannula, 1999; her own copy). Shown on Sundays only. It is not school
+  // The older girl's Sunday reading: Trial and Triumph (Hannula, 1999; her own copy). Shown on Sundays only. It is not school
   // work, so it never counts as missed. She ticks the chapter she read; the next one is offered next Sunday.
   function sunRec() { S.sunread = S.sunread || { next: 1, days: {} }; S.sunread.days = S.sunread.days || {}; return S.sunread; }
   function sundayHTML() {
@@ -2854,7 +2866,7 @@
       case 'narr':
         return narrSheet(name.slice(5), arg && arg.label);
       case 'copy':
-        // A row opens its own language (copy:emily:zh is Emily's 中文抄写 row); the English / 中文 switch on the page still works.
+        // A row opens its own language (copy:emily:zh is the younger girl's 中文抄写 row); the English / 中文 switch on the page still works.
         if (ui.cwOpen !== name) {
           ui.cwOpen = name;
           ui.cwLang = parts[2] === 'zh' ? 'zh' : 'en';
@@ -2929,9 +2941,9 @@
         who: 'together',
         body:
           '<p class="small muted" style="margin:0">One poem from each girl\'s poet. These are the same poems as on their own lists: a poem read here counts there too, and the other way round.</p>' +
-          poemCard('emma', 'poem_emma', 'For Emma · ' + C.poets.emma.poet) +
+          poemCard('emma', 'poem_emma', 'For ' + NM.emma + ' · ' + C.poets.emma.poet) +
           poemListHTML('emma', 'poem_emma') +
-          poemCard('emily', 'poem_emily', 'For Emily · ' + C.poets.emily.poet) +
+          poemCard('emily', 'poem_emily', 'For ' + NM.emily + ' · ' + C.poets.emily.poet) +
           poemListHTML('emily', 'poem_emily') +
           '<div class="btns">' +
           tickButton(tickId, 'Poetry done', 'We read our poems') +
@@ -3040,8 +3052,8 @@
     var i = S.ptr['bible_' + track] ? S.ptr['bible_' + track].i : 0;
     return T.lessons[i] || null;
   }
-  // ---------- read aloud (Emily) ----------
-  // Emily can't read on her own yet, so on her pages the tablet's own voice reads the words to her:
+  // ---------- read aloud (the younger girl) ----------
+  // The younger girl can't read on her own yet, so on her pages the tablet's own voice reads the words to her:
   // 🔊 at the top reads the page from what is on the screen, and tapping any words reads from there
   // to the end of that card (tapping one Chinese character says just that character).
   // Chinese is read with a Chinese voice, English with an English one; pinyin is never read out.
@@ -3298,7 +3310,7 @@
       });
     };
     return (
-      '<div class="card"><h3>🔊 Read-aloud voices (this iPad)</h3><p class="small muted" style="margin:0 0 8px">The voices that read Emily\'s pages to her. They are the iPad\'s own voices: free, and they work without internet.</p>' +
+      '<div class="card"><h3>🔊 Read-aloud voices (this iPad)</h3><p class="small muted" style="margin:0 0 8px">The voices that read ' + NM.emily + '\'s pages to her. They are the iPad\'s own voices: free, and they work without internet.</p>' +
       '<p style="margin:0 0 4px"><b>English</b></p><div class="btns" style="margin:0 0 10px">' + sel(false) +
       '<button class="btn ghost small" data-act="say-try" data-v="en">▶ Try</button></div>' +
       '<p style="margin:0 0 4px"><b>中文 · Chinese</b></p><div class="btns" style="margin:0 0 10px">' + sel(true) +
@@ -3477,7 +3489,7 @@
     sayFrom(blocks, i, false);
   }
 
-  // Tapping words on Emily's page reads them.
+  // Tapping words on the younger girl's page reads them.
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
@@ -4334,7 +4346,7 @@
   // Grown-ups › Lesson timer: each girl's minutes, and the chime
   function ltCardHTML() {
     return (
-      '<div class="card"><h3>Lesson timer</h3><p class="small muted" style="margin:0 0 8px">When a girl opens a job on her Today list, a small countdown shows how long is left, with a soft chime at the end. Change the minutes for each job here.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="ltmins:emma">Emma’s minutes</button><button class="btn ghost small" data-act="sheet" data-v="ltmins:emily">Emily’s minutes</button></div></div>'
+      '<div class="card"><h3>Lesson timer</h3><p class="small muted" style="margin:0 0 8px">When a girl opens a job on her Today list, a small countdown shows how long is left, with a soft chime at the end. Change the minutes for each job here.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="ltmins:emma">' + NM.emma + '’s minutes</button><button class="btn ghost small" data-act="sheet" data-v="ltmins:emily">' + NM.emily + '’s minutes</button></div></div>'
     );
   }
   // Grown-ups › Lesson timer: today's and this week's work added up
@@ -5373,8 +5385,8 @@
       (text
         ? '<div class="btns">' +
           (S0.zh
-            ? '<button class="btn small" data-act="cwadd" data-v="copy:emmaZ">Emma 的抄写</button><button class="btn small" data-act="cwadd" data-v="copy:emilyZ">Emily 的抄写</button><button class="btn small" data-act="cwadd" data-v="dict:emmaZ">Emma 的听写</button>'
-            : '<button class="btn small" data-act="cwadd" data-v="copy:emma">Add to Emma’s copywork</button><button class="btn small" data-act="cwadd" data-v="copy:emily">Add to Emily’s copywork</button><button class="btn small" data-act="cwadd" data-v="dict:emma">Add to Emma’s dictation</button>') +
+            ? '<button class="btn small" data-act="cwadd" data-v="copy:emmaZ">' + NM.emma + ' 的抄写</button><button class="btn small" data-act="cwadd" data-v="copy:emilyZ">' + NM.emily + ' 的抄写</button><button class="btn small" data-act="cwadd" data-v="dict:emmaZ">' + NM.emma + ' 的听写</button>'
+            : '<button class="btn small" data-act="cwadd" data-v="copy:emma">Add to ' + NM.emma + '’s copywork</button><button class="btn small" data-act="cwadd" data-v="copy:emily">Add to ' + NM.emily + '’s copywork</button><button class="btn small" data-act="cwadd" data-v="dict:emma">Add to ' + NM.emma + '’s dictation</button>') +
           '<button class="btn ghost small" data-act="cwclear">Clear</button></div>'
         : '') +
       '<p class="small muted" style="margin:6px 0 0">A copywork passage can be a sentence or two, or a verse. For dictation, a paragraph is about right.</p></div>';
@@ -5425,11 +5437,11 @@
     toast(
       d[0] === 'dict'
         ? zh
-          ? '加到 Emma 的听写了'
-          : 'Added to Emma’s dictation'
+          ? '加到 ' + NM.emma + ' 的听写了'
+          : 'Added to ' + NM.emma + '’s dictation'
         : zh
-          ? '加到 ' + (/^emma/.test(d[1]) ? 'Emma' : 'Emily') + ' 的抄写了'
-          : 'Added to ' + (d[1] === 'emma' ? 'Emma' : 'Emily') + '’s copywork'
+          ? '加到 ' + NM[/^emma/.test(d[1]) ? 'emma' : 'emily'] + ' 的抄写了'
+          : 'Added to ' + NM[d[1] === 'emma' ? 'emma' : 'emily'] + '’s copywork'
     );
     refreshSheet();
   }
@@ -5520,7 +5532,7 @@
     var z = cwState(who),
       L = bankList(z.b),
       tab = ui.cwTab || 'today',
-      name = who0 === 'emma' ? 'Emma' : 'Emily';
+      name = NM[who0 === 'emma' ? 'emma' : 'emily'];
     var body =
       '<div class="seg" role="group" style="margin-bottom:8px">' +
       [
@@ -5844,7 +5856,7 @@
     } else after();
   }
 
-  // ---------- prepared dictation (Emma) ----------
+  // ---------- prepared dictation (the older girl) ----------
   // Home Education, Part V: the child studies the passage until she can see the words she is unsure of with her eyes shut;
   // then it is given clause by clause; a word written wrongly is studied and written again correctly.
   function dcClauses(text) {
@@ -5922,7 +5934,7 @@
         .join('') +
       '</div>';
     var noP =
-      '<div class="card"><h3>No passage yet</h3><p style="margin:0">Open a reading and tap <b>✒️ Keep a passage</b> under it. Choose a paragraph and add it to Emma’s dictation.</p></div>';
+      '<div class="card"><h3>No passage yet</h3><p style="margin:0">Open a reading and tap <b>✒️ Keep a passage</b> under it. Choose a paragraph and add it to ' + NM.emma + '’s dictation.</p></div>';
     if (tab === 'prep') {
       if (!P) body += noP;
       else {
@@ -5979,13 +5991,13 @@
             '">The iPad reads</button></div>' +
             '<p class="small" style="margin:8px 0 0">' +
             (by === 'mum'
-              ? 'Mum holds the iPad so only she can see it, and reads each part when Emma is ready. Say the words; don’t say the commas and stops: Emma puts those in herself.'
+              ? 'Mum holds the iPad so only she can see it, and reads each part when ' + NM.emma + ' is ready. Say the words; don’t say the commas and stops: ' + NM.emma + ' puts those in herself.'
               : 'The words stay hidden. The iPad says one part at a time; tap <b>Ready</b> when you have written it.') +
             '</p>' +
             '<p class="small muted" style="margin:6px 0 0">' +
             cl.length +
             ' parts.' +
-            (st.ready ? '' : ' Emma hasn’t marked the passage as prepared yet.') +
+            (st.ready ? '' : ' ' + NM.emma + ' hasn’t marked the passage as prepared yet.') +
             '</p>' +
             '<div class="btns" style="margin-top:8px"><button class="btn" data-act="dcstart" data-v="' +
             by +
@@ -6019,7 +6031,7 @@
             '<div class="btns" style="justify-content:center"><button class="btn ghost small" data-act="dcstop">Stop</button></div></div>';
         }
         body +=
-          '<details class="card"><summary style="cursor:pointer;font-weight:700">For Mum: saying it again</summary><p class="small" style="margin:6px 0">Mason gave each part “repeated once”, instead of the usual three or four times with questions, so that the child listens with full attention the first time. Choose what suits Emma; the app notes how often each part was asked for again.</p><div class="seg">' +
+          '<details class="card"><summary style="cursor:pointer;font-weight:700">For Mum: saying it again</summary><p class="small" style="margin:6px 0">Mason gave each part “repeated once”, instead of the usual three or four times with questions, so that the child listens with full attention the first time. Choose what suits ' + NM.emma + '; the app notes how often each part was asked for again.</p><div class="seg">' +
           [
             ['any', 'As often as needed'],
             ['once', 'Once'],
@@ -6145,7 +6157,7 @@
     }
     if (tickId) body += '<div class="btns">' + tickButton(tickId, 'Done', 'I did it') + '</div>';
     body += '<p class="small muted">Charlotte Mason, Home Education, Part V, “Spelling and Dictation”.</p>';
-    return { title: 'Dictation · Emma', who: 'emma', body: body };
+    return { title: 'Dictation · ' + NM.emma, who: 'emma', body: body };
   }
   function dcStudyHTML(w) {
     var hid = ui.dcHide;
@@ -7104,7 +7116,7 @@
     });
     body += '<div class="btns">' + tickButton(tickId, 'Recitation done', 'Recitation done for today') + '</div>';
     return {
-      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + (who === 'emma' ? 'Emma' : 'Emily'),
+      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + NM[who === 'emma' ? 'emma' : 'emily'],
       who: who,
       body: body
     };
@@ -7162,7 +7174,7 @@
         '</button></div>';
     }
     return {
-      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + (who === 'emma' ? 'Emma' : 'Emily'),
+      title: (zh ? 'Chinese recitation · ' : 'Recitation · ') + NM[who === 'emma' ? 'emma' : 'emily'],
       who: who,
       body: body
     };
@@ -7727,7 +7739,7 @@
           who: view.who,
           body:
             '<div class="card pic"><div class="kicker">' +
-            (view.who === 'emma' ? 'Emma' : 'Emily') +
+            NM[view.who === 'emma' ? 'emma' : 'emily'] +
             ' · day ' +
             vx.n +
             '</div><h3>' +
@@ -7749,7 +7761,7 @@
         '<div class="card" style="--who:var(--' +
         add.who +
         ')"><div class="kicker">New drawing · ' +
-        (add.who === 'emma' ? 'Emma' : 'Emily') +
+        NM[add.who === 'emma' ? 'emma' : 'emily'] +
         '</div>' +
         '<label class="small" for="draw-goal">What kind of drawing?</label><select id="draw-goal" style="margin:4px 0 10px">' +
         AG.goals
@@ -7781,7 +7793,7 @@
             '<div class="card" style="--who:var(--' +
             who +
             ')"><div class="nav"><div class="kicker">' +
-            (who === 'emma' ? 'Emma' : 'Emily') +
+            NM[who === 'emma' ? 'emma' : 'emily'] +
             ' · ' +
             esc(G.form) +
             '</div><button class="btn small" data-act="drawadd" data-who="' +
@@ -8272,7 +8284,7 @@
           '<div class="pic">' +
           artImg(px.t, '') +
           '</div><p class="small muted" style="margin:6px 0">' +
-          (px.who === 'emma' ? 'Emma' : 'Emily') +
+          NM[px.who === 'emma' ? 'emma' : 'emily'] +
           (px.n ? ' · day ' + px.n : '') +
           '</p><div class="btns"><button class="btn ghost small" data-act="picview" data-k="' +
           pk +
@@ -8294,7 +8306,7 @@
           '<div style="margin:6px 0"><div class="nav"><b style="color:var(--' +
           w +
           ')">' +
-          (w === 'emma' ? 'Emma' : 'Emily') +
+          NM[w === 'emma' ? 'emma' : 'emily'] +
           '</b><button class="btn ghost small" data-act="picadd" data-k="' +
           pk +
           '" data-who="' +
@@ -8370,8 +8382,8 @@
       real = 'needle_' + nw;
       top = seg(
         [
-          ['emily', 'Emily'],
-          ['emma', 'Emma']
+          ['emily', NM.emily],
+          ['emma', NM.emma]
         ],
         nw,
         'needlewho'
@@ -8858,7 +8870,7 @@
   }
 
   // ---------- PINs (kept in the synced state) and the hook the sync module uses ----------
-  var PIN_WHO = { emma: 'Emma', emily: 'Emily', mum: 'Mum' };
+  var PIN_WHO = { emma: NM.emma, emily: NM.emily, mum: 'Mum' };
   function pinFor(profile) {
     return { emma: 'emma', emily: 'emily', together: 'mum', all: 'mum' }[profile] || 'mum';
   }
@@ -9094,7 +9106,7 @@
       })
       .join('');
     return (
-      '<div class="card"><h3>PINs</h3><p class="small muted" style="margin:0 0 8px">Emma and Emily type their PIN to open their own list. Mum’s PIN guards this Grown-ups page and the Together and Everything lists. PINs are shared by all your synced devices.</p><ul class="list">' +
+      '<div class="card"><h3>PINs</h3><p class="small muted" style="margin:0 0 8px">' + NM.emma + ' and ' + NM.emily + ' type their PIN to open their own list. Mum’s PIN guards this Grown-ups page and the Together and Everything lists. PINs are shared by all your synced devices.</p><ul class="list">' +
       rows +
       '</ul></div>'
     );
@@ -9102,7 +9114,7 @@
 
   // ---------- whole books: Aesop, 中国寓言, Blue Fairy Book, Our Island Story, Elementary Geography ----------
   var BK = window.BOOKS || {};
-  // Emma reads the same Chinese books herself, with her own place in each book.
+  // The older girl reads the same Chinese books herself, with her own place in each book.
   ['zh', 'xgw', 'cy', 'jr', 'ssj', 'sj', 'ss', 'qjs', 'gs', 'sh'].forEach(function (k) {
     if (BK[k] && !BK[k + 'E'])
       BK[k + 'E'] = {
@@ -9113,7 +9125,7 @@
         items: BK[k].items
       };
   });
-  // Emma reads Our Island Story too, with her own place in it.
+  // The older girl reads Our Island Story too, with her own place in it.
   if (BK.island && !BK.islandE)
     BK.islandE = {
       label: BK.island.label,
@@ -9168,7 +9180,7 @@
     return r.m;
   }
   // A book that moved to a new key keeps her place and her ticks, once.
-  // Emily's Hillyer was a chapter list from Mum's copy (AO chapters 47, 49-53); now the whole 1924 text, where they are Stories 45, 47-51.
+  // The younger girl's Hillyer was a chapter list from Mum's copy (AO chapters 47, 49-53); now the whole 1924 text, where they are Stories 45, 47-51.
   var BOOK_MOVES = [{ from: 'hillyerHM', to: 'hillyer24M', map: [45, 47, 48, 49, 50, 51], start: 45 }];
   function bookMoves() {
     var changed = false;
@@ -10004,7 +10016,7 @@
         .join('') +
       '</ul></details>';
     b +=
-      '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">These are Charlotte Mason’s own grammar lessons, one a week. Her “To be learnt” lines are kept as she wrote them; the explanations are in plainer words with her examples, and her long exercises (often 10 to 60 sentences) are cut to a few. Older children may go faster: if Emma already knows a lesson well, open “All lessons” and mark it done. Her Form II programme also asked every week for subjects, verbs and objects to be pointed out in the children’s own books; that is the last step of each lesson.</p><p class="small muted" style="margin:8px 0 0">' +
+      '<details class="card"><summary style="cursor:pointer;font-weight:800">For Mum</summary><p style="margin:8px 0 0">These are Charlotte Mason’s own grammar lessons, one a week. Her “To be learnt” lines are kept as she wrote them; the explanations are in plainer words with her examples, and her long exercises (often 10 to 60 sentences) are cut to a few. Older children may go faster: if ' + NM.emma + ' already knows a lesson well, open “All lessons” and mark it done. Her Form II programme also asked every week for subjects, verbs and objects to be pointed out in the children’s own books; that is the last step of each lesson.</p><p class="small muted" style="margin:8px 0 0">' +
       esc(G.src) +
       '</p></details>';
     return { title: 'Grammar', who: 'emma', body: b };
@@ -10352,7 +10364,7 @@
         '<div class="card">' +
         zhCard(
           '打开一个中文故事、圣经或者诗，点“✒️ 选句子”，把句子加到听写里。',
-          'Open a Chinese story, the Chinese Bible or a poem, tap ✒️ 选句子, and add the phrases to Emma’s 听写.'
+          'Open a Chinese story, the Chinese Bible or a poem, tap ✒️ 选句子, and add the phrases to ' + NM.emma + '’s 听写.'
         ) +
         '</div>'
       );
@@ -10734,7 +10746,7 @@
       '<p style="margin:8px 0 0"><b>What the clip shows:</b> ' +
       esc(c.what) +
       '</p>' +
-      '<p style="margin:8px 0 0">The passage was written by Claude on the same theme, about the length of a PSLE passage (the real 2017 one was 141 characters), with a little dialogue, using characters from Emma’s 《欢乐伙伴》 list' +
+      '<p style="margin:8px 0 0">The passage was written by Claude on the same theme, about the length of a PSLE passage (the real 2017 one was 141 characters), with a little dialogue, using characters from ' + NM.emma + '’s 《欢乐伙伴》 list' +
       (c.ownq ? '. The first two questions are the ones given in the clip’s own description' : '') +
       '. Hints are held back, as with the news: one at a time, only after she has had another try.</p>' +
       '<p style="margin:8px 0 0"><b>Guides worth watching once together:</b></p><ul style="margin:4px 0 0;padding-left:20px">' +
@@ -11357,7 +11369,7 @@
   function ubJobName(itemId) {
     var n = '';
     eachJob(function (it, who) {
-      if (it.id === itemId) n = (who === 'emma' ? 'Emma' : 'Emily') + ' · ' + it.label;
+      if (it.id === itemId) n = NM[who === 'emma' ? 'emma' : 'emily'] + ' · ' + it.label;
     });
     return n;
   }
@@ -11776,7 +11788,7 @@
         (!it.pick &&
           /read|literature|evening|history|geograph|science|plutarch|shakespeare|故事|阅读|晚读/i.test(it.label))
       )
-        jobs.push([it.id, (who === 'emma' ? 'Emma' : 'Emily') + ' · ' + it.label]);
+        jobs.push([it.id, NM[who === 'emma' ? 'emma' : 'emily'] + ' · ' + it.label]);
     });
     return (
       '<div class="card"><h3>Books to read in the app</h3><p class="small muted" style="margin:0 0 8px">Add a book as a text file, an EPUB (without copy protection) or a PDF with real text. It is split into chapters; the girls read it here, mark where they stop, keep sentences for copywork, and narrate at the end of each chapter. Books stay on your iPads and your family’s cloud copy only.</p>' +
@@ -11998,7 +12010,7 @@
       '</div></div>';
     body +=
       '<div class="card"><div class="kicker">' +
-      (self ? '先自己读一遍' : '读给Emily听，她也可以指着拼音读') +
+      (self ? '先自己读一遍' : '读给' + NM.emily + '听，她也可以指着拼音读') +
       '</div>' +
       '<div class="btns" style="margin:4px 0 8px">' +
       pyBtn('story') +
@@ -12143,7 +12155,7 @@
       '"' +
       (i < W.length - 1 ? '' : ' disabled') +
       '>下一篇 ›</button></div>';
-    return { title: '时事 · ' + (self ? 'Emma' : 'Emily'), who: who, body: body };
+    return { title: '时事 · ' + NM[self ? 'emma' : 'emily'], who: who, body: body };
   }
   function bookSheet(key) {
     if (key === 'fables') key = 'aesop';
@@ -13269,9 +13281,9 @@
     body += calCardHTML() + pyCard() + sayVoiceCard();
     body += ubCardHTML();
     body +=
-      '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">Emma\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">Emily\'s book</button></div></div>';
+      '<div class="card"><h3>Maths book (trial)</h3><p class="small muted" style="margin:0 0 8px">The new maths book, kept here while it is being worked on. It does not change Maths practice or tick anything on the girls\' lists, and its progress is kept separately.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="mbook:emma">' + NM.emma + '\'s book</button><button class="btn ghost small" data-act="sheet" data-v="mbook:emily">' + NM.emily + '\'s book</button></div></div>';
     body +=
-      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guides. Emily: Arithmetic Year 1, day by day as the guide’s pace sets it, the step on the left and her table, sheets and board on the right; 🔊 Listen reads it to her. Emma: her placement check and Year 5 lessons.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btp:emily">Emily</button><button class="btn ghost small" data-act="sheet" data-v="btp:emma">Emma</button></div>' +
+      '<div class="card"><h3>Maths, Beauty & Truth way</h3><p class="small muted" style="margin:0 0 8px">Your Beauty & Truth guides. ' + NM.emily + ': Arithmetic Year 1, day by day as the guide’s pace sets it, the step on the left and her table, sheets and board on the right; 🔊 Listen reads it to her. ' + NM.emma + ': her placement check and Year 5 lessons.</p><div class="btns"><button class="btn ghost small" data-act="sheet" data-v="btp:emily">' + NM.emily + '</button><button class="btn ghost small" data-act="sheet" data-v="btp:emma">' + NM.emma + '</button></div>' +
       btCodeHTML() +
       '</div>';
     body +=
@@ -13322,7 +13334,7 @@
     var h = '';
     if (S.profile !== 'emily') {
       h += row(
-        "Emma's poem",
+        NM.emma + "'s poem",
         'poem_emma',
         C.poets.emma.poems.map(function (p) {
           return p.title;
@@ -13349,7 +13361,7 @@
       h += row('Music', 'music', C.music.list);
     } else {
       h += row(
-        "Emily's poem",
+        NM.emily + "'s poem",
         'poem_emily',
         C.poets.emily.poems.map(function (p) {
           return p.title;
@@ -13432,14 +13444,14 @@
     }
   }
 
-  // ---------- Emily's reading lessons (Charlotte Mason: reading at sight, then by sound, then the whole poem) ----------
+  // ---------- The younger girl's reading lessons (Charlotte Mason: reading at sight, then by sound, then the whole poem) ----------
   var RD = window.READING || { poems: [], proper: [], method: { steps: [], notes: [] } };
   var RD_PROPER = {};
   (RD.proper || []).forEach(function (w) {
     RD_PROPER[w] = 1;
   });
   var RD_TICK = 'm_reading';
-  // Whose lessons are open: Emily learns every word of each poem; Emma, who reads fluently, builds only the longer, less common words.
+  // Whose lessons are open: The younger girl learns every word of each poem; the older girl, who reads fluently, builds only the longer, less common words.
   var RDW = 'emily';
   var RD_EMMA = (function () {
     var E = RD.emma || { list: [], poems: [] };
@@ -14635,7 +14647,7 @@
     }
   }
   // ---------- 识字: MOE 识读字 and 识写字, a few new characters a day, with spaced review ----------
-  // Emma follows the 《欢乐伙伴》 list (P1–P6), Emily the 《欢乐伙伴2.0》 list. Lists are in data/zi.js.
+  // The older girl follows the 《欢乐伙伴》 list (P1–P6), the younger girl the 《欢乐伙伴2.0》 list. Lists are in data/zi.js.
   // Reading: see the character, say it, check with the pinyin and words (and the voice), say whether you knew it.
   // Writing: copy new 识写字 three times looking, then on later days write them from memory and check.
   // Review gaps grow 1, 2, 4, 8 … school days, so breaks for travel do not pile up reviews.
@@ -17037,9 +17049,9 @@
     }
   }
 
-  // ---------- Number (Emily): Charlotte Mason arithmetic, Stephens' order with MOE add-ins (steps come from number.js) ----------
+  // ---------- Number (the younger girl): Charlotte Mason arithmetic, Stephens' order with MOE add-ins (steps come from number.js) ----------
   // Mum's lesson card (Math with Mom) shows the step she is on, how to teach it, and sums to say aloud.
-  // Emily's quick sums (Math practice) are short rounds of facts from the steps she has done: no hints, and a
+  // The younger girl's quick sums (Math practice) are short rounds of facts from the steps she has done: no hints, and a
   // wrong answer is not corrected and accepted; she simply gets a fresh question, and the missed fact comes back later.
   var NX = window.SDNumber || {
     steps: [],
@@ -17686,7 +17698,7 @@
     );
   }
 
-  // ---------- Emily's quick sums ----------
+  // ---------- The younger girl's quick sums ----------
   function nqSheet(tickId, who) {
     who = who || 'emily';
     ui.nq = ui.nq || {};
@@ -17959,8 +17971,8 @@
     { y: 6, id: 'p5interest', why: 'MOE P5. GST is Singapore\'s own; Beauty & Truth has interest but not GST or discounts.' },
     { y: 7, id: 'p6circle', why: 'MOE P6. Beauty & Truth names the circumference but no lesson finds it or a circle\'s area.' }
   ];
-  var GAP_FIRST = { emma: 4, emily: 2 }; // Emma is past the P1 and P2 ones
-  var GAP_BASE = { emma: 2021, emily: 2025 }; // B&T year by calendar year: Emma Year 5 in 2026, Emily Year 2 in 2027
+  var GAP_FIRST = { emma: 4, emily: 2 }; // The older girl is past the P1 and P2 ones
+  var GAP_BASE = { emma: 2021, emily: 2025 }; // B&T year by calendar year: The older girl Year 5 in 2026, the younger girl Year 2 in 2027
   function gapState(who) {
     var g = S.gap || (S.gap = {});
     var r = g[who] || (g[who] = {});
@@ -19732,7 +19744,7 @@
       '</div></div>'
     );
   }
-  // ---------- Long division: four short lessons Emma does on her own (Dec 2026) ----------
+  // ---------- Long division: four short lessons the older girl does on her own (Dec 2026) ----------
   // Dividing by a two- and three-digit number. She missed Beauty & Truth's own long-division lessons (AR Y3 T3 W4-W5,
   // AR Y4 T3 W1-W2) when she came from another maths course. The words are ours; the method is B&T's (checked against
   // her guides 18 Dec 2026): estimate the answer first, write the table of the divisor (1x to 9x) at the side, then
@@ -21848,7 +21860,7 @@
   // ---------- their work: Mum's review, the past-work report, and end-of-term exams ----------
   // Every piece of work the girls keep (written narrations, recordings, photos of pages, drawings, crafts, exam answers)
   // is gathered from where each part of the app keeps it. Mum's marks live in S.rv[id] = { s: seen time, n: note, k: kept ⭐ }.
-  var KIDS = { emma: 'Emma', emily: 'Emily' };
+  var KIDS = { emma: NM.emma, emily: NM.emily };
   var SUBJ = [
     ['bible', 'Bible'],
     ['lit', 'Literature and tales'],
@@ -21912,7 +21924,7 @@
     });
     return JOBS;
   }
-  // Whose a book is: Emma's books end in E or say so; otherwise whichever list opens it.
+  // Whose a book is: The older girl's books end in E or say so; otherwise whichever list opens it.
   function bookWho(key) {
     var B = BK[key];
     if (B && KIDS[B.who]) return B.who;
@@ -22005,7 +22017,7 @@
         });
       });
     });
-    // dictation (Emma: English and 听写)
+    // dictation (the older girl: English and 听写)
     Object.keys(S.dc || {}).forEach(function (nm) {
       var z = S.dc[nm] || {},
         zh = /Z$/.test(nm);
@@ -22017,7 +22029,7 @@
         out.push({ id: 'dc:' + nm + ':' + k, who: nm.replace(/Z$/, ''), d: e.d || isoOfT(k), t: +k, subj: zh ? 'zh' : 'eng', kind: zh ? '听写 · Chinese dictation' : 'Dictation', title: P.s || '', text: (P.t || '') + miss });
       });
     });
-    // 作文 and 周记 (Emma), photos of her pages
+    // 作文 and 周记 (the older girl), photos of her pages
     var zw = (S.zw || {}).emma;
     if (zw)
       Object.keys(zw.log || {}).forEach(function (k) {
@@ -22207,7 +22219,7 @@
     };
     var body =
       '<p class="small muted" style="margin:0 0 8px">Narrations, recordings, photos of pages, drawings and exam answers, newest first. Mark each one as seen, add a short note if you like, and ⭐ the pieces worth keeping: the report can show only those.</p>' +
-      seg('wk-who', f, [['all', 'Both'], ['emma', 'Emma'], ['emily', 'Emily']]) +
+      seg('wk-who', f, [['all', 'Both'], ['emma', NM.emma], ['emily', NM.emily]]) +
       seg('wk-tab', tab, [['new', 'New · ' + newer.length], ['kept', '⭐ Kept'], ['all', 'Everything']]) +
       '<div class="btns" style="margin:0 0 8px"><button class="btn small" data-act="sheet" data-v="report">📄 Make a report</button>' +
       (tab === 'new' && newer.length ? '<button class="btn ghost small" data-act="wk-allseen">' + (ui.wkAllSeen ? 'Tap again: mark all ' + newer.length + ' as seen' : 'Mark all as seen') + '</button>' : '') +
@@ -22229,8 +22241,8 @@
       '<div class="card"><h3>Their work</h3><p class="small muted" style="margin:0 0 8px">Look over what the girls have done, add notes, and make a report for a term, a year or any dates, with the pieces of work at the back.</p><div class="btns">' +
       '<button class="btn small" data-act="sheet" data-v="work">Look at their work' + (n ? ' · ' + n + ' new' : '') + '</button>' +
       '<button class="btn ghost small" data-act="sheet" data-v="report">📄 Report</button>' +
-      '<button class="btn ghost small" data-act="sheet" data-v="exam:emma">📝 Emma’s exams</button>' +
-      '<button class="btn ghost small" data-act="sheet" data-v="exam:emily">📝 Emily’s exams</button>' +
+      '<button class="btn ghost small" data-act="sheet" data-v="exam:emma">📝 ' + NM.emma + '’s exams</button>' +
+      '<button class="btn ghost small" data-act="sheet" data-v="exam:emily">📝 ' + NM.emily + '’s exams</button>' +
       '</div></div>'
     );
   }
@@ -22741,7 +22753,7 @@
         qs.push(q);
       });
     });
-    // Emily's nature reading (Bass)
+    // The younger girl's nature reading (Bass)
     if (who === 'emily' && C.readings && C.readings.nature) {
       var R = C.readings.nature,
         p = (S.ptr['reading_nature'] || {}).i;
@@ -22807,7 +22819,7 @@
       '<p style="margin:0 0 6px">' +
       (written
         ? 'One question on each book you read this term. Answer in writing, telling all you know, as you would narrate. Take one or two a day, not all at once.'
-        : 'Emily tells each answer aloud, the way she narrates. Mum writes down what she says, or records it. One or two a day is plenty.') +
+        : NM.emily + ' tells each answer aloud, the way she narrates. Mum writes down what she says, or records it. One or two a day is plenty.') +
       '</p><p class="small muted" style="margin:0 0 8px">' +
       done +
       ' of ' +
@@ -23085,7 +23097,7 @@
   function srcTag(who, title) {
     return '<span class="srctag" title="' + esc(title || '') + '">' + esc(who) + '</span>';
   }
-  // ---------- PSLE practice (Emma): one part of a real school paper at a time; the Science topic map for Mum ----------
+  // ---------- PSLE practice (the older girl): one part of a real school paper at a time; the Science topic map for Mum ----------
   // Papers are school year-end (P5) and prelim (P6) papers from sgexampapers.com (data/psle.js). Nothing is written by us:
   // she works on paper, marks it with the paper's own answers (or Mum does), corrects what she got wrong, and keeps a photo.
   // S.psle = { at: { 'eng:p5': { p: paper, s: part } }, log: { key: entry }, top: { topicId: date taught }, lvl: 'p5'|'p6' }
@@ -23417,9 +23429,9 @@
       return x.e.not;
     });
     return (
-      '<div class="card"><h3>Emma’s PSLE (' +
+      '<div class="card"><h3>' + NM.emma + '’s PSLE (' +
       (PS.psleYear || 2028) +
-      ')</h3><p class="small muted" style="margin:0 0 8px">PSLE practice uses real school papers, one part at a time, on paper. From 4 Jan 2027 it is on Emma’s list.</p>' +
+      ')</h3><p class="small muted" style="margin:0 0 8px">PSLE practice uses real school papers, one part at a time, on paper. From 4 Jan 2027 it is on ' + NM.emma + '’s list.</p>' +
       '<div class="kicker">How often</div><div class="seg" role="group" style="margin:4px 0 8px">' +
       '<button data-act="ps-freq" data-v="4" aria-pressed="' +
       (n === 4) +
@@ -23456,7 +23468,7 @@
   function psleSciSheet() {
     var top = psState().top;
     var body =
-      '<p class="small muted" style="margin:0 0 8px">Every topic in MOE’s 2023 Primary Science syllabus (P3 to P6), where Emma meets it in the app, and the Charlotte Mason and Sabbath Mood books that teach it. Tick a topic when she has learnt it. Books marked archive.org can be read or borrowed there with your account.</p>';
+      '<p class="small muted" style="margin:0 0 8px">Every topic in MOE’s 2023 Primary Science syllabus (P3 to P6), where ' + NM.emma + ' meets it in the app, and the Charlotte Mason and Sabbath Mood books that teach it. Tick a topic when she has learnt it. Books marked archive.org can be read or borrowed there with your account.</p>';
     var flagged = psEntries('sci')
       .filter(function (x) {
         return x.e.not;

@@ -1,5 +1,5 @@
 """Clean the Internet Archive OCR text of Dorothy Mills, The Book of the Ancient World (1923, 2nd ed.)
-into chapters for Emma's app. Usage: python3 mills.py AncientWorld_djvu.txt out.json
+into chapters for the older girl's app. Usage: python3 mills.py AncientWorld_djvu.txt out.json
 Steps: drop the running heads and page numbers, join paragraphs split across pages, rejoin words
 split by line-end hyphens, mend common OCR slips, and mark the sections inside chapters."""
 import json, re, sys

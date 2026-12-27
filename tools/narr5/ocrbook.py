@@ -1,4 +1,4 @@
-"""Shared clean-up for books scanned by the Internet Archive (OCR text), used for Emma's narration books.
+"""Shared clean-up for books scanned by the Internet Archive (OCR text), used for the older girl's narration books.
 build(body_lines, titles, ...) -> chapters. A book's own script cuts out the body and puts a line '§CHAP§'
 where each chapter begins; this drops running heads and page numbers, joins paragraphs split across pages,
 rejoins words split at line ends, keeps poems as poems, drops picture noise, and mends OCR slips."""

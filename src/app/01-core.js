@@ -1,7 +1,19 @@
-/* Our School Days — offline checklist for Emma and Emily. Notes From Another Mother. */
+/* Our School Days — offline checklist for both girls. Notes From Another Mother. */
 (function () {
   'use strict';
   var C = window.CONTENT;
+  // The girls' names are not written out in this code, because the code is public. On screen each name is made from
+  // her id with a capital letter. The ids themselves stay as they are: all her saved ticks are stored under them.
+  // In data/content.js, {emma} and {emily} stand for the names and are filled in here.
+  var NM = {};
+  ['emma', 'emily'].forEach(function (id) { NM[id] = id.charAt(0).toUpperCase() + id.slice(1); });
+  (function fill(o) {
+    Object.keys(o).forEach(function (k) {
+      var v = o[k];
+      if (typeof v === 'string') { if (v.indexOf('{em') > -1) o[k] = v.replace(/\{(emma|emily)\}/g, function (m, id) { return NM[id]; }); }
+      else if (v && typeof v === 'object') fill(v);
+    });
+  })(C);
   var KEY = 'nfam-schooldays-v1';
   var app = document.getElementById('app');
 
@@ -975,8 +987,8 @@
   }
   function profileButtons() {
     return [
-      ['emma', 'Emma', "Emma's list"],
-      ['emily', 'Emily', "Emily's list"],
+      ['emma', NM.emma, NM.emma + "'s list"],
+      ['emily', NM.emily, NM.emily + "'s list"],
       ['all', 'Everything', "Both lists, for Mum's phone or iPad"]
     ]
       .map(function (o) {
@@ -1238,7 +1250,7 @@
     var ci = calInfo(n);
     return fmtDate(n) + (ci.term && ci.term.name ? ' (' + ci.term.name + ')' : '');
   }
-  // Emma's Sunday reading: Trial and Triumph (Hannula, 1999; her own copy). Shown on Sundays only. It is not school
+  // The older girl's Sunday reading: Trial and Triumph (Hannula, 1999; her own copy). Shown on Sundays only. It is not school
   // work, so it never counts as missed. She ticks the chapter she read; the next one is offered next Sunday.
   function sunRec() { S.sunread = S.sunread || { next: 1, days: {} }; S.sunread.days = S.sunread.days || {}; return S.sunread; }
   function sundayHTML() {
