@@ -30,6 +30,7 @@ It runs on the iPads with no internet once it has been opened, and saves the gir
 | 02-sheets | the page that opens when a job is tapped; ‹ Back to the page it was opened from (a pile of pages, also the iPad's swipe from the left edge and a phone's back button) |
 | 02b-read-aloud | 🔊 read to me on the younger girl's pages: the iPad's own voice, Chinese and English, tap any words to hear them |
 | 02c-bookmark | 🔖 on every page (tap where you stopped, tap again to take it away, goes back to it) and the tick lists for subjects that go in order (tick, untick, done up to here, go) |
+| 02e-pinyin | 拼音 over every Chinese instruction, question, button and heading, added by itself when a page opens; `data-nopy` on any part keeps it bare |
 | 03-bible-smyth | Bible readings, Smyth's references, place markers |
 | 04-copywork-dictation | copywork and prepared dictation |
 | 05-narration-recordings | narrations and recordings kept over time |

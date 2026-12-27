@@ -43,6 +43,11 @@ for f in sorted(glob.glob(os.path.join(work, '*.json'))):
     hsf = os.path.join(work, 'hs', os.path.splitext(P['pdf'])[0] + '.json')
     HS = json.load(open(hsf)) if os.path.exists(hsf) else {}
     hs = {}
+    # the words of each Chinese question picture (instructions, questions, choices), shown with pinyin under the picture:
+    # rd/<paper>.json = {"sec-n": [lines]} from rdconv.py ('# ' instruction, {word} = no pinyin, [word] = underlined)
+    rdf = os.path.join(work, 'rd', os.path.splitext(P['pdf'])[0] + '.json')
+    RD = json.load(open(rdf)) if os.path.exists(rdf) else {}
+    rd = {}
     for it in J['items']:
         img = it['img'][:-4]
         put(img, open(os.path.join(work, it['img']), 'rb').read())
@@ -57,6 +62,8 @@ for f in sorted(glob.glob(os.path.join(work, '*.json'))):
         if e: ex[it['id']] = e
         h = HS.get('%s-%s' % (it['sec'], it['n']))
         if h: hs[it['id']] = h
+        r = RD.get('%s-%s' % (it['sec'], it['n']))
+        if r: rd[it['id']] = r
         kp[it['id']] = it['kp'] if isinstance(it['kp'], list) else [it['kp']]
     # the answer key pages, for Mum
     pdf = os.path.join(work, 'pdf', P['pdf'])
@@ -67,7 +74,7 @@ for f in sorted(glob.glob(os.path.join(work, '*.json'))):
             im = Image.open(src).convert('L').convert('P', palette=Image.ADAPTIVE, colors=16)
             out = td + '/o.png'; im.save(out, optimize=True); os.remove(src)
             put('%s-k%d' % (pid, n), open(out, 'rb').read())
-    put(pid, json.dumps({'a': ans, 'kp': kp, 'ex': ex, 'hs': hs}, ensure_ascii=False).encode())
+    put(pid, json.dumps(dict({'a': ans, 'kp': kp, 'ex': ex, 'hs': hs}, **({'rd': rd} if rd else {})), ensure_ascii=False).encode())
     papers.append({'id': pid, 'subj': P['subj'], 'sc': P['sc'], 'y': P['y'], 'x': P['x'], 'lvl': P['lvl'], 'secs': secs, 'items': items})
     print(pid, len(items), 'questions,', len(ex), 'explained,', len(hs), 'with help steps')
 json.dump({'papers': papers}, open(os.path.join(ROOT, 'tools', 'psle', 'bank.json'), 'w'), ensure_ascii=False, indent=0)

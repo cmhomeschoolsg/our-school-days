@@ -77,6 +77,7 @@
   // Pinyin on or off, for each kind of Chinese text. 识字, the Chinese stories and recitation start with it off;
   // everything else (the Bible, 唐诗, ...) starts with it on. Mum can change each one here or on the page itself.
   var PYAREAS = [
+    ['ins', '指示和问题 · instructions and questions', true],
     ['zi', '识字 · characters', false],
     ['story', '中文故事 · Chinese stories (and news)', false],
     ['recite', '背诵 · recitation', false],
@@ -104,7 +105,7 @@
   }
   function pyCard() {
     return (
-      '<div class="card"><h3>拼音 · Pinyin</h3><p class="small muted" style="margin:0 0 8px">Show pinyin over the characters, or hide it. With it hidden, she can still tap a character to see its pinyin.</p><ul class="list">' +
+      '<div class="card"><h3>拼音 · Pinyin</h3><p class="small muted" style="margin:0 0 8px">Show pinyin over the characters, or hide it. With it hidden, she can still tap a character to see its pinyin (not on instructions and questions).</p><ul class="list">' +
       PYAREAS.map(function (a) {
         var on = pyOn(a[0]);
         return (

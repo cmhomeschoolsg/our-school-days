@@ -562,6 +562,7 @@
           S.pyPref = S.pyPref || {};
           S.pyPref[a[0]] = a.length > 1 ? a[1] === '1' : !pyOn(a[0]);
           save();
+          if (a[0] === 'ins') render();
           refreshSheet();
         })();
         break;

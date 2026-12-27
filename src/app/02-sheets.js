@@ -18,6 +18,10 @@
   function navTitle(t) {
     var d = document.createElement('div');
     d.innerHTML = t || '';
+    // without the pinyin over the characters: the Back button gets its own
+    d.querySelectorAll('rt').forEach(function (r) {
+      r.remove();
+    });
     return (d.textContent || '').replace(/\s+/g, ' ').trim();
   }
   // a new page is opening: put the one she is on underneath it (or, if she is going to the page underneath, take it off)
@@ -188,6 +192,7 @@
       r.body +
       '</div></div>';
     document.body.appendChild(scrim);
+    pyx(scrim); // before scrolling back, so she stays at the same place
     var body = scrim.querySelector('.sheet-body');
     if (rerender) {
       body.scrollTop = keepScroll;

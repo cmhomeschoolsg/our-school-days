@@ -470,7 +470,7 @@
         '</p>' +
         ziWordsHTML(c, R.cover) +
         ziWriteHTML(c, false, R.cover) +
-        '<ol class="zi-steps"><li><b>Watch and listen.</b> Each stroke is drawn in red and its name is read out.</li><li><b>书空.</b> Watch again and write it in the air with your finger, saying each stroke name.</li><li><b>Copy it twice</b> in your Chinese book, saying the stroke names as you write. Look at the whole character first; do not trace.</li><li><b>Tap 🙈 Hide</b> and write it once more from memory. Then tap Show and check.</li></ol>' +
+        '<ol class="zi-steps"><li><b>Watch and listen.</b> Each stroke is drawn in red and its name is read out.</li><li><b>书空 (shū kōng).</b> Watch again and write it in the air with your finger, saying each stroke name.</li><li><b>Copy it twice</b> in your Chinese book, saying the stroke names as you write. Look at the whole character first; do not trace.</li><li><b>Tap 🙈 Hide</b> and write it once more from memory. Then tap Show and check.</li></ol>' +
         '<div class="btns">' +
         ziSayBtn(ziSayText(c)) +
         '<button class="btn" data-act="zi-next">I wrote it ›</button><button class="btn ghost" data-act="zi-known">I can already write it ✓</button></div>';

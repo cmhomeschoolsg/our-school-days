@@ -663,7 +663,7 @@
             '看一看每个词。看不准的字，闭上眼睛，在心里看清楚它，再写一次。',
             'Study each word. For any you are unsure of, close your eyes and see it, then write it once.'
           ) +
-          '<p style="font-family:var(--f-zh);font-size:24px;letter-spacing:2px;margin:8px 0">' +
+          '<p data-nopy style="font-family:var(--f-zh);font-size:24px;letter-spacing:2px;margin:8px 0">' +
           R.q
             .map(function (x) {
               return esc(x.w);
@@ -693,7 +693,7 @@
                 (R.wrong[i] ? '' : ' ghost') +
                 '" data-act="txwrong" data-v="' +
                 i +
-                '" style="font-family:var(--f-zh);font-size:20px">' +
+                '" data-nopy style="font-family:var(--f-zh);font-size:20px">' +
                 (R.wrong[i] ? '✗ ' : '') +
                 esc(x.w) +
                 '</button>'
@@ -834,7 +834,7 @@
           : '10:00';
       })() +
       '</span></div>' +
-      '<p style="font-family:var(--f-zh);font-size:21px;line-height:1.9;margin:10px 0">' +
+      '<p data-nopy style="font-family:var(--f-zh);font-size:21px;line-height:1.9;margin:10px 0">' +
       esc(c.p) +
       '</p>' +
       '<div class="or-vid"><iframe src="https://www.youtube.com/embed/' +

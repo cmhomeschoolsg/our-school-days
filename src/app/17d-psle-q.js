@@ -241,6 +241,33 @@
     }
     return out + '</div>';
   }
+  // The words of a Chinese question picture (its instructions, questions and choices, not the reading passage), typed so that
+  // they carry pinyin (02e-pinyin.js). Locked with the answers: rd[id] = lines; '# ' instruction, 'Q21 ' question,
+  // '(1) ' choice, [word] underlined in the paper, {word} underlined and left without pinyin because its pinyin is the answer.
+  function psqReadHTML(pid, id) {
+    var P = PSQ.papers[pid],
+      L = P && P.rd ? P.rd[id] : null;
+    if (!L || !L.length) return '';
+    var shut = ui.psqRdShut;
+    return (
+      '<div class="card psq-rd"><div class="btns" style="align-items:center;justify-content:space-between"><b>题目 · The questions, with pinyin</b><button class="btn ghost small" data-act="psq-rd">' +
+      (shut ? 'Show' : 'Hide') +
+      '</button></div>' +
+      (shut
+        ? ''
+        : L.map(function (l) {
+            var ins = l.indexOf('# ') === 0;
+            return (
+              '<p class="' + (ins ? 'ins' : /^(Q\d|第.题)/.test(l) ? 'q' : /^[(•]/.test(l) ? 'o' : '') + '">' +
+              esc(ins ? l.slice(2) : l)
+                .replace(/\{([^}]*)\}/g, '<u data-nopy>$1</u>')
+                .replace(/\[([^\]]*)\]/g, '<u>$1</u>') +
+              '</p>'
+            );
+          }).join('')) +
+      '</div>'
+    );
+  }
   function psqInputs(it, key, rec, locked) {
     var dis = locked ? ' disabled' : '';
     var a = (rec && rec.a) || [];
@@ -437,7 +464,8 @@
     body +=
       '<div class="card" style="padding:8px">' +
       (PSQ.img[it.img] ? '<img src="' + PSQ.img[it.img] + '" alt="Question ' + it.n + '" style="width:100%;height:auto;display:block;background:#fff">' : '<p class="muted">Opening the question …</p>') +
-      '</div>';
+      '</div>' +
+      psqReadHTML(F.p.id, id);
     var fb = ui.psqFb && ui.psqFb.id === id ? ui.psqFb : null;
     body += '<div class="card">' + psqInputs(it, key, rec, done);
     if (it.k === 'long' || it.k === 'draw' || it.k === 'open')
@@ -522,6 +550,11 @@
       ui.psqFb = null;
       save();
       openSheet('psle:' + o[0]);
+      return;
+    }
+    if (act === 'psq-rd') {
+      ui.psqRdShut = !ui.psqRdShut;
+      refreshSheet();
       return;
     }
     if (act === 'psq-exwhen') {
