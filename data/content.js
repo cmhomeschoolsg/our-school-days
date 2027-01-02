@@ -5837,6 +5837,17 @@ window.CONTENT = {
 "title": "Angels From the Realms of Glory",
 "when": "AO December (carol)",
 "lyrics": "Angels from the realms of glory,\nWing your flight o'er all the earth;\nYe, who sang creation's story,\nNow proclaim Messiah's birth;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King.\n\nShepherds, in the field abiding,\nWatching o'er your flocks by night,\nGod with man is now residing;\nYonder shines the Infant Light;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King.\n\nSages, leave your contemplations,\nBrighter visions beam afar;\nSeek the great Desire of nations;\nYe have seen His natal star;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King.\n\nSaints, before the altar bending,\nWatching long in hope and fear,\nSuddenly the Lord, descending,\nIn His temple shall appear;\n     Come and worship, Come and worship,\n     Worship Christ, the newborn King."
+},
+{
+"id": "skye",
+"month": "2027-01",
+"yt": "zKCxNF6T_tw",
+"title": "Skye Boat Song",
+"when": "AO January 2027",
+"by": "Words by Sir Harold Boulton (1884) to an old Scottish tune; it tells of Bonnie Prince Charlie's escape to the Isle of Skye after the Battle of Culloden, 1746",
+"lyrics": "     Speed, bonnie boat, like a bird on the wing,\n     Onward! the sailors cry;\n     Carry the lad that's born to be king\n     Over the sea to Skye.\n\nLoud the winds howl, loud the waves roar,\nThunderclaps rend the air;\nBaffled, our foes stand by the shore,\nFollow they will not dare.\n\n     Speed, bonnie boat, like a bird on the wing,\n     Onward! the sailors cry;\n     Carry the lad that's born to be king\n     Over the sea to Skye.\n\nMany's the lad, fought on that day\nWell the claymore did wield;\nWhen the night came, silently lay\nDead on Culloden's field.\n\n     Speed, bonnie boat, like a bird on the wing,\n     Onward! the sailors cry;\n     Carry the lad that's born to be king\n     Over the sea to Skye.\n\nThough the waves leap, soft shall ye sleep,\nOcean's a royal bed.\nRocked in the deep, Flora will keep\nWatch by your weary head.",
+"note": "\"Claymore\" is a big Scottish sword. Flora is Flora MacDonald, who helped the prince escape.",
+"lyricsSrc": "Words as AmblesideOnline's folk song post prints them (checked 2 Jan 2027)."
 }
 ]
 },
@@ -5884,6 +5895,16 @@ window.CONTENT = {
 "when": "Christmas carol",
 "by": "Charles Wesley (AmblesideOnline text)",
 "lyrics": "Hark! the Herald Angels sing,\nGlory to the new-born King,\nPeace on earth and mercy mild,\nGod and sinners reconcil'd.\n     Joyful all ye nations rise,\n     Join the triumph of the skies,\n     With the angelic host proclaim,\n     Christ is born in Bethlehem.\n          Hark! the Herald Angels sing,\n          Glory to the new-born King.\n\nChrist, by highest Heav'n adored;\nChrist the everlasting Lord!\nLate in time behold Him come,\nOffspring of a Virgin's womb.\n     Veil'd in flesh the Godhead see;\n     Hail th' Incarnate Deity,\n     Pleased as Man with man to dwell,\n     Jesus our Emmanuel!\n          Hark! the Herald Angels sing,\n          Glory to the new-born King.\n\nHail the heav'n-born Prince of Peace,\nHail, the Sun of Righteousness\nLight and life to all He brings,\nRis'n with healing in His Wings.\n     Mild He lays His Glory by,\n     Born that man no more may die\n     Born to raise the sons of earth,\n     Born to give them second birth.\n          Hark! the Herald Angels sing,\n          Glory to the new-born King.\n\nCome, Desire of nations come,\nFix in us Thy humble home;\nOh, to all Thyself impart,\nFormed in each believing heart!\n     Hark! the herald angels sing,\n     \"Glory to the new-born king;\n     Peace on earth and mercy mild,\n     God and sinners reconciled!\"\n          Hark! the Herald Angels sing,\n          Glory to the new-born King."
+},
+{
+"id": "valiant",
+"month": "2027-01",
+"yt": "HpESwe_IAiE",
+"title": "He Who Would Valiant Be",
+"when": "AO January 2027",
+"by": "John Bunyan (from The Pilgrim's Progress), adapted by Percy Dearmer, 1906; tune \"St. Dunstan's\", Charles Douglas, 1917 (\"Monk's Gate\" is also often sung)",
+"lyrics": "He who would valiant be\n'gainst all disaster,\nLet him in constancy\nfollow the Master.\nThere's no discouragement\nshall make him once relent\nHis first avowed intent\nto be a pilgrim.\n\nWho so beset him round\nwith dismal stories\nDo but themselves confound--\nhis strength the more is.\nNo foes shall stay his might;\nthough he with giants fight,\nHe will make good his right\nto be a pilgrim.\n\nSince, Lord, Thou dost defend\nus with Thy Spirit,\nWe know we at the end,\nshall life inherit.\nThen fancies flee away!\nI'll fear not what men say,\nI'll labor night and day\nto be a pilgrim.",
+"lyricsSrc": "Words as AmblesideOnline prints them (checked 2 Jan 2027)."
 }
 ]
 },
